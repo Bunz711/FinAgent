@@ -101,12 +101,33 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
         ed.industry_name = industry_name
         ed.industry_peer_count = peer_count
 
+        # ── Agent Memory: Industry Benchmark Cache ─────────────────────────
+        # 这是系统的知识积累机制（Agent Memory）：
+        #   第一次分析某行业 → 动态计算同行中位数 → 存入 JSON 文件
+        #   后续分析同行业 → 直接从缓存命中，跳过动态计算
+        #
+        # 注意：当 akshare 无法识别行业时（"未分类"），跳过缓存逻辑
         # Peers (fetch before computing benchmarks — peer data IS the benchmark source)
         ed.peers = _fetch_peers(stock_code, industry_name)
 
         # Compute dynamic industry benchmarks from peer financial data
         from src.tools.calculator import compute_industry_median_from_peers, update_benchmark_config
-        dynamic_benchmarks = compute_industry_median_from_peers(ed.peers)
+        from src.tools.calculator import load_benchmark_cache_info
+
+        if industry_name != "未分类":
+            dynamic_benchmarks = compute_industry_median_from_peers(ed.peers)
+
+            cache_info = load_benchmark_cache_info()
+            if industry_name in cache_info and cache_info[industry_name].get("_metric_count", 0) > 0:
+                cached = cache_info[industry_name]
+                print(f"  [Memory] 行业知识缓存命中: '{industry_name}' (已有{cached.get('_metric_count', '?')}项指标)")
+            elif dynamic_benchmarks:
+                print(f"  [Memory] 新行业发现: '{industry_name}' — 将从同行数据动态计算基准值")
+            else:
+                print(f"  [Memory] 行业 '{industry_name}' 暂无同行数据，跳过缓存")
+        else:
+            dynamic_benchmarks = {}
+            print(f"  [Memory] 行业未识别，跳过知识缓存（akshare 对该股票无行业分类数据）")
 
         # Set industry averages: dynamic (best) > static from _fetch_industry > JSON config fallback
         ed.industry_avg_gross_margin = (
@@ -128,6 +149,7 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
         if dynamic_benchmarks:
             try:
                 update_benchmark_config(industry_name, dynamic_benchmarks)
+                print(f"  [Memory] 行业 '{industry_name}' 基准值已保存到知识库（data/industry_benchmarks.json）")
             except Exception:
                 pass  # Non-critical, don't block the pipeline
 
@@ -141,18 +163,37 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
     return wm
 
 
+# In-memory cache for stock_info_a_code_name() result (all A-share stock names)
+_stock_name_cache: dict[str, str] = {}
+
+
 def _get_company_name(stock_code: str) -> str:
-    """Get company name from stock code."""
+    """Get company name from stock code. Tries EM first, then THS-based full list as fallback."""
+    # Source 1: East Money individual info (fast, single stock)
     for attempt in range(3):
         try:
             df = ak.stock_individual_info_em(symbol=stock_code, timeout=10)
             name_row = df[df["item"] == "股票简称"]
             if not name_row.empty:
                 return str(name_row["value"].values[0])
-            return f"股票{stock_code}"
+            break  # Got response but no name row — try fallback
         except Exception:
             if attempt < 2:
                 time.sleep(1)
+
+    # Source 2: Full A-share stock name list (THS source, works when EM is blocked)
+    global _stock_name_cache
+    if not _stock_name_cache:
+        try:
+            df = ak.stock_info_a_code_name()
+            for _, row in df.iterrows():
+                _stock_name_cache[str(row["code"])] = str(row["name"])
+        except Exception:
+            pass
+
+    if stock_code in _stock_name_cache:
+        return _stock_name_cache[stock_code]
+
     return f"股票{stock_code}"
 
 
@@ -530,7 +571,7 @@ def _fetch_historical(stock_code: str) -> tuple:
 def _fetch_industry(stock_code: str) -> tuple[str, dict, int]:
     """Get industry classification and benchmarks."""
     try:
-        # Get industry classification — retry for transient network errors
+        # Source 1: East Money API
         df_info = None
         for attempt in range(3):
             try:
@@ -548,6 +589,17 @@ def _fetch_industry(stock_code: str) -> tuple[str, dict, int]:
                     if row.get("item") == "行业":
                         industry_name = str(row.get("value", "未分类"))
                         break
+
+        # Source 2: cninfo (巨潮资讯) profile — works when EM API is unavailable
+        if industry_name == "未分类":
+            try:
+                df_profile = ak.stock_profile_cninfo(symbol=stock_code)
+                cninfo_industry = df_profile["所属行业"].iloc[0] if not df_profile.empty else ""
+                if cninfo_industry and cninfo_industry != "None":
+                    industry_name = str(cninfo_industry)
+                    print(f"  [DataFetcher] 行业分类来自cninfo: '{industry_name}'")
+            except Exception:
+                pass
 
         # Get industry PE/PB benchmarks
         benchmarks = {}

@@ -32,8 +32,27 @@ def _load_benchmark_config() -> dict:
     return _BENCHMARK_CACHE
 
 
+def load_benchmark_cache_info() -> dict:
+    """
+    Load cached industry knowledge snapshot (no side effects).
+
+    Returns only the industry entries, excluding internal keys like '_updated'.
+    Each entry includes a '_metric_count' field for quick cache assessment.
+    """
+    config = _load_benchmark_config()
+    info = {}
+    for k, v in config.items():
+        if k.startswith("_"):
+            continue
+        entry = dict(v)
+        metrics = {mk: mv for mk, mv in entry.items() if not mk.startswith("_") and mv is not None}
+        entry["_metric_count"] = len(metrics)
+        info[k] = entry
+    return info
+
+
 def _save_benchmark_config(data: dict):
-    """Persist updated benchmark data to JSON file."""
+    """Persist updated benchmark data to JSON file (Agent Memory write)."""
     global _BENCHMARK_CACHE
     _BENCHMARK_CACHE = data
     os.makedirs(_BENCHMARK_FILE.parent, exist_ok=True)

@@ -19,6 +19,17 @@ from src.tools.calculator import (
     validate_financial_number as _validate_financial_number,
 )
 
+# ── Source data cache for validate tool ────────────────────────────────
+# Populated by agents.py before the agent subgraph runs.
+# Maps field paths (e.g. "core.revenue", "extracted_data.core.revenue") to values.
+_source_data: dict[str, float] = {}
+
+
+def set_source_data(data: dict[str, float]):
+    """Register source data snapshot for validate_financial_number_tool to reference."""
+    global _source_data
+    _source_data = data
+
 
 @tool
 def calculate_growth_tool(
@@ -68,24 +79,47 @@ def get_industry_benchmark_tool(
 @tool
 def validate_financial_number_tool(
     claimed_value: float,
-    source_value: float,
+    field_path: str,
     tolerance: float = 0.01,
 ) -> dict:
     """
-    Validate whether a claimed financial number matches the source data.
+    Validate a claimed number against the actual source data by field path.
+    Only pass the value you CLAIM; the tool looks up the true source value automatically.
 
-    Use this tool to fact-check numbers cited in arguments against the original
-    financial data to prevent hallucination.
+    Use this to fact-check numbers in your arguments BEFORE writing them — if the
+    number doesn't match the source, you should correct your argument.
 
     Args:
-        claimed_value: The value claimed in an argument
-        source_value: The actual value from the source data
+        claimed_value: The value you plan to claim in your argument
+        field_path: The field path from the data context, e.g., "core.revenue",
+                    "balance_sheet.cash_equivalents", "history_revenue"
         tolerance: Allowed relative difference (default 0.01 = 1%)
 
     Returns:
-        Dict with valid flag, absolute_diff, relative_diff, and within_tolerance
+        Dict with valid flag, absolute_diff, relative_diff, and the actual source_value
     """
-    return _validate_financial_number(claimed_value, source_value, tolerance)
+    # Resolve field_path: try as-is, with extracted_data. prefix, and by suffix
+    source_value = _source_data.get(field_path)
+    if source_value is None:
+        source_value = _source_data.get(f"extracted_data.{field_path}")
+    if source_value is None:
+        # Try suffix match: e.g. "core.revenue" might be stored as "extracted_data.core.revenue"
+        for k, v in _source_data.items():
+            if k.endswith(f".{field_path}") or k.endswith(field_path):
+                source_value = v
+                break
+    if source_value is None:
+        return {
+            "error": f"Unknown field_path: '{field_path}'. Available paths: {list(_source_data.keys())[:20]}"
+        }
+    # Normalize percentage vs decimal: source ratios are decimals (0.9118),
+    # but LLM may claim either "91.2" (pct) or "0.912" (decimal).
+    # Try both and use whichever yields the smaller relative difference.
+    scaled_value = source_value * 100 if abs(source_value) < 10 else source_value / 100
+    raw_diff = abs(claimed_value - source_value) / max(abs(source_value), 1e-9)
+    scaled_diff = abs(claimed_value - scaled_value) / max(abs(scaled_value), 1e-9)
+    compare_value = scaled_value if scaled_diff < raw_diff else source_value
+    return _validate_financial_number(claimed_value, compare_value, tolerance)
 
 
 @tool

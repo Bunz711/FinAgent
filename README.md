@@ -10,15 +10,16 @@
 
 ```
                     ┌──────────────────────────┐
-                    │       CLI 入口            │
-                    │  --stock 600519          │
-                    │  --pdf report.pdf        │
+                    │       用户入口              │
+                    │  CLI: --stock 600519      │
+                    │  GUI: --ui (customtkinter) │
+                    │  交互: -i (Q&A 模式)       │
                     └───────────┬──────────────┘
                                 │
     ┌───────────────────────────▼───────────────────────────────┐
     │                 LangGraph Orchestration Graph              │
     │  fetch → bull_r1 → bear_r1 → [bull_r2 → bear_r2]        │
-    │                                → reviewer → output        │
+    │      → reviewer → checklist(规则检查) → output            │
     └──┬──────────┬──────────┬──────────┬──────────────────────┘
        │          │          │          │
        ▼          ▼          ▼          ▼
@@ -61,6 +62,7 @@ START → fetch_node → bull_r1 → bear_r1
      → conditional_edge(should_rebut?)
          ├─ True → bull_r2 → bear_r2 → reviewer
          └─ False → reviewer (skip)
+     → checklist (规则检查，0 token)
      → output_node → END
 ```
 
@@ -175,6 +177,8 @@ python -m src.main [参数]
   --output PATH   将 Markdown 报告输出到指定文件
   --json PATH     将原始 WorkingMemory 输出为 JSON
   --year YEAR     财报年份（不指定则自动检测最新年报）
+  --ui            启动桌面 GUI（customtkinter 图形界面）
+  -i, --interactive  交互式问答模式
 ```
 
 ---
@@ -257,7 +261,13 @@ stock_agent/
 ├── .env.example
 │
 ├── src/
-│   ├── main.py                      # CLI 入口
+│   ├── main.py                      # CLI + GUI 入口
+│   │
+│   ├── ui/                          # 桌面 GUI
+│   │   ├── app.py                   # 主窗口（三面板布局）
+│   │   ├── streaming.py             # StreamEvent + 队列桥接
+│   │   ├── widgets.py               # ChatDisplay 自定义组件
+│   │   └── settings.py              # 配置持久化
 │   │
 │   ├── graph/                       # LangGraph 编排层
 │   │   ├── graph.py                 # 主编排图：fetch → debate → review → output
@@ -286,8 +296,87 @@ stock_agent/
 │   │
 │   └── utils/
 │       ├── pdf_parser.py            # PDF 文本提取
-│       └── token_counter.py         # Token 估算/成本计算
+│       ├── token_counter.py         # Token 估算/成本计算
+│       └── tracer.py                # 可观测性追踪器（step/llm/tool span）
 ```
+
+---
+
+---
+
+## 进阶特性
+
+### 0. Token 流式输出
+
+子图 LLM 调用使用 `llm.stream()` 逐 token 实时打印思考过程，可以看到 Agent 是如何一步步推理和调用工具的。使用 `--no-stream` 可关闭流式输出。
+
+### 1. 可观测性 (Pipeline Tracer)
+
+文件：`src/utils/tracer.py`
+
+每次运行自动记录 step/llm/tool 三层调用链的耗时和 token 消耗，终端实时打印 + JSON 日志持久化到 `analysis_logs/` 目录。
+
+### 2. 自纠正 (Parse Retry)
+
+文件：`src/graph/agents.py` → `_run_subgraph_with_retry()`
+
+LLM 输出 JSON 格式异常时自动重试（最多 2 次），将解析错误作为反馈注入对话，触发 LLM 自我纠正。
+
+### 3. 规则检查节点
+
+文件：`src/graph/graph.py` → `_checklist_node()`
+
+在 Reviewer 仲裁后、Report 生成前执行纯规则检查（0 token 消耗）：
+- source_field 缺失检测
+- 论点数合规检查（3-5条）
+- 反驳率检查（≥50%）
+- 数据合理性检查（毛利率为负、负债率过高）
+- 置信度检查（<50% 警告）
+
+### 4. Agent Memory
+
+行业基准值通过 `data/industry_benchmarks.json` 跨次分析持久化。首次分析某行业时动态计算同行中位数并写入缓存，后续分析直接命中缓存。
+
+---
+
+## 更新日志
+
+### v3.2.0 (2026-07-14) — 桌面 GUI + 流式回调
+
+**新增**:
+- 桌面 GUI (`src/ui/`)：基于 customtkinter 的三面板布局（设置侧边栏 | 流式输出 | 报告展示 | Q&A 追问）
+- 流式回调系统 (`_emit()` / `set_stream_callback()`)：LLM token 实时输出同时支持 CLI 和 GUI
+- 阶段事件通知：管线每个节点 emit `stage_start/end`，GUI 实时显示进度
+- `--ui` 命令行参数启动图形界面
+- PDF 年报下载按钮（GUI 内一键下载巨潮资讯网年报）
+- 终止分析按钮：用户可随时中断正在运行的 Agent 分析
+- config 持久化到 `~/.stock_agent_config.json`：API Key、Model、股票代码等设置跨重启保持
+- Markdown 报告在 GUI 中的语法渲染（标题、加粗、代码、列表）
+- 聊天助手：分析完成后可对报告内容自由提问，回答禁用 Markdown 格式
+- `run_analysis_pipeline(wm)`：跳过数据获取的纯分析管线，交互模式复用已获取数据
+- `customtkinter>=5.2.0` 依赖
+
+**增强**:
+- `create_llm_a/b()` 支持参数覆盖 API Key / Base URL / Model（GUI 设置 > env var > 默认值）
+- `_invoke_llm_streaming()` 改为逐 chunk emit 事件，不再先缓存后打印
+- LLM Provider 校验同时检查 env var 和 UI 覆盖值
+- Tracer 日志延迟到 GUI 关闭时写入，避免分析过程中打断流式输出
+
+### v3.1.0 (2026-07-12)
+
+**新增**:
+- 可观测性追踪器 (`src/utils/tracer.py`)：记录 step/llm/tool 三层 span，生成 JSON 追踪日志到 `analysis_logs/` 目录
+- LLM 输出 JSON 解析失败自动重试机制：最多 2 次，将错误信息反馈给 LLM 触发自纠正
+- 规则检查节点 (`_checklist_node`)：纯规则驱动的质量校验，检查 source_field 完整性、论点数、反驳率、数据合理性、置信度
+- Agent Memory 机制：行业基准缓存的加载/命中/保存显式化，打印 memory 操作日志
+- 工具调用异常捕获：ToolNode 执行异常不崩流程，将错误信息注入 ToolMessage 供 LLM 自纠正
+- Token 流式输出：子图 LLM 调用逐 token 实时打印，支持 `--no-stream` 关闭
+- 移除终端输出中的 emoji 字符，改用纯文本标签
+
+**增强**:
+- 所有管线节点和子图 LLM 调用均已接入 tracer
+- `WorkingMemory` 新增 `checklist_warnings` 字段
+- 管线新增 `reviewer → checklist → output` 路径
 
 ---
 

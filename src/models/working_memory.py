@@ -180,6 +180,7 @@ class WorkingMemory:
     stage: str = "INIT"
     errors: list[str] = field(default_factory=list)
     tool_call_log: list[dict] = field(default_factory=list)
+    checklist_warnings: list[str] = field(default_factory=list)
     total_tokens: int = 0
     elapsed_seconds: float = 0.0
 

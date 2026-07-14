@@ -4,11 +4,12 @@ build-backend = "setuptools.backends._legacy:_Backend"
 
 [project]
 name = "stock-agent"
-version = "3.0.0"
+version = "3.2.0"
 description = "A股财报多Agent分析系统 - 基于异质云端大模型的多空辩论框架"
 requires-python = ">=3.10"
 dependencies = [
     "akshare>=1.14.0",
+    "customtkinter>=5.2.0",
     "langchain>=0.2.0",
     "langchain-openai>=0.1.0",
     "langgraph>=0.1.0",

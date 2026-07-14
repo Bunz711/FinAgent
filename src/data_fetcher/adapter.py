@@ -151,6 +151,26 @@ def build_data_context(wm: WorkingMemory) -> str:
             )
         lines.append("")
 
+    # Compact field path reference — copy paths exactly for source_field
+    lines.append("【字段路径（source_field 照抄以下路径，勿编造）】")
+    paths = [
+        "extracted_data.core: revenue | revenue_yoy | net_profit | net_profit_yoy | gross_margin | net_margin | roe | debt_ratio | operating_cash_flow | eps | current_ratio | pe_ratio",
+    ]
+    if ks:
+        paths.append("extracted_data.income_statement: revenue | operating_cost | selling_expense | admin_expense | rd_expense | operating_profit | net_profit | net_profit_parent")
+    if bs:
+        paths.append("extracted_data.balance_sheet: total_assets | total_liabilities | equity_parent | cash_equivalents | inventory | accounts_receivable")
+    if cf:
+        paths.append("extracted_data.cash_flow: operating_cash_flow | investing_cash_flow | financing_cash_flow | capex | free_cash_flow")
+    if kr:
+        paths.append("extracted_data.key_ratios: gross_margin | net_margin | roe | roa | debt_ratio | current_ratio | quick_ratio | eps | bvps | asset_turnover | inventory_turnover | revenue_yoy | net_profit_yoy")
+    paths.extend([
+        "extracted_data.history_revenue | history_net_profit | history_roe | history_gross_margin | history_net_margin | history_debt_ratio",
+    ])
+    for p in paths:
+        lines.append(f"  {p}")
+    lines.append("  用法: source_field: [\"extracted_data.core.revenue\", \"extracted_data.core.roe\"]")
+
     return "\n".join(lines)
 
 
