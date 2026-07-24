@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -237,7 +238,7 @@ def update_benchmark_config(industry_name: str, metrics: dict[str, float]):
     if industry_name not in config:
         config[industry_name] = {}
     config[industry_name].update(metrics)
-    config["_updated"] = __import__('datetime').datetime.now().strftime("%Y-%m-%d")
+    config["_updated"] = datetime.now().strftime("%Y-%m-%d")
     _save_benchmark_config(config)
 
 

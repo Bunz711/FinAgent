@@ -8,8 +8,14 @@ from __future__ import annotations
 
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
-from typing import Any, Optional
+from threading import Semaphore
+from typing import Any, Callable, Optional
+
+# Rate limiting: max 3 concurrent akshare requests, 0.5s between each
+_FETCH_SEMAPHORE = Semaphore(3)
+_FETCH_STAGGER = 0.5
 
 import akshare as ak
 
@@ -66,90 +72,107 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
     )
 
     try:
-        # 1. Get company name
+        # 1. Get company name (must run first)
         company_name = _get_company_name(stock_code)
         wm.report_meta.company_name = company_name
 
-        # 2. Fetch financial data
+        # 2. Parallel fetch: core, statements, ratios, historical, industry
+        # All independent of each other — run concurrently
         ed = ExtractedData(
-            company_name=company_name,
-            stock_code=stock_code,
-            fiscal_year=year,
+            company_name=company_name, stock_code=stock_code, fiscal_year=year,
         )
 
-        # Core fields
-        core = _fetch_core_fields(stock_code, year)
-        ed.core = core
+        def _rate_limited(fn, *args):
+            """Wrap a fetch function with semaphore + stagger + retry."""
+            with _FETCH_SEMAPHORE:
+                time.sleep(_FETCH_STAGGER)
+                last_err = None
+                for attempt in range(3):
+                    try:
+                        return fn(*args)
+                    except Exception as e:
+                        last_err = e
+                        if attempt < 2:
+                            time.sleep(2 ** attempt)  # 1s, 2s backoff
+                raise last_err  # all retries exhausted
 
-        # Detailed statements
-        ed.income_statement = _fetch_income_statement(stock_code, year)
-        ed.balance_sheet = _fetch_balance_sheet(stock_code, year)
-        ed.cash_flow = _fetch_cash_flow(stock_code, year)
-        ed.key_ratios = _fetch_key_ratios(stock_code, year)
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futures: dict[str, Any] = {
+                "core": pool.submit(_rate_limited, _fetch_core_fields, stock_code, year),
+                "income": pool.submit(_rate_limited, _fetch_income_statement, stock_code, year),
+                "balance": pool.submit(_rate_limited, _fetch_balance_sheet, stock_code, year),
+                "cashflow": pool.submit(_rate_limited, _fetch_cash_flow, stock_code, year),
+                "ratios": pool.submit(_rate_limited, _fetch_key_ratios, stock_code, year),
+                "historical": pool.submit(_rate_limited, _fetch_historical, stock_code),
+                "industry": pool.submit(_rate_limited, _fetch_industry, stock_code),
+            }
 
-        # Back-fill core fields from detailed statements (already in 亿元)
+            # Collect results as they complete
+            for name, fut in futures.items():
+                try:
+                    result = fut.result(timeout=30)
+                except Exception as e:
+                    print(f"  [DataFetcher] {name} fetch failed: {e}")
+                    result = None
+
+                if name == "core" and result is not None:
+                    ed.core = result
+                elif name == "income" and result is not None:
+                    ed.income_statement = result
+                elif name == "balance" and result is not None:
+                    ed.balance_sheet = result
+                elif name == "cashflow" and result is not None:
+                    ed.cash_flow = result
+                elif name == "ratios" and result is not None:
+                    ed.key_ratios = result
+                elif name == "historical" and result is not None:
+                    (ed.history_revenue, ed.history_net_profit, ed.history_roe,
+                     ed.history_gross_margin, ed.history_net_margin,
+                     ed.history_debt_ratio) = result
+                elif name == "industry" and result is not None:
+                    ed.industry_name, static_benchmarks, ed.industry_peer_count = result
+
+        # Back-fill core from cash flow statement
+        core = ed.core
         if ed.cash_flow is not None and ed.cash_flow.operating_cash_flow is not None:
             core.operating_cash_flow = ed.cash_flow.operating_cash_flow
 
-        # Historical data
-        (ed.history_revenue, ed.history_net_profit, ed.history_roe,
-         ed.history_gross_margin, ed.history_net_margin, ed.history_debt_ratio) = \
-            _fetch_historical(stock_code)
+        # 3. Peers + benchmarks (depends on industry_name from step 2)
+        # Default static_benchmarks (may be overwritten by industry fetch above)
+        if "static_benchmarks" not in dir():
+            static_benchmarks = {"gross_margin": None, "net_margin": None, "roe": None,
+                                 "debt_ratio": None, "revenue_yoy": None}
+        if ed.industry_name:
+            ed.peers = _fetch_peers(stock_code, ed.industry_name, year)
 
-        # Industry classification
-        industry_name, static_benchmarks, peer_count = _fetch_industry(stock_code)
-        ed.industry_name = industry_name
-        ed.industry_peer_count = peer_count
-
-        # ── Agent Memory: Industry Benchmark Cache ─────────────────────────
-        # 这是系统的知识积累机制（Agent Memory）：
-        #   第一次分析某行业 → 动态计算同行中位数 → 存入 JSON 文件
-        #   后续分析同行业 → 直接从缓存命中，跳过动态计算
-        #
-        # 注意：当 akshare 无法识别行业时（"未分类"），跳过缓存逻辑
-        # Peers (fetch before computing benchmarks — peer data IS the benchmark source)
-        ed.peers = _fetch_peers(stock_code, industry_name)
-
-        # Compute dynamic industry benchmarks from peer financial data
         from src.tools.calculator import compute_industry_median_from_peers, update_benchmark_config
         from src.tools.calculator import load_benchmark_cache_info
 
-        if industry_name != "未分类":
+        iname = ed.industry_name
+        if iname and iname != "未分类":
             dynamic_benchmarks = compute_industry_median_from_peers(ed.peers)
-
             cache_info = load_benchmark_cache_info()
-            if industry_name in cache_info and cache_info[industry_name].get("_metric_count", 0) > 0:
-                cached = cache_info[industry_name]
-                print(f"  [Memory] 行业知识缓存命中: '{industry_name}' (已有{cached.get('_metric_count', '?')}项指标)")
+            if iname in cache_info and cache_info[iname].get("_metric_count", 0) > 0:
+                print(f"  [Memory] 行业知识缓存命中: '{iname}'")
             elif dynamic_benchmarks:
-                print(f"  [Memory] 新行业发现: '{industry_name}' — 将从同行数据动态计算基准值")
+                print(f"  [Memory] 新行业发现: '{iname}'")
             else:
-                print(f"  [Memory] 行业 '{industry_name}' 暂无同行数据，跳过缓存")
+                print(f"  [Memory] 行业 '{iname}' 暂无同行数据")
         else:
             dynamic_benchmarks = {}
-            print(f"  [Memory] 行业未识别，跳过知识缓存（akshare 对该股票无行业分类数据）")
+            if not iname:
+                print(f"  [Memory] 行业未识别，跳过知识缓存")
 
-        # Set industry averages: dynamic (best) > static from _fetch_industry > JSON config fallback
-        ed.industry_avg_gross_margin = (
-            dynamic_benchmarks.get("gross_margin")
-            or static_benchmarks.get("gross_margin")
-        )
-        ed.industry_avg_net_margin = (
-            dynamic_benchmarks.get("net_margin")
-            or static_benchmarks.get("net_margin")
-        )
-        ed.industry_avg_roe = (
-            dynamic_benchmarks.get("roe")
-            or static_benchmarks.get("roe")
-        )
+        ed.industry_avg_gross_margin = dynamic_benchmarks.get("gross_margin") or static_benchmarks.get("gross_margin")
+        ed.industry_avg_net_margin = dynamic_benchmarks.get("net_margin") or static_benchmarks.get("net_margin")
+        ed.industry_avg_roe = dynamic_benchmarks.get("roe") or static_benchmarks.get("roe")
         ed.industry_avg_debt_ratio = static_benchmarks.get("debt_ratio")
         ed.industry_avg_revenue_yoy = static_benchmarks.get("revenue_yoy")
 
-        # Persist dynamically computed benchmarks to JSON config for future reuse
         if dynamic_benchmarks:
             try:
-                update_benchmark_config(industry_name, dynamic_benchmarks)
-                print(f"  [Memory] 行业 '{industry_name}' 基准值已保存到知识库（data/industry_benchmarks.json）")
+                update_benchmark_config(iname, dynamic_benchmarks)
+                print(f"  [Memory] 行业 '{iname}' 基准值已保存到知识库")
             except Exception:
                 pass  # Non-critical, don't block the pipeline
 
@@ -175,7 +198,9 @@ def _get_company_name(stock_code: str) -> str:
             df = ak.stock_individual_info_em(symbol=stock_code, timeout=10)
             name_row = df[df["item"] == "股票简称"]
             if not name_row.empty:
-                return str(name_row["value"].values[0])
+                raw = str(name_row["value"].values[0])
+                # Some akshare sources return names with spaces (e.g. "五 粮 液")
+                return raw.replace(" ", "")
             break  # Got response but no name row — try fallback
         except Exception:
             if attempt < 2:
@@ -187,7 +212,7 @@ def _get_company_name(stock_code: str) -> str:
         try:
             df = ak.stock_info_a_code_name()
             for _, row in df.iterrows():
-                _stock_name_cache[str(row["code"])] = str(row["name"])
+                _stock_name_cache[str(row["code"])] = str(row["name"]).replace(" ", "")
         except Exception:
             pass
 
@@ -359,15 +384,28 @@ def _fetch_core_fields(stock_code: str, year: str) -> CoreFinancials:
     return core
 
 
-def _fetch_income_statement(stock_code: str, year: str) -> Optional[FinancialStatement]:
-    """Fetch income statement for the given year."""
+def _fetch_statement(
+    stock_code: str,
+    year: str,
+    source_fn,
+    source_name: str,
+    field_map: list[tuple[str, tuple[str, ...]]],
+    post_build: Optional[Callable] = None,
+) -> Optional[FinancialStatement]:
+    """
+    Generic financial statement fetcher.
+
+    Flow: call akshare → find date column → filter by year → pick annual row
+    → map columns via field_map.  Optional post_build callback for derived
+    fields (e.g. free cash flow).
+    """
     try:
         em_code = _to_em_symbol(stock_code)
-        df = ak.stock_profit_sheet_by_report_em(symbol=em_code)
+        df = source_fn(symbol=em_code)
         if df is None or df.empty:
             return None
 
-        date_col = _find_date_column(df, "stock_profit_sheet_by_report_em")
+        date_col = _find_date_column(df, source_name)
         if not date_col:
             return None
 
@@ -381,107 +419,91 @@ def _fetch_income_statement(stock_code: str, year: str) -> Optional[FinancialSta
 
         r = annual.iloc[-1]
 
-        def f_income(*names: str) -> Optional[float]:
+        def _f(*names: str) -> Optional[float]:
             v = _get_col(r, *names)
             return v / 1e8 if v is not None else None  # 元 → 亿元
 
-        return FinancialStatement(
-            year=year,
-            revenue=f_income("营业总收入", "TOTAL_OPERATE_INCOME"),
-            operating_cost=f_income("营业总成本", "TOTAL_OPERATE_COST"),
-            selling_expense=f_income("销售费用", "SALE_EXPENSE"),
-            admin_expense=f_income("管理费用", "MANAGE_EXPENSE"),
-            rd_expense=f_income("研发费用", "RESEARCH_EXPENSE"),
-            operating_profit=f_income("营业利润", "OPERATE_PROFIT"),
-            net_profit=f_income("净利润", "NETPROFIT"),
-            net_profit_parent=f_income("归属于母公司股东的净利润", "PARENT_NETPROFIT"),
-        )
+        kwargs = {"year": year}
+        for attr_name, col_names in field_map:
+            kwargs[attr_name] = _f(*col_names)
+
+        stmt = FinancialStatement(**kwargs)
+        if post_build:
+            post_build(stmt, _f)
+        return stmt
     except Exception as e:
-        print(f"[DataFetcher] Income statement warning: {e}")
+        print(f"[DataFetcher] {source_name} warning: {e}")
         return None
+
+
+# ── Income statement field_map ──
+_INCOME_FIELD_MAP: list[tuple[str, tuple[str, ...]]] = [
+    ("revenue",             ("营业总收入", "TOTAL_OPERATE_INCOME")),
+    ("operating_cost",      ("营业总成本", "TOTAL_OPERATE_COST")),
+    ("selling_expense",     ("销售费用", "SALE_EXPENSE")),
+    ("admin_expense",       ("管理费用", "MANAGE_EXPENSE")),
+    ("rd_expense",          ("研发费用", "RESEARCH_EXPENSE")),
+    ("operating_profit",    ("营业利润", "OPERATE_PROFIT")),
+    ("net_profit",          ("净利润", "NETPROFIT")),
+    ("net_profit_parent",   ("归属于母公司股东的净利润", "PARENT_NETPROFIT")),
+]
+
+# ── Balance sheet field_map ──
+_BALANCE_FIELD_MAP: list[tuple[str, tuple[str, ...]]] = [
+    ("total_assets",        ("资产总计", "TOTAL_ASSETS")),
+    ("total_liabilities",   ("负债合计", "TOTAL_LIABILITIES")),
+    ("equity_parent",       ("归属于母公司股东权益合计", "TOTAL_PARENT_EQUITY")),
+    ("cash_equivalents",    ("货币资金", "MONETARYFUNDS")),
+    ("inventory",           ("存货", "INVENTORY")),
+    ("accounts_receivable", ("应收账款", "ACCOUNTS_RECE")),
+]
+
+# ── Cash flow field_map ──
+_CASH_FLOW_FIELD_MAP: list[tuple[str, tuple[str, ...]]] = [
+    ("operating_cash_flow", ("经营活动产生的现金流量净额", "NETCASH_OPERATE")),
+    ("investing_cash_flow", ("投资活动产生的现金流量净额", "NETCASH_INVEST")),
+    ("financing_cash_flow", ("筹资活动产生的现金流量净额", "NETCASH_FINANCE")),
+    ("capex",               ("购建固定资产、无形资产和其他长期资产支付的现金", "CONSTRUCT_LONG_ASSET")),
+]
+
+
+def _cash_flow_post_build(stmt: FinancialStatement, _f: Callable):
+    """Compute free cash flow = operating CF - |capex|."""
+    ocf = stmt.operating_cash_flow
+    capex = stmt.capex
+    if ocf is not None and capex is not None:
+        stmt.free_cash_flow = ocf - abs(capex)
+
+
+def _fetch_income_statement(stock_code: str, year: str) -> Optional[FinancialStatement]:
+    """Fetch income statement for the given year."""
+    return _fetch_statement(
+        stock_code, year,
+        source_fn=ak.stock_profit_sheet_by_report_em,
+        source_name="stock_profit_sheet_by_report_em",
+        field_map=_INCOME_FIELD_MAP,
+    )
 
 
 def _fetch_balance_sheet(stock_code: str, year: str) -> Optional[FinancialStatement]:
     """Fetch balance sheet for the given year."""
-    try:
-        em_code = _to_em_symbol(stock_code)
-        df = ak.stock_balance_sheet_by_report_em(symbol=em_code)
-        if df is None or df.empty:
-            return None
-
-        date_col = _find_date_column(df, "stock_balance_sheet_by_report_em")
-        if not date_col:
-            return None
-
-        year_rows = df[df[date_col].str.startswith(year, na=False)]
-        if year_rows.empty:
-            return None
-
-        annual = year_rows[year_rows[date_col].str.contains("-12-31", na=False)]
-        if annual.empty:
-            annual = year_rows.iloc[[-1]]
-
-        r = annual.iloc[-1]
-
-        def f_bs(*names: str) -> Optional[float]:
-            v = _get_col(r, *names)
-            return v / 1e8 if v is not None else None  # 元 → 亿元
-
-        return FinancialStatement(
-            year=year,
-            total_assets=f_bs("资产总计", "TOTAL_ASSETS"),
-            total_liabilities=f_bs("负债合计", "TOTAL_LIABILITIES"),
-            equity_parent=f_bs("归属于母公司股东权益合计", "TOTAL_PARENT_EQUITY"),
-            cash_equivalents=f_bs("货币资金", "MONETARYFUNDS"),
-            inventory=f_bs("存货", "INVENTORY"),
-            accounts_receivable=f_bs("应收账款", "ACCOUNTS_RECE"),
-        )
-    except Exception as e:
-        print(f"[DataFetcher] Balance sheet warning: {e}")
-        return None
+    return _fetch_statement(
+        stock_code, year,
+        source_fn=ak.stock_balance_sheet_by_report_em,
+        source_name="stock_balance_sheet_by_report_em",
+        field_map=_BALANCE_FIELD_MAP,
+    )
 
 
 def _fetch_cash_flow(stock_code: str, year: str) -> Optional[FinancialStatement]:
     """Fetch cash flow statement for the given year."""
-    try:
-        em_code = _to_em_symbol(stock_code)
-        df = ak.stock_cash_flow_sheet_by_report_em(symbol=em_code)
-        if df is None or df.empty:
-            return None
-
-        date_col = _find_date_column(df, "stock_cash_flow_sheet_by_report_em")
-        if not date_col:
-            return None
-
-        year_rows = df[df[date_col].str.startswith(year, na=False)]
-        if year_rows.empty:
-            return None
-
-        annual = year_rows[year_rows[date_col].str.contains("-12-31", na=False)]
-        if annual.empty:
-            annual = year_rows.iloc[[-1]]
-
-        r = annual.iloc[-1]
-
-        def f_cf(*names: str) -> Optional[float]:
-            v = _get_col(r, *names)
-            return v / 1e8 if v is not None else None  # 元 → 亿元
-
-        ocf = f_cf("经营活动产生的现金流量净额", "NETCASH_OPERATE")
-        icf = f_cf("投资活动产生的现金流量净额", "NETCASH_INVEST")
-        capex = f_cf("购建固定资产、无形资产和其他长期资产支付的现金", "CONSTRUCT_LONG_ASSET")
-
-        return FinancialStatement(
-            year=year,
-            operating_cash_flow=ocf,
-            investing_cash_flow=icf,
-            financing_cash_flow=f_cf("筹资活动产生的现金流量净额", "NETCASH_FINANCE"),
-            capex=capex,
-            free_cash_flow=(ocf - abs(capex)) if ocf is not None and capex is not None else None,
-        )
-    except Exception as e:
-        print(f"[DataFetcher] Cash flow warning: {e}")
-        return None
+    return _fetch_statement(
+        stock_code, year,
+        source_fn=ak.stock_cash_flow_sheet_by_report_em,
+        source_name="stock_cash_flow_sheet_by_report_em",
+        field_map=_CASH_FLOW_FIELD_MAP,
+        post_build=_cash_flow_post_build,
+    )
 
 
 def _fetch_key_ratios(stock_code: str, year: str) -> Optional[KeyRatios]:
@@ -619,7 +641,7 @@ def _fetch_industry(stock_code: str) -> tuple[str, dict, int]:
         return "未分类", {}, 0
 
 
-def _fetch_peers(stock_code: str, industry_name: str) -> list[dict]:
+def _fetch_peers(stock_code: str, industry_name: str, year: str) -> list[dict]:
     """Fetch peer companies in the same industry with key financials."""
     peers = []
     try:
@@ -663,7 +685,7 @@ def _fetch_peers(stock_code: str, industry_name: str) -> list[dict]:
         # Try to fetch peer financials (may be slow, so limit)
         for peer in peers[:4]:
             try:
-                core = _fetch_core_fields(peer["code"], "2024")
+                core = _fetch_core_fields(peer["code"], year)
                 peer["revenue"] = core.revenue
                 peer["net_profit"] = core.net_profit
                 peer["roe"] = core.roe

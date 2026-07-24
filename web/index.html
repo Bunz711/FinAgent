@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinAgent — A股财报多Agent分析系统</title>
+
+  <!-- Fonts: 衬线标题 + 无衬线正文 + 等宽数据 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <!-- ═══ 应用外壳 ═══ -->
+  <div id="app" class="app" data-phase="idle">
+
+    <!-- ═══ 顶部导航栏 ═══ -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="logo-mark">Fin</span>
+        <span class="logo-text">Agent</span>
+        <span class="version-tag">v4</span>
+      </div>
+      <div class="topbar-center">
+        <div class="stock-badge" id="stockBadge">
+          <span class="stock-badge-icon">📊</span>
+          <span class="stock-badge-code" id="stockBadgeCode">输入股票代码开始</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="connection-dot" id="connectionDot"></div>
+        <span class="connection-label" id="connectionLabel">就绪</span>
+      </div>
+    </header>
+
+    <!-- ═══ 主体三栏布局 ═══ -->
+    <div class="main-container">
+
+      <!-- 左栏：控制面板 + 阶段指示器 -->
+      <aside class="sidebar" id="sidebar">
+        <!-- 股票输入区 -->
+        <div class="sidebar-section">
+          <label class="field-label" for="stockCode">股票代码</label>
+          <div class="input-group">
+            <input type="text" id="stockCode" class="input" placeholder="600519" value="600519" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <label class="field-label" for="fiscalYear">财年（留空自动检测）</label>
+          <input type="text" id="fiscalYear" class="input" placeholder="2024">
+        </div>
+
+        <!-- 操作按钮 -->
+        <button class="btn btn-primary" id="btnAnalyze" onclick="App.startAnalysis()">
+          <span class="btn-icon">▶</span>
+          <span>开始分析</span>
+        </button>
+        <button class="btn btn-danger-outline" id="btnStop" onclick="App.stopAnalysis()" disabled>
+          <span class="btn-icon">■</span>
+          <span>终止</span>
+        </button>
+
+        <!-- 流水线阶段 -->
+        <div class="sidebar-section pipeline-section">
+          <div class="section-eyebrow">分析流水线</div>
+          <div class="pipeline" id="pipeline">
+            <div class="pipeline-stage" data-stage="fetch">
+              <div class="stage-indicator"><div class="stage-dot"></div></div>
+              <div class="stage-body">
+                <span class="stage-name">数据获取</span>
+                <span class="stage-meta" id="stageMeta-fetch"></span>
+              </div>
+            </div>
+            <div class="pipeline-stage" data-stage="quality">
+              <div class="stage-indicator"><div class="stage-dot"></div></div>
+              <div class="stage-body">
+                <span class="stage-name">数据质量核验</span>
+                <span class="stage-meta" id="stageMeta-quality"></span>
+              </div>
+            </div>
+            <div class="pipeline-stage" data-stage="dimensions">
+              <div class="stage-indicator"><div class="stage-dot"></div></div>
+              <div class="stage-body">
+                <span class="stage-name">五维度分析</span>
+                <span class="stage-meta" id="stageMeta-dimensions"></span>
+              </div>
+            </div>
+            <div class="pipeline-stage" data-stage="factcheck">
+              <div class="stage-indicator"><div class="stage-dot"></div></div>
+              <div class="stage-body">
+                <span class="stage-name">事实核验</span>
+                <span class="stage-meta" id="stageMeta-factcheck"></span>
+              </div>
+            </div>
+            <div class="pipeline-stage" data-stage="complete">
+              <div class="stage-indicator"><div class="stage-dot"></div></div>
+              <div class="stage-body">
+                <span class="stage-name">报告生成</span>
+                <span class="stage-meta" id="stageMeta-complete"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 实时指标压缩卡片 -->
+        <div class="sidebar-section metrics-mini" id="metricsMini" style="display:none">
+          <div class="section-eyebrow">核心指标</div>
+          <div id="miniMetrics"></div>
+        </div>
+
+        <!-- 底部状态 -->
+        <div class="sidebar-footer">
+          <div class="token-counter" id="tokenCounter"></div>
+          <div class="elapsed-time" id="elapsedTime"></div>
+        </div>
+      </aside>
+
+      <!-- 中右栏：维度仪表盘 + 报告面板 -->
+      <div class="content-area" id="contentArea">
+
+        <!-- 空状态 -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+              <circle cx="24" cy="28" r="6" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+              <circle cx="40" cy="28" r="6" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+              <path d="M20 44c4-6 16-6 24 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+              <path d="M16 20l-4-4m32 0l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.15"/>
+              <circle cx="20" cy="20" r="2" fill="currentColor" opacity="0.2"/>
+              <circle cx="44" cy="20" r="2" fill="currentColor" opacity="0.2"/>
+            </svg>
+          </div>
+          <h2 class="empty-title">输入股票代码，启动五维度智能分析</h2>
+          <p class="empty-desc">AI 将从成长性、盈利能力、财务健康、运营效率、估值五个维度<br>深度分析财报数据，并自动核验数字准确性。</p>
+          <div class="empty-hints">
+            <span class="hint-chip">600519 贵州茅台</span>
+            <span class="hint-chip">000858 五粮液</span>
+            <span class="hint-chip">300750 宁德时代</span>
+          </div>
+        </div>
+
+        <!-- Dimension Dashboard (analysis in progress) -->
+        <div class="dimension-dashboard" id="dimensionDashboard" style="display:none">
+          <div class="dimension-status" id="dimensionStatus">正在分析...</div>
+          <div class="dimension-cards" id="dimensionCards">
+            <div class="dim-card" id="dimCard-growth">
+              <div class="dim-card-header">
+                <span class="dim-icon">📈</span>
+                <span class="dim-name">成长性</span>
+                <span class="dim-status-dot" id="dimDot-growth"></span>
+              </div>
+              <div class="dim-card-body" id="dimBody-growth"></div>
+            </div>
+            <div class="dim-card" id="dimCard-profitability">
+              <div class="dim-card-header">
+                <span class="dim-icon">💰</span>
+                <span class="dim-name">盈利能力</span>
+                <span class="dim-status-dot" id="dimDot-profitability"></span>
+              </div>
+              <div class="dim-card-body" id="dimBody-profitability"></div>
+            </div>
+            <div class="dim-card" id="dimCard-financial_health">
+              <div class="dim-card-header">
+                <span class="dim-icon">🏦</span>
+                <span class="dim-name">财务健康</span>
+                <span class="dim-status-dot" id="dimDot-financial_health"></span>
+              </div>
+              <div class="dim-card-body" id="dimBody-financial_health"></div>
+            </div>
+            <div class="dim-card" id="dimCard-operational_efficiency">
+              <div class="dim-card-header">
+                <span class="dim-icon">⚙️</span>
+                <span class="dim-name">运营效率</span>
+                <span class="dim-status-dot" id="dimDot-operational_efficiency"></span>
+              </div>
+              <div class="dim-card-body" id="dimBody-operational_efficiency"></div>
+            </div>
+            <div class="dim-card" id="dimCard-valuation">
+              <div class="dim-card-header">
+                <span class="dim-icon">📊</span>
+                <span class="dim-name">估值分析</span>
+                <span class="dim-status-dot" id="dimDot-valuation"></span>
+              </div>
+              <div class="dim-card-body" id="dimBody-valuation"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 报告面板（分析完成后） -->
+        <div class="report-panel" id="reportPanel" style="display:none">
+
+          <!-- 导出按钮行 -->
+          <div class="export-bar" id="exportBar">
+            <button class="btn btn-export" onclick="App.downloadMarkdown()">📥 下载报告</button>
+            <button class="btn btn-export" onclick="App.downloadExcel()">📥 导出 Excel</button>
+            <button class="btn btn-export" onclick="App.downloadJSON()">📥 导出 JSON</button>
+          </div>
+
+          <!-- KPI 卡片行 -->
+          <div class="kpi-row" id="kpiRow"></div>
+
+          <!-- 图表行 -->
+          <div class="charts-row" id="chartsRow">
+            <div class="chart-card" id="chartRevenue">
+              <div class="chart-card-header">
+                <h3 class="chart-title">近五年营收趋势</h3>
+                <span class="chart-unit">单位：亿元</span>
+              </div>
+              <div class="chart-body"><canvas id="canvasRevenue"></canvas></div>
+            </div>
+            <div class="chart-card" id="chartProfit">
+              <div class="chart-card-header">
+                <h3 class="chart-title">营收与利润增长</h3>
+                <span class="chart-unit">同比增速 %</span>
+              </div>
+              <div class="chart-body"><canvas id="canvasProfit"></canvas></div>
+            </div>
+          </div>
+
+          <!-- 综合评估 -->
+          <div class="verdict-card" id="verdictCard">
+            <div class="verdict-header">
+              <h2 class="verdict-title">综合评估</h2>
+              <div class="verdict-badge" id="verdictBadge"></div>
+            </div>
+            <div class="verdict-body" id="verdictBody"></div>
+          </div>
+
+          <!-- 财务数据表 -->
+          <div class="fin-table-card">
+            <div class="fin-table-header">
+              <h3 class="chart-title">核心财务速览</h3>
+            </div>
+            <div class="fin-table-wrap" id="finTable"></div>
+          </div>
+
+          <!-- 风险标记 -->
+          <div class="risks-card" id="risksCard" style="display:none">
+            <h3 class="risks-title">⚠️ 风险标记</h3>
+            <div class="risks-list" id="risksList"></div>
+          </div>
+
+          <!-- 事实核验 -->
+          <div class="factcheck-card" id="factcheckCard" style="display:none">
+            <h3 class="factcheck-title">🔍 数字事实核验</h3>
+            <div class="factcheck-summary" id="factcheckSummary"></div>
+            <div class="factcheck-list" id="factcheckList"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

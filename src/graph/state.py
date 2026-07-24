@@ -2,7 +2,7 @@
 LangGraph state definitions for the multi-agent analysis pipeline.
 
 AgentState is the top-level shared state that flows through the graph.
-Each agent subgraph uses its own internal messages list for tool-calling loops.
+v4.0: five-dimension analysis replaces Bull/Bear debate.
 """
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from typing import Optional, TypedDict
 
 from langchain_core.messages import BaseMessage
 
+from src.models.analysis_context import AnalysisConfig
 from src.models.working_memory import WorkingMemory
 
 
@@ -23,3 +24,5 @@ class AgentState(TypedDict):
     stage: str
     errors: list[str]
     report: str
+    excel_path: Optional[str]     # v4.0: path to generated Excel file
+    config: AnalysisConfig

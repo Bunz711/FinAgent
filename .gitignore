@@ -14,4 +14,20 @@ dist/
 build/
 *.egg-info/
 
+# Generated output
+report.md
+report.xlsx
+debug.json
+*.xlsx
+
+# Tracer logs
+analysis_logs/
+
+# Runtime cache
+data/industry_benchmarks.json
+
+# Downloads
 downloads/
+
+# Tests
+.pytest_cache/

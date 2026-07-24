@@ -4,6 +4,7 @@ Also provides helper to build the data context string for LLM prompts.
 """
 from __future__ import annotations
 
+import json
 from typing import Optional
 
 from src.models.working_memory import (
@@ -188,3 +189,203 @@ def _fmt_pct(value: Optional[float]) -> str:
     if value is None:
         return "N/A"
     return f"{value * 100:.1f}%"
+
+
+def _round2(value: Optional[float]) -> Optional[float]:
+    """Round to 2 decimal places for clean financial JSON output."""
+    if value is None:
+        return None
+    return round(value, 2)
+
+
+# ── v4.0: Dimension-specific context builders ────────────────────────────────
+# Each builder returns a focused text block for one dimension.
+# Data is injected directly as formatted text — no source_field paths needed.
+
+def build_growth_context(wm: WorkingMemory) -> str:
+    """Build growth dimension data block."""
+    ed = wm.extracted_data
+    core = ed.core
+    lines = [
+        f"公司: {ed.company_name} ({ed.stock_code}) | 财年: {ed.fiscal_year}",
+        f"行业: {ed.industry_name}",
+        "",
+        f"营业总收入: {_fmt(core.revenue, '亿元')}",
+        f"营收同比增速: {_fmt_pct(core.revenue_yoy)}",
+        f"归母净利润: {_fmt(core.net_profit, '亿元')}",
+        f"净利同比增速: {_fmt_pct(core.net_profit_yoy)}",
+        f"EPS: {_fmt(core.eps, '元')}",
+        f"行业平均营收增速: {_fmt_pct(ed.industry_avg_revenue_yoy)}",
+        "",
+    ]
+    if ed.history_revenue:
+        lines.append("历史营收趋势: " +
+            ", ".join(f"{d['year']}:{d['value']:.0f}亿" for d in ed.history_revenue))
+    if ed.history_net_profit:
+        lines.append("历史净利趋势: " +
+            ", ".join(f"{d['year']}:{d['value']:.0f}亿" for d in ed.history_net_profit))
+    if ed.history_roe:
+        lines.append("历史ROE趋势: " +
+            ", ".join(f"{d['year']}:{_fmt_pct(d['value'])}" for d in ed.history_roe))
+    # Exact values for key_metrics copy-paste
+    lines.append("")
+    lines.append("【数据引用区 — key_metrics 中直接复制以下 field 和 value，不要修改】")
+    lines.append(json.dumps({
+        "revenue": _round2(core.revenue), "revenue_yoy": _round2(core.revenue_yoy),
+        "net_profit": _round2(core.net_profit), "net_profit_yoy": _round2(core.net_profit_yoy),
+    }, ensure_ascii=False))
+    return "\n".join(lines)
+
+
+def build_profitability_context(wm: WorkingMemory) -> str:
+    """Build profitability dimension data block."""
+    ed = wm.extracted_data
+    core = ed.core
+    kr = ed.key_ratios
+    lines = [
+        f"公司: {ed.company_name} ({ed.stock_code}) | 财年: {ed.fiscal_year}",
+        f"行业: {ed.industry_name}",
+        "",
+        f"毛利率: {_fmt_pct(core.gross_margin)}",
+        f"净利率: {_fmt_pct(core.net_margin)}",
+        f"ROE: {_fmt_pct(core.roe)}",
+        f"ROA: {_fmt_pct(kr.roa) if kr else 'N/A'}",
+        f"经营现金流: {_fmt(core.operating_cash_flow, '亿元')}",
+        f"净利润: {_fmt(core.net_profit, '亿元')}",
+        f"行业平均毛利率: {_fmt_pct(ed.industry_avg_gross_margin)}",
+        f"行业平均净利率: {_fmt_pct(ed.industry_avg_net_margin)}",
+        f"行业平均ROE: {_fmt_pct(ed.industry_avg_roe)}",
+        "",
+    ]
+    if ed.history_gross_margin:
+        lines.append("历史毛利率趋势: " +
+            ", ".join(f"{d['year']}:{_fmt_pct(d['value'])}" for d in ed.history_gross_margin))
+    if ed.history_net_margin:
+        lines.append("历史净利率趋势: " +
+            ", ".join(f"{d['year']}:{_fmt_pct(d['value'])}" for d in ed.history_net_margin))
+    lines.append("")
+    lines.append("【数据引用区 — key_metrics 中直接复制以下 field 和 value，不要修改】")
+    lines.append(json.dumps({
+        "gross_margin": _round2(core.gross_margin), "net_margin": _round2(core.net_margin),
+        "roe": _round2(core.roe),
+        "operating_cash_flow": _round2(core.operating_cash_flow),
+        "net_profit": _round2(core.net_profit),
+    }, ensure_ascii=False))
+    return "\n".join(lines)
+
+
+def build_financial_health_context(wm: WorkingMemory) -> str:
+    """Build financial health dimension data block."""
+    ed = wm.extracted_data
+    core = ed.core
+    kr = ed.key_ratios
+    bs = ed.balance_sheet
+    cf = ed.cash_flow
+    lines = [
+        f"公司: {ed.company_name} ({ed.stock_code}) | 财年: {ed.fiscal_year}",
+        "",
+        f"资产负债率: {_fmt_pct(core.debt_ratio)}",
+        f"流动比率: {_fmt(core.current_ratio)}",
+        f"速动比率: {_fmt(kr.quick_ratio) if kr else 'N/A'}",
+        f"EPS: {_fmt(core.eps, '元')}",
+        f"行业平均资产负债率: {_fmt_pct(ed.industry_avg_debt_ratio)}",
+        "",
+    ]
+    if bs:
+        lines.extend([
+            f"总资产: {_fmt(bs.total_assets, '亿元')}",
+            f"总负债: {_fmt(bs.total_liabilities, '亿元')}",
+            f"归母权益: {_fmt(bs.equity_parent, '亿元')}",
+            f"货币资金: {_fmt(bs.cash_equivalents, '亿元')}",
+            f"存货: {_fmt(bs.inventory, '亿元')}",
+            f"应收账款: {_fmt(bs.accounts_receivable, '亿元')}",
+            "",
+        ])
+    if cf:
+        lines.extend([
+            f"经营现金流: {_fmt(cf.operating_cash_flow, '亿元')}",
+            f"投资现金流: {_fmt(cf.investing_cash_flow, '亿元')}",
+            f"筹资现金流: {_fmt(cf.financing_cash_flow, '亿元')}",
+            f"自由现金流: {_fmt(cf.free_cash_flow, '亿元')}",
+            "",
+        ])
+    if ed.history_debt_ratio:
+        lines.append("历史资产负债率趋势: " +
+            ", ".join(f"{d['year']}:{_fmt_pct(d['value'])}" for d in ed.history_debt_ratio))
+    lines.append("")
+    lines.append("【数据引用区 — key_metrics 中直接复制以下 field 和 value】")
+    lines.append(json.dumps({
+        "debt_ratio": _round2(core.debt_ratio), "current_ratio": _round2(core.current_ratio),
+        "operating_cash_flow": _round2(core.operating_cash_flow),
+    }, ensure_ascii=False))
+    return "\n".join(lines)
+
+
+def build_operational_efficiency_context(wm: WorkingMemory) -> str:
+    """Build operational efficiency dimension data block."""
+    ed = wm.extracted_data
+    core = ed.core
+    kr = ed.key_ratios
+    ik = ed.income_statement
+    lines = [
+        f"公司: {ed.company_name} ({ed.stock_code}) | 财年: {ed.fiscal_year}",
+        "",
+        f"资产周转率: {_fmt(kr.asset_turnover) if kr else 'N/A'}",
+        f"存货周转率: {_fmt(kr.inventory_turnover) if kr else 'N/A'}",
+        "",
+    ]
+    if ik and core.revenue:
+        lines.extend([
+            f"营收: {_fmt(core.revenue, '亿元')}",
+            f"销售费用: {_fmt(ik.selling_expense, '亿元')} | 费用率: {_fmt_pct(ik.selling_expense / core.revenue) if ik.selling_expense and core.revenue else 'N/A'}",
+            f"管理费用: {_fmt(ik.admin_expense, '亿元')} | 费用率: {_fmt_pct(ik.admin_expense / core.revenue) if ik.admin_expense and core.revenue else 'N/A'}",
+            f"研发费用: {_fmt(ik.rd_expense, '亿元')} | 费用率: {_fmt_pct(ik.rd_expense / core.revenue) if ik.rd_expense and core.revenue else 'N/A'}",
+        ])
+    if ed.peers:
+        lines.append("")
+        lines.append("同行公司: " + ", ".join(
+            f"{p['name']}({p['code']})" for p in ed.peers[:5]))
+    lines.append("")
+    lines.append("【数据引用区 — key_metrics 中直接复制以下 field 和 value】")
+    lines.append(json.dumps({
+        "asset_turnover": _round2(kr.asset_turnover) if kr else None,
+        "inventory_turnover": _round2(kr.inventory_turnover) if kr else None,
+    }, ensure_ascii=False))
+    return "\n".join(lines)
+
+
+def build_valuation_context(wm: WorkingMemory) -> str:
+    """Build valuation dimension data block."""
+    ed = wm.extracted_data
+    core = ed.core
+    kr = ed.key_ratios
+    lines = [
+        f"公司: {ed.company_name} ({ed.stock_code}) | 财年: {ed.fiscal_year}",
+        "",
+        f"PE: {_fmt(core.pe_ratio)}",
+        f"EPS: {_fmt(core.eps, '元')}",
+        f"每股净资产: {_fmt(kr.bvps, '元') if kr else 'N/A'}",
+        f"净利润增速: {_fmt_pct(core.net_profit_yoy)}",
+        f"ROE: {_fmt_pct(core.roe)}",
+        "",
+    ]
+    if ed.history_net_profit:
+        lines.append("历史净利趋势: " +
+            ", ".join(f"{d['year']}:{d['value']:.0f}亿" for d in ed.history_net_profit))
+    lines.append("")
+    lines.append("【数据引用区 — key_metrics 中直接复制以下 field 和 value】")
+    lines.append(json.dumps({
+        "pe_ratio": _round2(core.pe_ratio), "eps": _round2(core.eps),
+        "net_profit_yoy": _round2(core.net_profit_yoy), "roe": _round2(core.roe),
+    }, ensure_ascii=False))
+    return "\n".join(lines)
+
+
+# Dimension context builder registry
+DIMENSION_CONTEXT_BUILDERS = {
+    "growth": build_growth_context,
+    "profitability": build_profitability_context,
+    "financial_health": build_financial_health_context,
+    "operational_efficiency": build_operational_efficiency_context,
+    "valuation": build_valuation_context,
+}

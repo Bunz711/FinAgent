@@ -1,6 +1,7 @@
 """
-Working Memory dataclass + JSON Schema validation.
-Central data structure shared by all agents and the orchestrator.
+Working Memory dataclasses + JSON Schema validation.
+Central data structure shared by the analysis pipeline.
+v4.0: five-dimension analysis replaces Bull/Bear debate.
 """
 from __future__ import annotations
 
@@ -21,24 +22,24 @@ class ReportMeta:
 
 @dataclass
 class CoreFinancials:
-    """12 core financial fields used for evaluation ground truth."""
+    """12 core financial fields used as evaluation ground truth."""
     revenue: Optional[float] = None              # 营业总收入（亿元）
-    revenue_yoy: Optional[float] = None           # 营收同比增速
+    revenue_yoy: Optional[float] = None           # 营收同比增速（小数）
     net_profit: Optional[float] = None            # 归母净利润（亿元）
-    net_profit_yoy: Optional[float] = None        # 净利同比增速
-    gross_margin: Optional[float] = None          # 毛利率
-    net_margin: Optional[float] = None            # 净利率
-    roe: Optional[float] = None                   # ROE
-    debt_ratio: Optional[float] = None            # 资产负债率
+    net_profit_yoy: Optional[float] = None        # 净利同比增速（小数）
+    gross_margin: Optional[float] = None          # 毛利率（小数）
+    net_margin: Optional[float] = None            # 净利率（小数）
+    roe: Optional[float] = None                   # ROE（小数）
+    debt_ratio: Optional[float] = None            # 资产负债率（小数）
     operating_cash_flow: Optional[float] = None   # 经营现金流（亿元）
-    eps: Optional[float] = None                   # 每股收益
+    eps: Optional[float] = None                   # 每股收益（元）
     current_ratio: Optional[float] = None         # 流动比率
     pe_ratio: Optional[float] = None              # 市盈率
 
 
 @dataclass
 class FinancialStatement:
-    """Container for one year of financial data."""
+    """Container for one year of financial data (reused for IS/BS/CF)."""
     year: str = ""
     # Income statement (亿元)
     revenue: Optional[float] = None
@@ -102,7 +103,7 @@ class ExtractedData:
     key_ratios: Optional[KeyRatios] = None
 
     # Historical data for trend analysis
-    history_revenue: list[dict] = field(default_factory=list)       # [{year, value}, ...]
+    history_revenue: list[dict] = field(default_factory=list)
     history_net_profit: list[dict] = field(default_factory=list)
     history_roe: list[dict] = field(default_factory=list)
     history_gross_margin: list[dict] = field(default_factory=list)
@@ -119,47 +120,85 @@ class ExtractedData:
     industry_peer_count: int = 0
 
     # Peer comparison data
-    peers: list[dict] = field(default_factory=list)  # [{code, name, revenue, net_profit, roe, gross_margin}, ...]
+    peers: list[dict] = field(default_factory=list)
 
     # Raw field map for LLM source tracing
     raw_field_map: dict[str, Any] = field(default_factory=dict)
 
 
-@dataclass
-class Argument:
-    """A single argument from Bull or Bear with evidence and source."""
-    index: int = 0
-    claim: str = ""                               # 论点陈述
-    evidence: str = ""                             # 证据详情
-    source_field: list[str] = field(default_factory=list)  # extracted_data 中的源字段
-    sentiment: str = "neutral"                     # positive / negative / neutral
-    confidence: float = 0.0                        # 0-1
-    refutes_bull_argument_index: Optional[int] = None  # Bear 反驳 Bull 的哪条论点
-
+# ── v4.0 New Dataclasses ────────────────────────────────────────────────────
 
 @dataclass
-class AgentView:
-    """The complete view from one agent (Bull or Bear)."""
-    agent: str = ""                               # "bull" or "bear"
-    model: str = ""                               # "deepseek-chat" or "gpt-4o"
-    overall_sentiment: str = ""                   # "看多" / "看空" / "谨慎看多" / "谨慎看空"
-    round: int = 1
-    arguments: list[Argument] = field(default_factory=list)
-    raw_response: str = ""                        # 原始 LLM 输出，用于调试
+class DimensionAnalysis:
+    """Analysis result for a single financial dimension from LLM."""
+    dimension: str = ""                         # "growth"|"profitability"|"financial_health"|"operational_efficiency"|"valuation"
+    summary: str = ""                           # 2-3 sentence overview
+    key_metrics: list[dict] = field(default_factory=list)    # [{"name":"营收增速","field":"revenue_yoy","value":0.156,"unit":"%","assessment":"优秀"}]
+    key_findings: list[str] = field(default_factory=list)    # 3-5 data-backed findings
+    risk_flags: list[str] = field(default_factory=list)      # dimension-specific risks
+    sentiment: str = "neutral"                  # "positive" | "negative" | "neutral"
+    confidence: float = 0.0                     # 0.0-1.0
+    raw_response: str = ""                      # original LLM JSON for debugging
 
 
 @dataclass
-class ReviewerJudgment:
-    """Reviewer's arbitration result."""
-    overall_sentiment: str = ""                   # 最终判断
-    confidence: float = 0.0                       # 0-1, <0.5 必须标注
-    verified_arguments: list[dict] = field(default_factory=list)   # 验证通过的论点 [{agent, argument_index, claim, verification_note}]
-    rejected_arguments: list[dict] = field(default_factory=list)  # [{index, reason}, ...]
-    risk_flags: list[str] = field(default_factory=list)           # 风险标记
-    core_insight: str = ""                        # 核心洞察
-    model: str = ""                               # "gpt-4o"
-    raw_response: str = ""
+class DataQualityReport:
+    """Deterministic assessment of fetched data completeness (Stage 0 output)."""
+    core_fields_total: int = 12
+    core_fields_fetched: int = 0
+    completeness_pct: float = 0.0               # 0.0-1.0
+    missing_fields: list[str] = field(default_factory=list)
+    reliability: str = "unknown"                # "high" | "medium" | "low" | "insufficient"
+    anomaly_flags: list[str] = field(default_factory=list)  # code-detected anomalies
 
+    def is_analysis_feasible(self) -> bool:
+        """Completeness < 40% -> skip LLM analysis."""
+        return self.completeness_pct >= 0.4
+
+
+@dataclass
+class FactCheckClaim:
+    """One numeric claim extracted from LLM output and verified against source."""
+    dimension: str = ""                         # which dimension produced this claim
+    claim_text: str = ""                        # original LLM text snippet
+    claimed_value: float = 0.0
+    actual_value: Optional[float] = None
+    field_path: str = ""                        # e.g. "core.revenue"
+    status: str = ""                            # "verified" | "mismatch" | "unverifiable"
+    relative_error: Optional[float] = None      # |claimed - actual| / |actual|
+
+
+@dataclass
+class FactCheckReport:
+    """Aggregate fact-check results across all dimension analyses."""
+    claims: list[FactCheckClaim] = field(default_factory=list)
+    total_claims: int = 0
+    verified_count: int = 0
+    mismatch_count: int = 0
+    unverifiable_count: int = 0
+    accuracy_pct: float = 0.0
+
+    @property
+    def is_reliable(self) -> bool:
+        return self.accuracy_pct >= 0.8
+
+
+@dataclass
+class AnalysisMetadata:
+    """Per-run metadata for reproducibility and debugging."""
+    run_id: str = ""                            # UUID
+    timestamp: str = ""                         # ISO 8601
+    model_a: str = ""                           # Provider A model name
+    model_b: str = ""                           # Provider B model name
+    temperature_a: float = 0.3
+    temperature_b: float = 0.1
+    data_completeness: float = 0.0              # from DataQualityReport
+    fact_check_accuracy: float = 0.0            # from FactCheckReport
+    total_tokens: int = 0
+    elapsed_seconds: float = 0.0
+
+
+# ── WorkingMemory ───────────────────────────────────────────────────────────
 
 @dataclass
 class WorkingMemory:
@@ -167,14 +206,18 @@ class WorkingMemory:
     report_meta: ReportMeta = field(default_factory=ReportMeta)
     extracted_data: ExtractedData = field(default_factory=ExtractedData)
 
-    # Debate records
-    bull_view_r1: Optional[AgentView] = None
-    bear_view_r1: Optional[AgentView] = None
-    bull_view_r2: Optional[AgentView] = None
-    bear_view_r2: Optional[AgentView] = None
+    # Stage 0: Data quality assessment
+    data_quality: Optional[DataQualityReport] = None
 
-    # Reviewer
-    reviewer_judgment: Optional[ReviewerJudgment] = None
+    # Stage 1: Five-dimension analysis results
+    # Keys: "growth", "profitability", "financial_health", "operational_efficiency", "valuation"
+    dimension_results: dict[str, DimensionAnalysis] = field(default_factory=dict)
+
+    # Stage 2: Deterministic fact-checking results
+    fact_check: Optional[FactCheckReport] = None
+
+    # Metadata for reproducibility
+    metadata: AnalysisMetadata = field(default_factory=AnalysisMetadata)
 
     # Pipeline status
     stage: str = "INIT"
@@ -192,14 +235,15 @@ class WorkingMemory:
     def summary(self) -> str:
         """One-line summary of current stage and data availability."""
         has_data = self.extracted_data.company_name != ""
+        dims = list(self.dimension_results.keys())
+        fc_done = "yes" if self.fact_check else "no"
         return (
             f"WorkingMemory(stage={self.stage}, "
             f"company={self.extracted_data.company_name or 'N/A'}, "
             f"code={self.extracted_data.stock_code or 'N/A'}, "
             f"has_data={has_data}, "
-            f"bull_r1={'yes' if self.bull_view_r1 else 'no'}, "
-            f"bear_r1={'yes' if self.bear_view_r1 else 'no'}, "
-            f"reviewed={'yes' if self.reviewer_judgment else 'no'})"
+            f"dimensions={dims}, "
+            f"fact_check={fc_done})"
         )
 
 
@@ -217,91 +261,44 @@ def _dataclass_to_dict(obj: Any) -> Any:
     return obj
 
 
-# --- Working Memory JSON Schema (for LLM consumption) ---
+# --- Working Memory JSON Schema (v4.0) ---
 
 WM_SCHEMA_DESCRIPTION = """
-Working Memory 结构说明（供 Agent 理解数据结构）：
+Working Memory structure (v4.0 five-dimension analysis):
 
 {
   "report_meta": {
-    "company_name": "公司名称",
-    "stock_code": "股票代码",
-    "fiscal_year": "财年",
-    "data_source": "akshare 或 pdf",
-    "fetch_timestamp": "提取时间"
+    "company_name": "...", "stock_code": "...",
+    "fiscal_year": "2024", "data_source": "akshare | pdf"
   },
   "extracted_data": {
-    "company_name": "...",
-    "stock_code": "...",
-    "fiscal_year": "2024",
-    "core": {
-      "revenue": 营业总收入(亿元),
-      "revenue_yoy": 营收同比增速(小数),
-      "net_profit": 归母净利润(亿元),
-      "net_profit_yoy": 净利同比增速(小数),
-      "gross_margin": 毛利率(小数),
-      "net_margin": 净利率(小数),
-      "roe": ROE(小数),
-      "debt_ratio": 资产负债率(小数),
-      "operating_cash_flow": 经营现金流(亿元),
-      "eps": 每股收益(元),
-      "current_ratio": 流动比率,
-      "pe_ratio": 市盈率
+    "core": { "revenue": ..., "roe": ..., "gross_margin": ..., ... },
+    "income_statement": { ... }, "balance_sheet": { ... }, "cash_flow": { ... },
+    "history_revenue": [...], "history_roe": [...], ...,
+    "industry_name": "...", "peers": [...]
+  },
+  "data_quality": {
+    "core_fields_total": 12, "core_fields_fetched": 10,
+    "completeness_pct": 0.83, "reliability": "high",
+    "anomaly_flags": ["debt_ratio > 80%"]
+  },
+  "dimension_results": {
+    "growth": {
+      "dimension": "growth", "summary": "...",
+      "key_findings": ["finding 1", "finding 2"],
+      "risk_flags": [], "sentiment": "positive", "confidence": 0.85
     },
-    "income_statement": { "year": "2024", "revenue": ..., ... },
-    "balance_sheet": { "year": "2024", ... },
-    "cash_flow": { "year": "2024", ... },
-    "key_ratios": { "year": "2024", ... },
-    "history_revenue": [{"year": "2021", "value": ...}, ...],
-    "history_net_profit": [...],
-    "history_roe": [...],
-    "history_gross_margin": [...],
-    "industry_name": "行业名称",
-    "industry_avg_gross_margin": ...,
-    "industry_avg_net_margin": ...,
-    "industry_avg_roe": ...,
-    "industry_avg_debt_ratio": ...,
-    "industry_avg_revenue_yoy": ...,
-    "industry_peer_count": ...,
-    "peers": [{"code": "...", "name": "...", "revenue": ..., ...}, ...]
+    "profitability": { ... }, "financial_health": { ... },
+    "operational_efficiency": { ... }, "valuation": { ... }
   },
-  "bull_view_r1": {
-    "agent": "bull",
-    "model": "deepseek-chat",
-    "overall_sentiment": "看多" | "谨慎看多",
-    "round": 1,
-    "arguments": [{
-      "index": 1,
-      "claim": "论点陈述",
-      "evidence": "数据支撑",
-      "source_field": ["extracted_data.core.roe", ...],
-      "sentiment": "positive",
-      "confidence": 0.85
-    }, ...]
-  },
-  "bear_view_r1": {
-    "agent": "bear",
-    "model": "gpt-4o",
-    "overall_sentiment": "看空" | "谨慎看多",
-    "round": 1,
-    "arguments": [{
-      "index": 1,
-      "claim": "...",
-      "evidence": "...",
-      "source_field": [...],
-      "sentiment": "negative",
-      "confidence": 0.7,
-      "refutes_bull_argument_index": 1   // 如果反驳Bull论点#1
-    }, ...]
-  },
-  "reviewer_judgment": {
-    "overall_sentiment": "看多" | "看空" | "中性",
-    "confidence": 0.85,
-    "verified_arguments": [1, 3, 5],
-    "rejected_arguments": [{"index": 2, "reason": "..."}],
-    "risk_flags": ["风险1", "风险2"],
-    "core_insight": "核心洞察文字",
-    "model": "gpt-4o"
+  "fact_check": {
+    "total_claims": 15, "verified_count": 12,
+    "mismatch_count": 1, "accuracy_pct": 0.80,
+    "claims": [
+      {"dimension": "growth", "field_path": "core.revenue",
+       "claimed_value": 1505.6, "actual_value": 1505.6,
+       "status": "verified", "relative_error": 0.0}
+    ]
   }
 }
 """

@@ -120,6 +120,14 @@ class PipelineTracer:
                 self._spans.append(span)
             # Tool spans are verbose; don't print per-call
 
+    def total_tokens(self) -> int:
+        """Sum actual token usage from all LLM spans (accurate, from API metadata)."""
+        with self._lock:
+            return sum(
+                s.input_tokens + s.output_tokens
+                for s in self._spans if s.type == "llm"
+            )
+
     def close(self):
         """Write trace log to file and print summary."""
         total_ms = (time.time() - self._start_time) * 1000
@@ -174,10 +182,13 @@ tracer = PipelineTracer()
 # ── Print helpers ──────────────────────────────────────────────────────
 
 def _print_step_span(span: Span):
-    label = {"fetch": "[FETCH]", "bull_r1": "[BULL] ", "bear_r1": "[BEAR] ",
-            "bull_r2": "[BULL] ", "bear_r2": "[BEAR] ", "reviewer": "[REVIEW]",
-            "output": "[OUTPUT]", "checklist": "[CHECK]",
-            }.get(span.name, f"[{span.name}]")
+    label = {
+        "fetch": "[FETCH]", "data_quality": "[QUALITY]",
+        "growth": "[GROWTH]", "profitability": "[PROFIT]",
+        "financial_health": "[HEALTH]", "operational_efficiency": "[EFF]",
+        "valuation": "[VALUE]", "fact_check": "[FACT]",
+        "synthesis": "[SYNTH]", "output": "[OUTPUT]",
+    }.get(span.name, f"[{span.name}]")
     print(f"  {label} {span.duration_ms:.0f}ms")
 
 

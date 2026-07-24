@@ -1,10 +1,6 @@
 """
-LangGraph-based multi-agent analysis pipeline.
-
-Provides an alternative implementation to the hand-written orchestrator,
-using LangGraph for state management, LangChain Tools for agent tool-calling,
-and langchain-openai ChatOpenAI for LLM access.
+LangGraph-based analysis pipeline — v4.0 five-dimension analysis.
 """
-from src.graph.graph import analyze_with_langgraph, run_analysis_pipeline
+from src.graph.graph import analyze_with_langgraph, run_analysis_on_wm
 
-__all__ = ["analyze_with_langgraph", "run_analysis_pipeline"]
+__all__ = ["analyze_with_langgraph", "run_analysis_on_wm"]

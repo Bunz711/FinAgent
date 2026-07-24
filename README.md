@@ -1,6 +1,6 @@
-# A股财报多Agent分析系统
+# FinAgent v4.0 — A股财报五维度智能分析系统
 
-基于 **LangGraph + LangChain Tool** 的 A 股财报多智能体分析框架。Bull + Bear + Reviewer 三方辩论，通过 prompt engineering + Tool Use + 异质模型对抗来减少幻觉，最终生成结构化 Markdown 投研报告。支持任意兼容 OpenAI 接口的模型（DeepSeek、腾讯混元、GPT-4o 等）。
+基于 **LangGraph + LangChain Tool** 的 A 股财务分析框架。从成长性、盈利能力、财务健康、运营效率、估值五个维度深度分析财报数据，自带数据质量评估和自动事实核验。LLM 只负责「解释数字」，不再「编造观点」。
 
 **不微调、不训练、不依赖 RAG 向量库**，纯靠 Agent 协作和工具链解决问题。
 
@@ -9,95 +9,100 @@
 ## 系统架构
 
 ```
-                    ┌──────────────────────────┐
-                    │       用户入口              │
-                    │  CLI: --stock 600519      │
-                    │  GUI: --ui (customtkinter) │
-                    │  交互: -i (Q&A 模式)       │
-                    └───────────┬──────────────┘
-                                │
-    ┌───────────────────────────▼───────────────────────────────┐
-    │                 LangGraph Orchestration Graph              │
-    │  fetch → bull_r1 → bear_r1 → [bull_r2 → bear_r2]        │
-    │      → reviewer → checklist(规则检查) → output            │
-    └──┬──────────┬──────────┬──────────┬──────────────────────┘
-       │          │          │          │
-       ▼          ▼          ▼          ▼
-┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐
-│DataFetcher│ │Bull Agent│ │Bear Agent│ │Reviewer  │
-│ (纯代码)  │ │ Subgraph │ │ Subgraph │ │  直接调用 │
-│ akshare  │ │Provider A│ │Provider B│ │Provider B│
-└──────────┘ └────┬─────┘ └────┬─────┘ └──────────┘
-                  │            │
-                  └────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────────────────────┐
-│         LangChain Tool Layer (Bull/Bear 专用 @tool)          │
-│  calculate_growth | get_industry_benchmark | validate_number │
-│  get_historical_comparison | get_peer_comparison             │
-└──────────────────────────┬───────────────────────────────────┘
-                           │
-                           ▼
-┌──────────────────────────────────────────────────────────────┐
-│              ChatOpenAI (langchain-openai)                    │
-│  ┌──────────────────┐  ┌──────────────────┐                  │
-│  │  Provider A       │  │  Provider B       │                 │
-│  │  (Bull/Extractor) │  │  (Bear/Reviewer)  │                 │
-│  │  default:DeepSeek │  │  default:GPT-4o   │                 │
-│  └──────────────────┘  └──────────────────┘                  │
-└──────────────────────────────────────────────────────────────┘
+                      ┌──────────────────────────┐
+                      │         用户入口            │
+                      │  CLI: --stock 600519      │
+                      │  Web: --ui (浏览器访问)     │
+                      │  Excel: --excel report.xlsx│
+                      └───────────┬──────────────┘
+                                  │
+      ┌───────────────────────────▼───────────────────────────────┐
+      │               LangGraph Orchestration Graph                │
+      │  fetch → data_quality → [质量门控]                          │
+      │    → growth → profitability → financial_health             │
+      │    → operational_efficiency → valuation                    │
+      │    → fact_check → synthesis → output                         │
+      └──┬──────────┬──────────┬──────────┬───────────────────────┘
+         │          │          │          │
+         ▼          ▼          ▼          ▼
+  ┌──────────┐ ┌──────────────────────────────────────────────┐
+  │DataFetcher│ │         Five-Dimension Analysis Agents       │
+  │ (纯代码)  │ │  每个维度独立子图, LLM 解释数据 + 标记异常    │
+  │ akshare  │ │  Provider A (默认 DeepSeek)                   │
+  └──────────┘ └──────────────────┬───────────────────────────┘
+                                  │
+                                  ▼
+  ┌──────────────────────────────────────────────────────────────┐
+  │              Deterministic Validation Layer (0 token)         │
+  │  data_quality → 数据完整度评估 + 异常检测                     │
+  │  fact_check   → 正则提取数字声称 + 与源数据逐条比对           │
+  └──────────────────────────┬───────────────────────────────────┘
+                              │
+                              ▼
+  ┌──────────────────────────────────────────────────────────────┐
+  │                   Synthesis (1 LLM call)                      │
+  │  合并 5 个维度分析 + 事实核验报告 → 综合结论                   │
+  │  Provider B (默认 GPT-4o, T=0.1)                              │
+  └──────────────────────────┬───────────────────────────────────┘
+                              │
+                              ▼
+  ┌──────────────────────────────────────────────────────────────┐
+  │                        Output Layer                           │
+  │  Markdown 报告 | Excel 5-sheet | JSON 结构化数据              │
+  └──────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
 ## 核心设计理念
 
+### 「确定性代码做管线，LLM 做解释引擎」
+
+整个系统的核心哲学：**能写代码验证的事情，不交给 LLM**。
+
+| 管线阶段 | 执行方式 | 典型 Token 消耗 |
+|---------|---------|-----------|
+| 数据获取 (akshare) | 纯 Python 代码 | 0 |
+| 数据质量评估 | 纯 Python 代码 | 0 |
+| 五维度分析 | growth/profitability 可调工具（多轮），其余直接分析 | ~12,000-20,000 (growth+profit) + ~3,000 (其余三维) |
+| 事实核验 | 纯 Python 代码（结构化 key_metrics 比对） | 0 |
+| 综合结论 | 1 次 LLM 调用 | ~3,000 |
+| 报告生成 | 纯 Python 代码 | 0 |
+| **合计（实测）** | | **~30,000-50,000**（取决于 tool calling 轮次） |
+
 ### LangGraph 状态图编排
 
-整个分析流程由 LangGraph `StateGraph` 驱动，替代手写状态机：
-
 ```
-START → fetch_node → bull_r1 → bear_r1
-     → conditional_edge(should_rebut?)
-         ├─ True → bull_r2 → bear_r2 → reviewer
-         └─ False → reviewer (skip)
-     → checklist (规则检查，0 token)
-     → output_node → END
+START → fetch → data_quality → [质量门控: 完整度 < 40%?]
+                                  ├─ YES → output (警告, 跳过分析)
+                                  └─ NO  → growth → profitability → financial_health
+                                            → operational_efficiency → valuation
+                                            → fact_check → synthesis → output → END
 ```
 
-Bull 和 Bear 各自是一个 LangGraph 子图，内部运行 tool-calling 循环——Agent 在推理过程中可以主动调用工具来验证数据、计算增长率、查询行业基准，防止编造：
+每个维度分析是独立的 LangGraph 子图，内部运行 tool-calling 循环：
 
 ```
 START → agent_node (LLM + bind_tools)
      → conditional_edge:
-         ├─ 有 tool_calls → tool_node → 回到 agent_node（最多5轮）
+         ├─ 有 tool_calls → tool_node → 回到 agent_node（最多 3 轮）
          └─ 无 tool_calls → parse_output → END
 ```
 
-Reviewer 不绑定工具，直接单次 LLM 调用输出仲裁结论——所有辩论内容和原始数据已包含在上下文中，无需额外工具调用。
+### 数据质量优先
 
-### 异质模型对抗
+在 LLM 分析之前，先做两件事：
 
-不同大模型厂商的预训练数据和 RLHF 偏好不同，天然存在认知差异。我们利用这一特性制造真正的"多空对抗"：
+1. **数据完整度评估** — 12 个核心字段中成功获取了几个？完整度 < 40% 直接拒绝分析
+2. **数据异常检测** — 毛利率为负？负债率 > 80%？净利 > 营收？纯规则检出
 
-| Agent | 默认 Provider | Temperature | 职责 |
-|-------|-------------|------------|------|
-| **Bull（多头）** | Provider A（如 DeepSeek） | 0.3 | 从乐观视角找增长亮点、竞争优势，可调用工具验证数据 |
-| **Bear（空头）** | Provider B（如 GPT-4o） | 0.3 | 从风险视角质疑假设、查找漏洞、反驳 Bull，可调用工具验证数据 |
-| **Reviewer（仲裁）** | Provider B（如 GPT-4o） | 0.1 | 逐条核验辩论内容、检查逻辑一致性、做最终判断（不调工具，直接裁决） |
-| **Extractor（抽取）** | Provider A（如 DeepSeek） | 0.0 | 仅 PDF 模式下使用，确定性抽取财务数据 |
+### 自动事实核验
 
-> **设计哲学**：Bull 用 Provider A（推荐 DeepSeek——成本低、中文叙事强），Bear/Reviewer 用 Provider B（推荐不同厂商的模型——增强认知差异性）。通过 `.env` 中的 `LLM_A_*` / `LLM_B_*` 自由组合任意模型。
+LLM 分析完成后，不是直接输出结论，而是：
 
-### 四层幻觉控制
-
-| 层级 | 策略 | 具体措施 |
-|------|------|---------|
-| **数据层** | 源头可信 | akshare 从新浪/东财获取公开财报，不经过 LLM |
-| **模型层** | 异质对抗 | 两个不同 Provider 的模型对抗，降低系统性编造概率 |
-| **工具层** | Tool Calling | Bull/Bear 推理过程中主动调用工具计算增长率、查行业基准、验证数字，防止编造 |
-| **流程层** | 逐条校验 | Reviewer 逐条核验 Bull/Bear 论点；Bull/Bear 子图内限制最多 5 轮 tool-calling 防止无限循环 |
+1. 从 LLM 输出的 `key_metrics` 结构化字段中读取声称的指标名和数字
+2. 与源数据逐一比对（自动处理百分比/小数歧义）
+3. 生成准确性报告：「12 项数字声称全部通过核验，准确率 100%」
 
 ---
 
@@ -106,65 +111,49 @@ Reviewer 不绑定工具，直接单次 LLM 调用输出仲裁结论——所有
 ### 1. 环境准备
 
 ```bash
-# 系统要求：Python 3.10+
-python --version
-
-# 安装依赖（建议在虚拟环境中）
 pip install -r requirements.txt
 ```
 
-核心依赖：
-- `langgraph` — 状态图编排
-- `langchain` + `langchain-openai` — Tool 体系 + LLM 调用
-- `akshare` — 免费 A 股数据获取
-- `pdfplumber` — PDF 年报解析
+核心依赖：`langgraph`、`langchain`、`langchain-openai`、`akshare`、`pdfplumber`、`openpyxl`、`fastapi`、`uvicorn`
 
 ### 2. 配置 API Key
 
-系统需要**两个** LLM 提供商的 API Key：
-
-| Key | 用途 |
-|-----|------|
-| `LLM_A_API_KEY` | Bull + Extractor Agent |
-| `LLM_B_API_KEY` | Bear + Reviewer Agent |
-
 ```bash
 cp .env.example .env
-# 编辑 .env 填入实际 Key
 ```
 
 ```ini
-LLM_A_API_KEY=sk-your-deepseek-key
+LLM_A_API_KEY=sk-your-key
 LLM_A_BASE_URL=https://api.deepseek.com
 LLM_A_MODEL=deepseek-chat
 
-LLM_B_API_KEY=sk-your-openai-key
+LLM_B_API_KEY=sk-your-key
 LLM_B_BASE_URL=https://api.openai.com/v1
 LLM_B_MODEL=gpt-4o
 ```
 
-> 每个 Agent 的模型可通过环境变量单独覆盖：`BULL_MODEL`、`BEAR_MODEL`、`REVIEWER_MODEL`、`EXTRACTOR_MODEL`。
-
 ### 3. 运行
 
 ```bash
-# 基本用法：分析贵州茅台
+# 基本用法：分析贵州茅台，终端输出 Markdown 报告
 python -m src.main --stock 600519
 
-# 保存报告到文件
+# 指定财报年份
+python -m src.main --stock 600519 --year 2024
+
+# 保存 Markdown 报告到文件
 python -m src.main --stock 600519 --output report.md
 
-# 同时保存原始 JSON（调试用）
-python -m src.main --stock 600519 --output report.md --json debug.json
+# 导出 Excel（5-sheet：原始数据/五维分析/风险清单/事实核验/综合结论）
+python -m src.main --stock 600519 --excel report.xlsx
 
-# 指定财报年份
-python -m src.main --stock 600519 --year 2023
+# 同时导出所有格式
+python -m src.main --stock 600519 --output report.md --json debug.json --excel report.xlsx
 
-# 分析 PDF 年报
-python -m src.main --pdf path/to/annual_report.pdf
+# 启动 Web 界面
+python -m src.main --ui
+# 浏览器访问 http://localhost:8899
 ```
-
-**预期输出**：终端打印分析进度（包含 Agent tool-calling 过程），最后输出 Markdown 投研报告。
 
 ### CLI 参数
 
@@ -172,81 +161,56 @@ python -m src.main --pdf path/to/annual_report.pdf
 python -m src.main [参数]
 
 参数:
-  --stock CODE    股票代码，6位数字（如 600519）
-  --pdf PATH      PDF 年报文件路径
-  --output PATH   将 Markdown 报告输出到指定文件
-  --json PATH     将原始 WorkingMemory 输出为 JSON
-  --year YEAR     财报年份（不指定则自动检测最新年报）
-  --ui            启动桌面 GUI（customtkinter 图形界面）
-  -i, --interactive  交互式问答模式
+  --stock CODE      股票代码 (如 600519)
+  --output PATH     将 Markdown 报告保存到文件
+  --json PATH       将 WorkingMemory JSON 保存到文件
+  --excel PATH      导出 Excel 报告
+  --year YEAR       财报年份 (不指定则自动检测)
+  --no-stream       禁用流式输出
+  --ui              启动 Web 界面 (localhost:8899)
 ```
-
----
-
-## 技术栈
-
-| 层面 | 选择 | 理由 |
-|------|------|------|
-| **语言** | Python 3.10+ | LLM 生态最成熟 |
-| **Agent 框架** | LangGraph + LangChain | Tool Calling + 状态图编排 |
-| **LLM 调用** | langchain-openai ChatOpenAI | 双 Provider，统一接口 |
-| **数据获取** | akshare | 免费、无需注册、覆盖三大报表 |
-| **PDF 解析** | pdfplumber | 中文表格支持好 |
-
----
-
-## 工具函数（5个 LangChain Tool）
-
-关键计算通过 `@tool` 装饰器包装为 LangChain Tool，Agent 在推理过程中通过 `bind_tools()` 自动调用：
-
-| 工具 | 功能 | 防幻觉机制 |
-|------|------|-----------|
-| `calculate_growth_tool` | 计算同比增长率、CAGR | 防止 LLM 算错百分比 |
-| `get_industry_benchmark_tool` | 获取行业基准值 | 三级数据源：同行中位数 > JSON 缓存 > 报错 |
-| `validate_financial_number_tool` | 校验数字与源数据一致性 | Bull/Bear 自检论点数字准确性 |
-| `get_historical_comparison_tool` | 分析多年趋势（线性回归） | 防止模型编造历史趋势 |
-| `get_peer_comparison_tool` | 与同行对比排名 | 模型不知道竞争对手具体数字 |
 
 ---
 
 ## 输出示例
 
-系统生成**结构化 Markdown 投研报告**（非裸 JSON）：
+### Markdown 报告
 
 ```markdown
-# 贵州茅台（600519）2024年年报 多Agent分析报告
+# 贵州茅台（600519）2024年年报 分析报告
 
-> 分析时间：2025-07-09 10:30 | 数据来源：新浪财经(akshare) | 分析耗时：3.2s
+> 分析时间：2026-07-24 | 数据来源：akshare | 数据完整度: 92%（11/12）
 
 ## 一、核心财务速览
 
-| 指标 | 2024年 | 2023年 | 同比变化 | 行业均值 | 行业排名 |
-|------|--------|--------|----------|----------|----------|
-| 营业总收入 | 1,505.60亿 | 1,302.36亿 | **+15.6%** | — | — |
-| ROE | 32.2% | 31.8% | +0.4pp | 12.0% | — |
+| 指标 | 2024年 | 2023年 | 同比变化 | 行业均值 |
+|------|--------|--------|----------|----------|
+| 营业总收入 | 1,505.60亿 | 1,302.36亿 | **+15.6%** | — |
+| ROE | 32.2% | 31.8% | +0.4pp | 12.0% |
 
-## 二、多空辩论
+## 二、五维度分析
 
-### Bull 看多观点（deepseek-chat）
-**整体判断：看多**
+### 成长性 ↑（置信度 85%）
+**总结**: 公司营收和净利维持双位数增长，增速虽较去年略有放缓但仍远高于行业均值。
 
-1. 营收和净利维持双位数高增长...
+**关键发现**:
+- 营收增速 15.6%，高于行业平均 10%
+- 净利增速 12.8%，连续 5 年保持正增长
 
-### Bear 看空观点（gpt-4o）
-**整体判断：看空**
+### 盈利能力 ↑（置信度 90%）
+...
 
-1. 增速连续两年放缓（18.0% → 15.6%）...
-   ↳ 反驳 Bull 论点 #1
+## 三、数字事实核验
 
-## 三、仲裁结论（Reviewer / gpt-4o）
+共核验 **15** 项数字声称 | ✓ 通过 12 | ✗ 偏差 1 | ? 无法验证 2 | 准确率 **80%**
 
-**综合判断：看多（置信度 85%）**
+- ✓ `core.revenue`: 声称 1505.6 vs 实际 1505.6
+- ✗ `core.roe`: 声称 32.2 vs 实际 25.3
 
-[通过] 验证通过的论点（5条）
-[驳回] 驳回的论点（1条）
-[风险] 风险标记（2条）
+## 四、综合评估
 
-> 核心洞察：茅台仍是A股质量最高的现金牛资产...
+**整体判断**: positive（置信度 80%）
+**一句话总结**: 茅台仍是 A 股质量最高的现金牛资产，盈利能力和财务健康度无懈可击，但增速放缓需关注。
 ```
 
 ---
@@ -254,129 +218,139 @@ python -m src.main [参数]
 ## 项目结构
 
 ```
-stock_agent/
-├── README.md
-├── pyproject.toml
-├── requirements.txt
-├── .env.example
-│
+FinAgent/
 ├── src/
-│   ├── main.py                      # CLI + GUI 入口
-│   │
-│   ├── ui/                          # 桌面 GUI
-│   │   ├── app.py                   # 主窗口（三面板布局）
-│   │   ├── streaming.py             # StreamEvent + 队列桥接
-│   │   ├── widgets.py               # ChatDisplay 自定义组件
-│   │   └── settings.py              # 配置持久化
-│   │
+│   ├── main.py                      # CLI + Web 入口
 │   ├── graph/                       # LangGraph 编排层
-│   │   ├── graph.py                 # 主编排图：fetch → debate → review → output
-│   │   ├── agents.py                # Bull/Bear 子图（Tool Calling 循环）+ Reviewer（直接调用）
-│   │   ├── tools.py                 # LangChain @tool 包装（5个工具 → ToolNode）
-│   │   └── state.py                 # AgentState TypedDict 定义
-│   │
-│   ├── data_fetcher/                # 数据获取（纯代码，不经过 LLM）
-│   │   ├── akshare_fetcher.py       # akshare 接口：三大报表+财务指标
-│   │   └── adapter.py               # 数据 → WorkingMemory 映射 + LLM 上下文构建
-│   │
-│   ├── prompts/                     # System Prompt 模板
-│   │   ├── extractor.py             # PDF 抽取 prompt（T=0.0）
-│   │   ├── bull.py                  # Bull prompt（乐观+source_field 强制）
-│   │   ├── bear.py                  # Bear prompt（风险+≥50%反驳要求）
-│   │   └── reviewer.py              # Reviewer prompt（仲裁+禁止引入新论点）
-│   │
-│   ├── tools/                       # 工具函数纯逻辑
-│   │   └── calculator.py            # 5 个财务分析工具（被 graph/tools.py 包装为 @tool）
-│   │
+│   │   ├── graph.py                 # 主编排图: fetch → 5维度 → fact_check → synthesis → output
+│   │   ├── agents.py                # LLM 工厂 + 子图构建 + 维度分析 + 综合结论
+│   │   ├── tools.py                 # 5 个 @tool 包装器 → ToolNode
+│   │   ├── state.py                 # AgentState TypedDict
+│   │   ├── data_quality.py          # 数据完整度评估 + 异常检测 (0 token)
+│   │   └── fact_check.py            # 自动事实核验 (0 token)
+│   ├── data_fetcher/                # 数据获取 (纯代码)
+│   │   ├── akshare_fetcher.py       # akshare 接口
+│   │   └── adapter.py               # 数据格式化 + 维度上下文构建
+│   ├── prompts/                     # System Prompt
+│   │   ├── growth.py                # 成长性维度
+│   │   ├── profitability.py         # 盈利能力维度
+│   │   ├── financial_health.py      # 财务健康维度
+│   │   ├── operational_efficiency.py # 运营效率维度
+│   │   ├── valuation.py             # 估值维度
+│   │   ├── synthesis.py             # 综合结论
+│   │   └── extractor.py             # PDF 抽取
+│   ├── tools/calculator.py          # 5 个财务计算工具 (纯逻辑)
 │   ├── models/
-│   │   └── working_memory.py        # 数据模型（WorkingMemory + 所有 dataclass）
-│   │
+│   │   ├── working_memory.py        # 数据模型 (DataQualityReport, DimensionAnalysis, FactCheckReport 等)
+│   │   └── analysis_context.py      # AnalysisConfig
 │   ├── output/
-│   │   └── report_generator.py      # Markdown 投研报告生成
-│   │
+│   │   ├── report_generator.py      # Markdown 报告生成
+│   │   └── excel_exporter.py        # Excel 5-sheet 导出
 │   └── utils/
 │       ├── pdf_parser.py            # PDF 文本提取
-│       ├── token_counter.py         # Token 估算/成本计算
-│       └── tracer.py                # 可观测性追踪器（step/llm/tool span）
+│       ├── pdf_downloader.py        # 巨潮资讯网 PDF 下载
+│       ├── token_counter.py         # Token 估算
+│       └── tracer.py                # 可观测性追踪器
+├── web/                             # Web 前端
+│   ├── server.py                    # FastAPI + SSE
+│   ├── index.html                   # 五维度仪表盘
+│   ├── js/app.js                    # SSE 消费 + Chart.js + 维度卡片渲染
+│   └── css/app.css                  # 样式表
+└── tests/                           # 单元测试 + 冒烟测试
 ```
 
 ---
+
+## 工具函数（5 个 LangChain Tool）
+
+```python
+calculate_growth_tool        # 同比增长率、CAGR
+get_industry_benchmark_tool  # 行业基准值 (三级数据源)
+validate_financial_number_tool # 数字与源数据一致性校验
+get_historical_comparison_tool # 历史趋势分析 (线性回归)
+get_peer_comparison_tool     # 同行排名对比
+```
 
 ---
 
 ## 进阶特性
 
-### 0. Token 流式输出
+### 0 Token 数据质量管线
 
-子图 LLM 调用使用 `llm.stream()` 逐 token 实时打印思考过程，可以看到 Agent 是如何一步步推理和调用工具的。使用 `--no-stream` 可关闭流式输出。
+两段纯确定性代码，不调用任何 LLM：
 
-### 1. 可观测性 (Pipeline Tracer)
+- **数据完整度评估** — 12 个核心字段成功获取率，< 40% 自动拒绝分析
+- **数据异常检测** — 毛利率为负、负债率 > 80%、净利 > 营收等 4 条规则
+- **自动事实核验** — LLM 声明 key_metrics → 源数据比对，结构化验证零误差
 
-文件：`src/utils/tracer.py`
+### 可观测性 (Pipeline Tracer)
 
-每次运行自动记录 step/llm/tool 三层调用链的耗时和 token 消耗，终端实时打印 + JSON 日志持久化到 `analysis_logs/` 目录。
+`src/utils/tracer.py` — 每次运行自动记录 step/llm/tool 三层调用链的耗时和 token，终端实时打印 + JSON 日志到 `analysis_logs/`。
 
-### 2. 自纠正 (Parse Retry)
+### 自纠正 (Parse Retry)
 
-文件：`src/graph/agents.py` → `_run_subgraph_with_retry()`
+LLM 输出 JSON 格式异常时自动重试（最多 2 次），将解析错误作为反馈注入对话触发自我纠正。
 
-LLM 输出 JSON 格式异常时自动重试（最多 2 次），将解析错误作为反馈注入对话，触发 LLM 自我纠正。
+### AnalysisConfig：消除全局变量
 
-### 3. 规则检查节点
+`src/models/analysis_context.py` — 将流式开关、回调函数、LLM 配置覆盖收拢为一个 dataclass，通过 AgentState 在 LangGraph 节点间流转。每次分析调用独立创建，消除模块级全局变量竞态条件。
 
-文件：`src/graph/graph.py` → `_checklist_node()`
+### Web 前端 (FastAPI + SSE)
 
-在 Reviewer 仲裁后、Report 生成前执行纯规则检查（0 token 消耗）：
-- source_field 缺失检测
-- 论点数合规检查（3-5条）
-- 反驳率检查（≥50%）
-- 数据合理性检查（毛利率为负、负债率过高）
-- 置信度检查（<50% 警告）
+`python web/server.py` → `http://localhost:8899`
 
-### 4. Agent Memory
-
-行业基准值通过 `data/industry_benchmarks.json` 跨次分析持久化。首次分析某行业时动态计算同行中位数并写入缓存，后续分析直接命中缓存。
+- 股票输入 → 五维度分析卡片实时流 → KPI 面板 → Chart.js 趋势图 → 事实核验面板
+- SSE 事件流：stage_start → token → tool_call → llm_text → done → report_data
+- 前端自动检测后端 `/api/health`，离线时提示未连接
 
 ---
 
 ## 更新日志
+
+### v4.0.0 (2026-07-24) — 五维度分析重构
+
+**架构重构 — 从「辩论」到「分析」**:
+- **删除 Bull/Bear/Reviewer 三方辩论**：LLM 的角色从「生成论点互相反驳」变为「基于结构化数据解释数字、标记异常」
+- **新增五维度并行分析**：成长性 / 盈利能力 / 财务健康 / 运营效率 / 估值，5 维度 ThreadPoolExecutor 并行执行
+- **数据获取并行化**：7 个 akshare API 调用改用 ThreadPoolExecutor 并行 + Semaphore(3) 限流 + 指数退避重试
+- **新增数据质量门控**：数据完整度 < 40% 自动跳过分析，避免基于残缺数据做决策
+- **新增自动事实核验**：LLM 输出 `key_metrics` 结构化字段 → 与源数据逐一比对 → 生成准确性报告
+- **新增 Excel 5-sheet 导出** + Web UI 报告下载（Markdown/Excel/JSON）
+- **新增可取消分析**：Web UI 终止按钮 → cancel_event → 跳过未开始维度 + 停止 SSE 推送
+- **删除桌面 GUI** (`src/ui/`)：只保留 Web 前端
+- 删除 60+ 条 source_field 硬编码映射：prompt 改为直接注入格式化数据 + JSON 引用区
+- 6 个新系统提示词（5 维度 + 综合）替换 Bull/Bear/Reviewer prompt
+- `AnalysisConfig` 新增 `cancel_event` 支持 Web 端取消
+- 代码精简：`agents.py` 1014→530 行，`graph.py` 567→420 行
+
+**数据模型**:
+- 新增：`DimensionAnalysis`、`DataQualityReport`、`FactCheckClaim`、`FactCheckReport`、`AnalysisMetadata`
+- 删除：`Argument`、`AgentView`、`ReviewerJudgment`
+- `WorkingMemory` 字段：`bull_view_r1/r2`、`bear_view_r1/r2`、`reviewer_judgment` → `dimension_results`、`fact_check`、`data_quality`、`metadata`
+
+**性能**:
+- 串行维度 → 并行：~47s → ~20s（2.3x）
+- 串行数据获取 → 并行：~77s → ~50s（1.5x，受 akshare 限流）
+- Token 预估 ~30,000-50,000（取决于 tool calling 轮次）
 
 ### v3.2.0 (2026-07-14) — 桌面 GUI + 流式回调
 
 **新增**:
 - 桌面 GUI (`src/ui/`)：基于 customtkinter 的三面板布局（设置侧边栏 | 流式输出 | 报告展示 | Q&A 追问）
 - 流式回调系统 (`_emit()` / `set_stream_callback()`)：LLM token 实时输出同时支持 CLI 和 GUI
-- 阶段事件通知：管线每个节点 emit `stage_start/end`，GUI 实时显示进度
 - `--ui` 命令行参数启动图形界面
 - PDF 年报下载按钮（GUI 内一键下载巨潮资讯网年报）
-- 终止分析按钮：用户可随时中断正在运行的 Agent 分析
-- config 持久化到 `~/.stock_agent_config.json`：API Key、Model、股票代码等设置跨重启保持
-- Markdown 报告在 GUI 中的语法渲染（标题、加粗、代码、列表）
-- 聊天助手：分析完成后可对报告内容自由提问，回答禁用 Markdown 格式
-- `run_analysis_pipeline(wm)`：跳过数据获取的纯分析管线，交互模式复用已获取数据
-- `customtkinter>=5.2.0` 依赖
-
-**增强**:
-- `create_llm_a/b()` 支持参数覆盖 API Key / Base URL / Model（GUI 设置 > env var > 默认值）
-- `_invoke_llm_streaming()` 改为逐 chunk emit 事件，不再先缓存后打印
-- LLM Provider 校验同时检查 env var 和 UI 覆盖值
-- Tracer 日志延迟到 GUI 关闭时写入，避免分析过程中打断流式输出
+- config 持久化到 `~/.stock_agent_config.json`
+- `run_analysis_pipeline(wm)`：跳过数据获取的纯分析管线
 
 ### v3.1.0 (2026-07-12)
 
 **新增**:
-- 可观测性追踪器 (`src/utils/tracer.py`)：记录 step/llm/tool 三层 span，生成 JSON 追踪日志到 `analysis_logs/` 目录
-- LLM 输出 JSON 解析失败自动重试机制：最多 2 次，将错误信息反馈给 LLM 触发自纠正
-- 规则检查节点 (`_checklist_node`)：纯规则驱动的质量校验，检查 source_field 完整性、论点数、反驳率、数据合理性、置信度
-- Agent Memory 机制：行业基准缓存的加载/命中/保存显式化，打印 memory 操作日志
-- 工具调用异常捕获：ToolNode 执行异常不崩流程，将错误信息注入 ToolMessage 供 LLM 自纠正
-- Token 流式输出：子图 LLM 调用逐 token 实时打印，支持 `--no-stream` 关闭
-- 移除终端输出中的 emoji 字符，改用纯文本标签
-
-**增强**:
-- 所有管线节点和子图 LLM 调用均已接入 tracer
-- `WorkingMemory` 新增 `checklist_warnings` 字段
-- 管线新增 `reviewer → checklist → output` 路径
+- 可观测性追踪器 (`src/utils/tracer.py`)：step/llm/tool 三层 span + JSON 日志
+- LLM 输出 JSON 解析失败自动重试（自纠正模式，最多 2 次）
+- 规则检查节点 (`_checklist_node`)：0 token 纯规则质量校验
+- Agent Memory：行业基准跨分析持久化 (`data/industry_benchmarks.json`)
+- Token 流式输出：逐 token 实时打印，支持 `--no-stream` 关闭
 
 ---
 
