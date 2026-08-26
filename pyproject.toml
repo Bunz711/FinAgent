@@ -1,6 +1,8 @@
 [build-system]
 requires = ["setuptools>=68.0", "wheel"]
-build-backend = "setuptools.backends._legacy:_Backend"
+# 标准后端：legacy 私有路径（setuptools.backends._legacy）在新版 setuptools 已被移除，
+# 会导致 pip install -e 直接失败（CI 7s 失败的根因）
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "stock-agent"
