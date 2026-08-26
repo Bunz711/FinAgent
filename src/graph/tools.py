@@ -6,11 +6,14 @@ functions so they can be used with ChatOpenAI.bind_tools() in agent subgraphs.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Optional
 
 from langchain_core.tools import tool
 from langgraph.prebuilt import ToolNode
 
+from src.graph.fact_check import CLAIM_TOLERANCE, PCT_FIELDS
 from src.tools.calculator import (
     calculate_growth as _calculate_growth,
     get_industry_benchmark as _get_industry_benchmark,
@@ -19,16 +22,20 @@ from src.tools.calculator import (
     validate_financial_number as _validate_financial_number,
 )
 
-# ── Source data cache for validate tool ────────────────────────────────
-# Populated by agents.py before the agent subgraph runs.
-# Maps field paths (e.g. "core.revenue", "extracted_data.core.revenue") to values.
-_source_data: dict[str, float] = {}
+# ── Source data for validate tool ────────────────────────────────────────
+# Set per analysis/dimension via source_data_context() so concurrent runs
+# never share mutable state.
+_source_data_ctx: ContextVar[dict[str, float]] = ContextVar("source_data", default={})
 
 
-def set_source_data(data: dict[str, float]):
-    """Register source data snapshot for validate_financial_number_tool to reference."""
-    global _source_data
-    _source_data = data
+@contextmanager
+def source_data_context(data: dict[str, float]):
+    """Bind a source-data snapshot to the current execution context."""
+    token = _source_data_ctx.set(data)
+    try:
+        yield
+    finally:
+        _source_data_ctx.reset(token)
 
 
 @tool
@@ -80,7 +87,7 @@ def get_industry_benchmark_tool(
 def validate_financial_number_tool(
     claimed_value: float,
     field_path: str,
-    tolerance: float = 0.01,
+    tolerance: float = CLAIM_TOLERANCE,
 ) -> dict:
     """
     Validate a claimed number against the actual source data by field path.
@@ -93,32 +100,38 @@ def validate_financial_number_tool(
         claimed_value: The value you plan to claim in your argument
         field_path: The field path from the data context, e.g., "core.revenue",
                     "balance_sheet.cash_equivalents", "history_revenue"
-        tolerance: Allowed relative difference (default 0.01 = 1%)
+        tolerance: Allowed relative difference (default matches fact-check)
 
     Returns:
         Dict with valid flag, absolute_diff, relative_diff, and the actual source_value
     """
     # Resolve field_path: try as-is, with extracted_data. prefix, and by suffix
-    source_value = _source_data.get(field_path)
+    source = _source_data_ctx.get()
+    source_value = source.get(field_path)
     if source_value is None:
-        source_value = _source_data.get(f"extracted_data.{field_path}")
+        source_value = source.get(f"extracted_data.{field_path}")
     if source_value is None:
         # Try suffix match: e.g. "core.revenue" might be stored as "extracted_data.core.revenue"
-        for k, v in _source_data.items():
+        for k, v in source.items():
             if k.endswith(f".{field_path}") or k.endswith(field_path):
                 source_value = v
                 break
     if source_value is None:
         return {
-            "error": f"Unknown field_path: '{field_path}'. Available paths: {list(_source_data.keys())[:20]}"
+            "error": f"Unknown field_path: '{field_path}'. Available paths: {list(source.keys())[:20]}"
         }
-    # Normalize percentage vs decimal: source ratios are decimals (0.9118),
-    # but LLM may claim either "91.2" (pct) or "0.912" (decimal).
-    # Try both and use whichever yields the smaller relative difference.
-    scaled_value = source_value * 100 if abs(source_value) < 10 else source_value / 100
-    raw_diff = abs(claimed_value - source_value) / max(abs(source_value), 1e-9)
-    scaled_diff = abs(claimed_value - scaled_value) / max(abs(scaled_value), 1e-9)
-    compare_value = scaled_value if scaled_diff < raw_diff else source_value
+    # 归一化策略与事实核验（fact_check.PCT_FIELDS）保持一致：
+    # 仅比率类字段允许"小数/百分点"两种表示（取较小误差）；
+    # 非比率字段（营收、EPS、流动比率、PE、周转率等）不做 ×100 缩放，
+    # 避免旧的 abs(source)<10 启发式在 1~10 区间的非比率指标上误放大。
+    leaf = field_path.split(".")[-1]
+    if leaf in PCT_FIELDS:
+        scaled_value = source_value * 100
+        raw_diff = abs(claimed_value - source_value) / max(abs(source_value), 1e-9)
+        scaled_diff = abs(claimed_value - scaled_value) / max(abs(scaled_value), 1e-9)
+        compare_value = scaled_value if scaled_diff < raw_diff else source_value
+    else:
+        compare_value = source_value
     return _validate_financial_number(claimed_value, compare_value, tolerance)
 
 

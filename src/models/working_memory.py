@@ -1,7 +1,7 @@
 """
 Working Memory dataclasses + JSON Schema validation.
 Central data structure shared by the analysis pipeline.
-v4.0: five-dimension analysis replaces Bull/Bear debate.
+v4.0.1: five-dimension analysis replaces Bull/Bear debate.
 """
 from __future__ import annotations
 
@@ -126,7 +126,7 @@ class ExtractedData:
     raw_field_map: dict[str, Any] = field(default_factory=dict)
 
 
-# ── v4.0 New Dataclasses ────────────────────────────────────────────────────
+# ── v4.0.1 New Dataclasses ────────────────────────────────────────────────────
 
 @dataclass
 class DimensionAnalysis:
@@ -261,10 +261,10 @@ def _dataclass_to_dict(obj: Any) -> Any:
     return obj
 
 
-# --- Working Memory JSON Schema (v4.0) ---
+# --- Working Memory JSON Schema (v4.0.1) ---
 
 WM_SCHEMA_DESCRIPTION = """
-Working Memory structure (v4.0 five-dimension analysis):
+Working Memory structure (v4.0.1 five-dimension analysis):
 
 {
   "report_meta": {

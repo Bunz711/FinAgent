@@ -92,13 +92,18 @@ def search_annual_reports(
     if df is None or df.empty:
         return []
 
-    # Column names vary by akshare version; they're Chinese encoded
-    # Standard columns: 代码, 简称, 名称, 时间, 链接 (or similar)
-    cols = list(df.columns)
+    def _col(row, *names):
+        """按列名取值（兼容不同 akshare 版本），找不到返回空串。"""
+        for n in names:
+            if n in row.index:
+                v = row[n]
+                if v is not None and str(v) != "nan":
+                    return str(v)
+        return ""
 
     results = []
     for _, row in df.iterrows():
-        name = str(row.get("名称", row.get(cols[2]) if len(cols) > 2 else ""))
+        name = _col(row, "名称", "简称")
         # Skip English versions, summaries, corrections
         skip = False
         for pat in _EXCLUDE_PATTERNS:
@@ -109,18 +114,18 @@ def search_annual_reports(
             continue
 
         # Extract announcement ID from the detail URL
-        detail_url = str(row.get("链接", row.get(cols[4]) if len(cols) > 4 else ""))
+        detail_url = _col(row, "链接")
         aid_match = re.search(r"announcementId=(\d+)", detail_url)
         if not aid_match:
             continue
         announcement_id = aid_match.group(1)
 
         # Extract announcement time
-        announcement_time = str(row.get("时间", row.get(cols[3]) if len(cols) > 3 else ""))
+        announcement_time = _col(row, "时间")
 
-        # Construct PDF URL
+        # Construct PDF URL（https，避免 http 明文/重定向问题）
         pdf_url = (
-            f"http://static.cninfo.com.cn/finalpage/"
+            f"https://static.cninfo.com.cn/finalpage/"
             f"{announcement_time}/{announcement_id}.PDF"
         )
 
@@ -132,6 +137,12 @@ def search_annual_reports(
             "pdf_url": pdf_url,
         })
 
+    # 财年校验：优先选择名称中包含目标财年的报告（如 "2024年年度报告"），
+    # 避免搜索窗口内夹带其他年份的补充披露
+    if results:
+        year_match = [r for r in results if str(fiscal_year) in r["name"]]
+        if year_match:
+            return year_match
     return results
 
 
@@ -195,6 +206,12 @@ def download_annual_report(
 
         total_size = int(resp.headers.get("content-length", 0))
         content_type = resp.headers.get("content-type", "")
+
+        # 大小上限：年报 PDF 一般 < 50MB，超过 200MB 视为异常，避免拖垮磁盘/内存
+        MAX_PDF_SIZE = 200 * 1024 * 1024
+        if total_size > MAX_PDF_SIZE:
+            raise RuntimeError(
+                f"PDF 文件过大（{total_size / 1024 / 1024:.0f}MB > 200MB），已中止下载")
 
         if "pdf" not in content_type.lower() and total_size < 1000:
             # Small non-PDF response likely means the URL pattern changed

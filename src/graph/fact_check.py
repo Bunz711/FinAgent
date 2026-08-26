@@ -10,6 +10,17 @@ from __future__ import annotations
 from src.models.working_memory import FactCheckClaim, FactCheckReport, WorkingMemory
 
 
+# 事实核验相对误差容差（与 tools.py 的 validate 工具统一，见 CLAIM_TOLERANCE）
+CLAIM_TOLERANCE = 0.05
+
+# 百分比/比率类字段白名单：这类字段允许"小数(0.15)"与"百分点(15)"两种表示，
+# 核验时两种表示各算一次相对误差取较小者，避免 >100% 增速等场景误报。
+# 同时被 src/graph/tools.py 的 validate 工具复用，保证两处归一化策略一致。
+PCT_FIELDS = {
+    "gross_margin", "net_margin", "roe", "roa", "debt_ratio",
+    "revenue_yoy", "net_profit_yoy",
+}
+
 # Maps field names (as they appear in key_metrics[].field) to WorkingMemory paths
 _FIELD_TO_PATH: dict[str, str] = {
     # Growth
@@ -64,7 +75,11 @@ def auto_fact_check(wm: WorkingMemory) -> FactCheckReport:
         if dim_name.startswith("_"):
             continue
 
-        for km in da.key_metrics:
+        # 形状防御：LLM 可能把 key_metrics 输出成 dict/其他形状，静默跳过而非崩溃
+        kms = da.key_metrics if isinstance(da.key_metrics, list) else []
+        for km in kms:
+            if not isinstance(km, dict):
+                continue
             field_name = km.get("field", "")
             claimed_val = km.get("value")
             metric_name = km.get("name", field_name)
@@ -102,13 +117,15 @@ def auto_fact_check(wm: WorkingMemory) -> FactCheckReport:
                 ))
                 continue
 
-            # Normalize: ratios stored as decimals (0.33), LLM may say "32.5" (pct)
-            compare_val = actual
-            if abs(actual) < 1 and c_val > 1:
-                compare_val = actual * 100
-
-            rel_err = abs(c_val - compare_val) / max(abs(compare_val), 1e-9)
-            status = "verified" if rel_err <= 0.05 else "mismatch"
+            # 归一化：比率字段允许百分比/小数两种表示，取相对误差较小者
+            # （修复 actual=1.5/claim=150 这类 >100% 增速被误判 mismatch 的问题）
+            if field_name in PCT_FIELDS:
+                err_decimal = abs(c_val - actual) / max(abs(actual), 1e-9)
+                err_pct = abs(c_val - actual * 100) / max(abs(actual * 100), 1e-9)
+                rel_err = min(err_decimal, err_pct)
+            else:
+                rel_err = abs(c_val - actual) / max(abs(actual), 1e-9)
+            status = "verified" if rel_err <= CLAIM_TOLERANCE else "mismatch"
 
             all_claims.append(FactCheckClaim(
                 dimension=dim_name,
@@ -125,11 +142,16 @@ def auto_fact_check(wm: WorkingMemory) -> FactCheckReport:
     unverifiable = sum(1 for c in all_claims if c.status == "unverifiable")
     total = len(all_claims)
 
+    # 准确率分母只计「可核验」的声称（verified+mismatch）：
+    # unverifiable 是系统能力不足而非 LLM 出错，不应拉低准确率
+    denominator = verified + mismatch
+    accuracy_pct = verified / denominator if denominator > 0 else 0.0
+
     return FactCheckReport(
         claims=all_claims,
         total_claims=total,
         verified_count=verified,
         mismatch_count=mismatch,
         unverifiable_count=unverifiable,
-        accuracy_pct=verified / total if total > 0 else 0.0,
+        accuracy_pct=accuracy_pct,
     )

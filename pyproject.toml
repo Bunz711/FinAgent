@@ -4,21 +4,50 @@ build-backend = "setuptools.backends._legacy:_Backend"
 
 [project]
 name = "stock-agent"
-version = "4.0.0"
+version = "4.0.1"
 description = "FinAgent — A股财报五维度智能分析系统"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.13"
 dependencies = [
-    "akshare>=1.14.0",
+    # 运行时依赖（与 requirements.txt 保持一致，pyproject 为权威来源）
+    "akshare>=1.18.0",
+    "fastapi>=0.110.0",
+    "httpx>=0.25.0",
     "langchain>=0.2.0",
     "langchain-openai>=0.1.0",
     "langgraph>=0.1.0",
     "openai>=1.30.0",
-    "pdfplumber>=0.11.0",
     "openpyxl>=3.1.0",
+    "pdfplumber>=0.11.0",
     "pydantic>=2.0.0",
     "python-dotenv>=1.0.0",
+    "requests>=2.28.0",
+    "uvicorn>=0.29.0",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.5.0",
+]
+
+[project.scripts]
+finagent = "src.main:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = [
+    "E501",   # 行长限制交给 formatter 语义；本仓库已有较多长行
+    "B008",   # FastAPI Query(...) 默认参数模式
+]

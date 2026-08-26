@@ -23,11 +23,15 @@ debug.json
 # Tracer logs
 analysis_logs/
 
-# Runtime cache
-data/industry_benchmarks.json
+# Runtime cache / data（akshare_cache、analysis_history.db、行业基准等，运行自动生成）
+data/
 
 # Downloads
 downloads/
 
 # Tests
 .pytest_cache/
+
+# Lint/other
+.ruff_cache/
+*.tmp

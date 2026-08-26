@@ -302,6 +302,19 @@ class TestGetPeerComparison:
         assert result["target_rank"] == "1/1"
         assert result["target_percentile"] == 1.0
 
+    def test_float_inexact_target_no_crash(self):
+        """浮点不精确相等的 target（0.30000000000000004）不应抛 ValueError（修复 index()）"""
+        peers = [
+            {"code": "A", "roe": 0.2},
+            {"code": "B", "roe": 0.3},
+        ]
+        result = calc_mod.get_peer_comparison(
+            target_code="600519", target_name="贵州茅台",
+            target_value=0.30000000000000004, peers=peers, metric="roe",
+        )
+        assert "error" not in result
+        assert result["target_rank"].startswith("1/")
+
 
 # ============================================================
 # compute_industry_median_from_peers — 行业中位数计算
@@ -364,6 +377,16 @@ class TestComputeIndustryMedian:
         # revenue 中位数: 200, net_profit 中位数: 30 → net_margin = 30/200 = 0.15
         assert "net_margin" in result
         assert result["net_margin"] == 0.15
+
+    def test_debt_ratio_included_in_median(self):
+        """debt_ratio 计入行业中位数（修复：财务健康维度行业基准恒为 N/A）"""
+        peers = [
+            {"code": "A", "debt_ratio": 0.20},
+            {"code": "B", "debt_ratio": 0.30},
+            {"code": "C", "debt_ratio": 0.25},
+        ]
+        result = calc_mod.compute_industry_median_from_peers(peers)
+        assert result["debt_ratio"] == 0.25
 
 
 # ============================================================

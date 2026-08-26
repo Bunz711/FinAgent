@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from threading import Event
-from typing import Callable, Optional
+from typing import Any, Callable, Optional
 
 
 @dataclass
@@ -23,6 +23,9 @@ class AnalysisConfig:
 
     # ── Cancellation ──
     cancel_event: Optional[Event] = None  # set by Web UI to abort mid-analysis
+
+    # ── Observability ──
+    tracer: Optional[Any] = None  # per-run PipelineTracer instance
 
     def is_cancelled(self) -> bool:
         return self.cancel_event is not None and self.cancel_event.is_set()

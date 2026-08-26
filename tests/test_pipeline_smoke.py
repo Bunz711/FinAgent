@@ -1,5 +1,5 @@
 """
-FinAgent v4.0 pipeline smoke test.
+FinAgent v4.0.1 pipeline smoke test.
 
 Mocks all LLM calls to verify the 10-node pipeline compiles and runs
 end-to-end without real network requests.
@@ -16,6 +16,8 @@ from src.models.analysis_context import AnalysisConfig
 from src.models.working_memory import (
     CoreFinancials,
     ExtractedData,
+    FinancialStatement,
+    KeyRatios,
     WorkingMemory,
 )
 
@@ -101,6 +103,10 @@ def _make_wm_with_data() -> WorkingMemory:
     ed = ExtractedData(
         company_name="贵州茅台", stock_code="600519", fiscal_year="2024",
         core=core, industry_name="白酒",
+        income_statement=FinancialStatement(year="2024", revenue=1505.60),
+        balance_sheet=FinancialStatement(year="2024", total_assets=3000.0),
+        cash_flow=FinancialStatement(year="2024", operating_cash_flow=665.0),
+        key_ratios=KeyRatios(year="2024", roe=0.253, gross_margin=0.75),
         history_revenue=[
             {"year": "2021", "value": 1095.0}, {"year": "2022", "value": 1241.0},
             {"year": "2023", "value": 1302.36}, {"year": "2024", "value": 1505.60},
@@ -119,10 +125,10 @@ def _make_wm_with_data() -> WorkingMemory:
 # ── Tests ───────────────────────────────────────────────────────────────────
 
 class TestPipelineV4:
-    """Mocked end-to-end pipeline tests for v4.0."""
+    """Mocked end-to-end pipeline tests for v4.0.1."""
 
     def test_graph_compiles(self):
-        """The v4.0 graph should compile with 10 nodes + START."""
+        """The v4.0.1 graph should compile with 10 nodes + START."""
         from src.graph.graph import _build_graph
         graph = _build_graph()
         node_names = {n for n in graph.nodes if n != "__start__"}
@@ -139,8 +145,8 @@ class TestPipelineV4:
         wm = _make_wm_with_data()
         dq = assess_data_quality(wm)
 
-        assert dq.core_fields_total == 12
-        assert dq.core_fields_fetched == 12
+        assert dq.core_fields_total == 16  # 12 core + 三张报表 + key_ratios
+        assert dq.core_fields_fetched == 16
         assert dq.completeness_pct == 1.0
         assert dq.reliability == "high"
         assert dq.is_analysis_feasible() is True
@@ -177,6 +183,45 @@ class TestPipelineV4:
         assert fc.total_claims == 2
         assert fc.verified_count == 2  # Both should match source data
         assert fc.accuracy_pct == 1.0
+
+    def test_fact_check_pct_over_100(self):
+        """>100% 增速（源数据 1.5=150%，LLM 声称 150 百分点）应判 verified 而非 mismatch"""
+        from src.graph.fact_check import auto_fact_check
+        from src.models.working_memory import DimensionAnalysis
+
+        wm = _make_wm_with_data()
+        wm.extracted_data.core.revenue_yoy = 1.5  # 150% 增速（小数表示）
+        wm.dimension_results["growth"] = DimensionAnalysis(
+            dimension="growth",
+            summary="",
+            key_metrics=[
+                {"name": "营收增速", "field": "revenue_yoy", "value": 150, "unit": "%"},
+            ],
+        )
+
+        fc = auto_fact_check(wm)
+        assert fc.total_claims == 1
+        assert fc.verified_count == 1
+        assert fc.mismatch_count == 0
+
+    def test_fact_check_non_pct_field_not_scaled(self):
+        """非比率字段（如营收 1505.6）声称 150560 不应通过（不得 ×100 缩放）"""
+        from src.graph.fact_check import auto_fact_check
+        from src.models.working_memory import DimensionAnalysis
+
+        wm = _make_wm_with_data()
+        wm.dimension_results["growth"] = DimensionAnalysis(
+            dimension="growth",
+            summary="",
+            key_metrics=[
+                {"name": "营收", "field": "revenue", "value": 150560.0},
+            ],
+        )
+
+        fc = auto_fact_check(wm)
+        assert fc.total_claims == 1
+        assert fc.verified_count == 0
+        assert fc.mismatch_count == 1
 
     def test_dimension_analysis_parsing(self):
         """run_dimension_analysis should parse JSON into DimensionAnalysis."""
@@ -330,6 +375,39 @@ class TestPipelineV4:
         assert result == str(output)
         assert output.exists()
         assert output.stat().st_size > 0
+
+    def test_excel_formula_injection_sanitized(self):
+        """Excel 单元格以 = + - @ 开头的内容被加前导单引号（CWE-1236）"""
+        from src.output.excel_exporter import _sanitize_cell
+
+        assert _sanitize_cell("=SUM(A1)") == "'=SUM(A1)"
+        assert _sanitize_cell("+1+1") == "'+1+1"
+        assert _sanitize_cell("@cmd") == "'@cmd"
+        assert _sanitize_cell("-10%") == "'-10%"
+        assert _sanitize_cell("正常文本") == "正常文本"
+        assert _sanitize_cell(1505.6) == 1505.6
+        assert _sanitize_cell(None) is None
+
+    def test_report_generates_with_string_numbers(self):
+        """core 字段/置信度为字符串数字时报告不崩溃（输出层健壮性）"""
+        from src.output.report_generator import render_markdown_report
+        from src.models.working_memory import DimensionAnalysis
+
+        wm = _make_wm_with_data()
+        wm.extracted_data.core.revenue = "1505.6"
+        wm.extracted_data.core.roe = "0.253"
+        wm.dimension_results["growth"] = DimensionAnalysis(
+            dimension="growth", summary="test", key_findings=["f1"],
+            confidence="0.85", sentiment="positive",
+        )
+        wm.dimension_results["_synthesis"] = {
+            "overall_confidence": "0.80", "ranked_risks": [{"severity": "high", "risk": "x"}],
+        }
+
+        report = render_markdown_report(wm)
+        # _fmt 带千分位逗号（1,505.60亿），两种形式都接受
+        assert ("1505" in report) or ("1,505" in report)
+        assert "成长性" in report  # 维度标题为中文标签
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ const App = (() => {
   let startTime = null;
   let tokenCount = 0;
   let currentStock = '';
+  let currentJobId = null;
   let companyName = '';
   let activeEventSource = null;
   let chartInstances = [];  // track Chart.js instances for cleanup
@@ -61,6 +62,17 @@ const App = (() => {
     financial_health: '财务健康', operational_efficiency: '运营效率',
     valuation: '估值分析',
   };
+
+  /* ── XSS 防护：所有来自 LLM/服务端的内容必须经 esc() 转义后插入 ── */
+  function esc(s) {
+    if (s === null || s === undefined) return '';
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   /* ── Init ───────────────────────────────────────────────────────── */
   async function init() {
@@ -153,10 +165,10 @@ const App = (() => {
     const sentimentLabels = { positive: '向好', negative: '承压', neutral: '中性' };
     const sentiment = sentimentLabels[data.sentiment] || data.sentiment || '中性';
     const cls = data.sentiment === 'positive' ? 'positive' : data.sentiment === 'negative' ? 'negative' : 'neutral';
-    const findings = (data.key_findings || []).map(f => `<li>${f}</li>`).join('');
+    const findings = (data.key_findings || []).map(f => `<li>${esc(f)}</li>`).join('');
     body.innerHTML = `
-      <div class="dim-sentiment-tag ${cls}">${sentiment}</div>
-      <div class="dim-confidence">置信度 ${Math.round((data.confidence || 0) * 100)}%</div>
+      <div class="dim-sentiment-tag ${cls}">${esc(sentiment)}</div>
+      <div class="dim-confidence">置信度 ${Math.round((Number(data.confidence) || 0) * 100)}%</div>
       <ul class="dim-findings">${findings}</ul>
     `;
   }
@@ -201,6 +213,7 @@ const App = (() => {
 
     const year = dom.fiscalYear.value.trim() || '';
     currentStock = stock;
+    currentJobId = null;
     dom.stockBadgeCode.textContent = stock;
     dom.connectionDot.classList.add('active');
     dom.connectionLabel.textContent = '分析中';
@@ -208,6 +221,13 @@ const App = (() => {
     const url = `/api/analyze?stock=${stock}${year ? '&year=' + year : ''}`;
     const es = new EventSource(url);
     activeEventSource = es;
+
+    es.addEventListener('job_id', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        currentJobId = data.job_id || null;
+      } catch (_) { /* ignore */ }
+    });
 
     es.addEventListener('stage_start', (e) => {
       const data = JSON.parse(e.data);
@@ -261,11 +281,11 @@ const App = (() => {
       dom.dimensionStatus.textContent = data.message || '';
     });
 
-    es.addEventListener('error', (e) => {
+    es.addEventListener('analysis_error', (e) => {
       try {
         const data = JSON.parse(e.data);
         const msg = data.message || '未知错误';
-        dom.dimensionStatus.innerHTML = `<span style="color:var(--color-vermillion)">${msg}</span>`;
+        dom.dimensionStatus.innerHTML = `<span style="color:var(--color-vermillion)">${esc(msg)}</span>`;
       } catch (_) { /* ignore */ }
       // Stop retrying — close connection and reset UI
       es.close();
@@ -323,7 +343,8 @@ const App = (() => {
       activeEventSource = null;
     }
     // Tell server to reset the running flag
-    fetch('/api/stop').catch(() => {});
+    const stopUrl = `/api/stop${currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : ''}`;
+    fetch(stopUrl).catch(() => {});
     running = false;
     stopTimer();
     setPhase('idle');
@@ -369,10 +390,10 @@ const App = (() => {
 
   function buildKPIRow(core) {
     const kpis = [
-      { label: '营业总收入', value: core.revenue, unit: '亿', fmt: v => v ? `${(v).toFixed(1)}亿` : 'N/A' },
-      { label: '归母净利润', value: core.net_profit, unit: '亿', fmt: v => v ? `${(v).toFixed(1)}亿` : 'N/A' },
+      { label: '营业总收入', value: core.revenue, unit: '亿', fmt: v => v != null ? `${(v).toFixed(1)}亿` : 'N/A' },
+      { label: '归母净利润', value: core.net_profit, unit: '亿', fmt: v => v != null ? `${(v).toFixed(1)}亿` : 'N/A' },
       { label: 'ROE', value: core.roe, unit: '%', fmt: v => v != null ? `${(v * 100).toFixed(1)}%` : 'N/A' },
-      { label: 'PE', value: core.pe_ratio, unit: '', fmt: v => v != null ? v.toFixed(1) : 'N/A' },
+      { label: 'PE', value: core.pe_ratio, unit: '', fmt: v => v != null ? Number(v).toFixed(1) : 'N/A' },
     ];
     dom.kpiRow.innerHTML = kpis.map(k => `
       <div class="kpi-card">
@@ -450,15 +471,15 @@ const App = (() => {
     const entries = ['growth', 'profitability', 'financial_health', 'operational_efficiency', 'valuation']
       .map(name => {
         const da = dims[name];
-        if (!da) return `<div class="verdict-col"><div class="verdict-col-title">${DIM_LABELS[name]}</div><div>数据不足</div></div>`;
-        const findings = (da.key_findings || []).map(f => `<div class="verdict-argument verified"><span>•</span><span>${f}</span></div>`).join('');
-        return `<div class="verdict-col"><div class="verdict-col-title">${DIM_LABELS[name]}</div>${findings}</div>`;
+        if (!da) return `<div class="verdict-col"><div class="verdict-col-title">${esc(DIM_LABELS[name])}</div><div>数据不足</div></div>`;
+        const findings = (da.key_findings || []).map(f => `<div class="verdict-argument verified"><span>•</span><span>${esc(f)}</span></div>`).join('');
+        return `<div class="verdict-col"><div class="verdict-col-title">${esc(DIM_LABELS[name])}</div>${findings}</div>`;
       }).join('');
 
     dom.verdictBody.innerHTML = `
       <div class="verdict-summary" style="flex-direction:column">
         ${entries}
-        ${synthesis.core_insight ? `<p style="margin-top:var(--space-3);font-style:italic">${synthesis.core_insight}</p>` : ''}
+        ${synthesis.core_insight ? `<p style="margin-top:var(--space-3);font-style:italic">${esc(synthesis.core_insight)}</p>` : ''}
       </div>
     `;
   }
@@ -510,7 +531,7 @@ const App = (() => {
     }
     dom.risksCard.style.display = 'block';
     dom.risksList.innerHTML = risks.map(r =>
-      `<div class="risk-item"><span class="risk-severity ${r.severity || 'low'}">${r.severity || '?'}</span> ${r.risk}</div>`
+      `<div class="risk-item"><span class="risk-severity ${esc(r.severity || 'low')}">${esc(r.severity || '?')}</span> ${esc(r.risk)}</div>`
     ).join('');
   }
 
@@ -526,28 +547,132 @@ const App = (() => {
       const icon = c.status === 'verified' ? '✓' : '✗';
       const cls = c.status === 'verified' ? 'fc-verified' : 'fc-mismatch';
       const actual = c.actual_value != null ? c.actual_value : 'N/A';
-      return `<div class="fc-claim ${cls}"><span>${icon}</span> ${c.field_path}: ${c.claimed_value} vs ${actual}</div>`;
+      return `<div class="fc-claim ${cls}"><span>${icon}</span> ${esc(c.field_path)}: ${esc(c.claimed_value)} vs ${esc(actual)}</div>`;
     }).join('');
   }
 
-  /* ── Export ──────────────────────────────────────────────────────── */
-  function downloadMarkdown() {
+  /* ── 行业基准管理 ──────────────────────────────────────────────── */
+  const BM_METRICS = [
+    { key: 'roe', label: 'ROE', pct: true },
+    { key: 'gross_margin', label: '毛利率', pct: true },
+    { key: 'net_margin', label: '净利率', pct: true },
+    { key: 'debt_ratio', label: '资产负债率', pct: true },
+    { key: 'revenue_yoy', label: '营收增速', pct: true },
+  ];
+
+  async function loadBenchmarks() {
+    const empty = document.getElementById('benchmarksEmpty');
+    const select = document.getElementById('benchmarkIndustry');
+    const metricsDiv = document.getElementById('benchmarkMetrics');
+    const actions = document.getElementById('benchmarkActions');
+    const msg = document.getElementById('benchmarkMsg');
+    if (!select) return;
+    try {
+      const resp = await fetch('/api/benchmarks');
+      if (!resp.ok) { if (msg) msg.textContent = '加载失败'; return; }
+      const data = await resp.json();
+      const industries = Object.keys(data.industries || {}).filter(k => !k.startsWith('_'));
+      if (industries.length === 0) {
+        if (empty) empty.style.display = '';
+        select.style.display = 'none';
+        metricsDiv.style.display = 'none';
+        actions.style.display = 'none';
+        return;
+      }
+      if (empty) empty.style.display = 'none';
+      select.style.display = '';
+      select.innerHTML = industries
+        .map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
+      select.onchange = () => renderBenchmarkMetrics(data.industries);
+      renderBenchmarkMetrics(data.industries);
+    } catch (_) {
+      if (msg) msg.textContent = '无法连接后端';
+    }
+  }
+
+  function renderBenchmarkMetrics(industries) {
+    const select = document.getElementById('benchmarkIndustry');
+    const metricsDiv = document.getElementById('benchmarkMetrics');
+    const actions = document.getElementById('benchmarkActions');
+    const msg = document.getElementById('benchmarkMsg');
+    const name = select.value;
+    const entry = industries[name] || {};
+    if (msg) msg.textContent = '';
+    metricsDiv.style.display = '';
+    actions.style.display = '';
+    metricsDiv.innerHTML = BM_METRICS.map(m => {
+      const v = entry[m.key];
+      const shown = v != null ? (m.pct ? (v * 100).toFixed(1) : v) : '';
+      return `<div class="benchmark-row">
+        <span class="benchmark-label">${esc(m.label)}</span>
+        <input class="input benchmark-input" data-key="${m.key}" value="${esc(shown)}"
+               placeholder="N/A"${m.pct ? ' data-pct="1"' : ''}>
+      </div>`;
+    }).join('');
+  }
+
+  async function saveBenchmark() {
+    const select = document.getElementById('benchmarkIndustry');
+    const msg = document.getElementById('benchmarkMsg');
+    const metrics = {};
+    document.querySelectorAll('.benchmark-input').forEach(input => {
+      const raw = input.value.trim();
+      if (raw === '') return;
+      const num = parseFloat(raw);
+      if (isNaN(num)) return;
+      metrics[input.dataset.key] = input.dataset.pct ? num / 100 : num;
+    });
+    if (Object.keys(metrics).length === 0) {
+      if (msg) msg.textContent = '没有可保存的指标';
+      return;
+    }
+    try {
+      const resp = await fetch(`/api/benchmarks/${encodeURIComponent(select.value)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ metrics }),
+      });
+      const data = await resp.json();
+      if (msg) msg.textContent = resp.ok ? '已保存 ✓' : (data.error || '保存失败');
+      if (resp.ok) loadBenchmarks();
+    } catch (_) {
+      if (msg) msg.textContent = '保存失败：无法连接后端';
+    }
+  }
+
+  async function deleteBenchmark() {
+    const select = document.getElementById('benchmarkIndustry');
+    const msg = document.getElementById('benchmarkMsg');
+    if (!confirm(`确定删除行业基准「${select.value}」？`)) return;
+    try {
+      const resp = await fetch(`/api/benchmarks/${encodeURIComponent(select.value)}`, {
+        method: 'DELETE',
+      });
+      const data = await resp.json();
+      if (msg) msg.textContent = resp.ok ? '已删除' : (data.error || '删除失败');
+      if (resp.ok) loadBenchmarks();
+    } catch (_) {
+      if (msg) msg.textContent = '删除失败：无法连接后端';
+    }
+  }
+
+  /* ── Export ──────────────────────────────────────────────────────── */  function downloadMarkdown() {
     const a = document.createElement('a');
-    a.href = '/api/export/markdown';
+    a.href = '/api/export/markdown' + (currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : '');
     a.download = '';
     a.click();
   }
 
   function downloadExcel() {
     const a = document.createElement('a');
-    a.href = '/api/export/excel';
+    a.href = '/api/export/excel' + (currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : '');
     a.download = '';
     a.click();
   }
 
   function downloadJSON() {
     const a = document.createElement('a');
-    a.href = '/api/export/json';
+    a.href = '/api/export/json' + (currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : '');
     a.download = '';
     a.click();
   }
@@ -560,11 +685,15 @@ const App = (() => {
     downloadMarkdown,
     downloadExcel,
     downloadJSON,
+    loadBenchmarks,
+    saveBenchmark,
+    deleteBenchmark,
   };
 })();
 
 // Auto-init
 document.addEventListener('DOMContentLoaded', () => App.init());
+document.addEventListener('DOMContentLoaded', () => App.loadBenchmarks());
 
 // Button handlers
 document.addEventListener('DOMContentLoaded', () => {

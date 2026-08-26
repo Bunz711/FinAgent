@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -15,22 +16,24 @@ from typing import Optional
 # ---- Industry benchmark cache ----
 _BENCHMARK_CACHE: Optional[dict] = None
 _BENCHMARK_FILE = Path(__file__).parent.parent.parent / "data" / "industry_benchmarks.json"
+_BENCHMARK_LOCK = threading.Lock()
 
 
 def _load_benchmark_config() -> dict:
     """Load industry benchmark config from JSON file."""
     global _BENCHMARK_CACHE
-    if _BENCHMARK_CACHE is not None:
+    with _BENCHMARK_LOCK:
+        if _BENCHMARK_CACHE is not None:
+            return _BENCHMARK_CACHE
+        try:
+            if _BENCHMARK_FILE.exists():
+                with open(_BENCHMARK_FILE, "r", encoding="utf-8") as f:
+                    _BENCHMARK_CACHE = json.load(f)
+                    return _BENCHMARK_CACHE
+        except Exception:
+            pass
+        _BENCHMARK_CACHE = {}
         return _BENCHMARK_CACHE
-    try:
-        if _BENCHMARK_FILE.exists():
-            with open(_BENCHMARK_FILE, "r", encoding="utf-8") as f:
-                _BENCHMARK_CACHE = json.load(f)
-                return _BENCHMARK_CACHE
-    except Exception:
-        pass
-    _BENCHMARK_CACHE = {}
-    return _BENCHMARK_CACHE
 
 
 def load_benchmark_cache_info() -> dict:
@@ -55,10 +58,13 @@ def load_benchmark_cache_info() -> dict:
 def _save_benchmark_config(data: dict):
     """Persist updated benchmark data to JSON file (Agent Memory write)."""
     global _BENCHMARK_CACHE
-    _BENCHMARK_CACHE = data
-    os.makedirs(_BENCHMARK_FILE.parent, exist_ok=True)
-    with open(_BENCHMARK_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    with _BENCHMARK_LOCK:
+        _BENCHMARK_CACHE = data
+        os.makedirs(_BENCHMARK_FILE.parent, exist_ok=True)
+        tmp_path = _BENCHMARK_FILE.with_suffix(".json.tmp")
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, _BENCHMARK_FILE)
 
 
 def compute_industry_median_from_peers(peers: list[dict]) -> dict[str, Optional[float]]:
@@ -76,7 +82,7 @@ def compute_industry_median_from_peers(peers: list[dict]) -> dict[str, Optional[
     if not peers or len(peers) < 2:
         return {}
 
-    metrics = ["revenue", "net_profit", "roe", "gross_margin"]
+    metrics = ["revenue", "net_profit", "roe", "gross_margin", "debt_ratio"]
     result: dict[str, Optional[float]] = {}
 
     for metric in metrics:
@@ -140,6 +146,10 @@ def calculate_growth(
     absolute_change = current_value - previous_value
     growth_rate = absolute_change / abs(previous_value)
 
+    note = ""
+    if previous_value < 0:
+        note = "基期为负，增长率方向解释需谨慎（如扭亏为盈）"
+
     # CAGR = (end/start)^(1/periods) - 1
     if periods > 0 and previous_value > 0 and current_value > 0:
         cagr = (current_value / previous_value) ** (1.0 / periods) - 1
@@ -155,6 +165,7 @@ def calculate_growth(
         "periods": periods,
         "cagr": round(cagr, 6) if cagr is not None else None,
         "cagr_pct": f"{cagr * 100:.1f}%" if cagr is not None else "N/A",
+        "note": note,
     }
 
 
@@ -240,6 +251,17 @@ def update_benchmark_config(industry_name: str, metrics: dict[str, float]):
     config[industry_name].update(metrics)
     config["_updated"] = datetime.now().strftime("%Y-%m-%d")
     _save_benchmark_config(config)
+
+
+def delete_benchmark_industry(industry_name: str) -> bool:
+    """从行业基准缓存中删除一个行业，返回是否删除成功。"""
+    config = _load_benchmark_config()
+    if industry_name not in config:
+        return False
+    del config[industry_name]
+    config["_updated"] = datetime.now().strftime("%Y-%m-%d")
+    _save_benchmark_config(config)
+    return True
 
 
 def _format_metric(value: float, metric: str) -> str:
@@ -445,7 +467,10 @@ def get_peer_comparison(
 
     # Sort: higher is better for most metrics
     all_values_sorted = sorted(all_values, reverse=True)
-    rank = all_values_sorted.index(target_value) + 1
+    # 浮点安全排名：index() 要求精确相等，浮点表示误差（如 0.30000000000000004）
+    # 会抛 ValueError → 改用最近邻索引
+    rank = min(range(len(all_values_sorted)),
+               key=lambda i: abs(all_values_sorted[i] - target_value)) + 1
     percentile = (len(all_values) - rank) / (len(all_values) - 1) if len(all_values) > 1 else 1.0
 
     return {

@@ -1,6 +1,6 @@
 """
 StreamEvent dataclass — shared between agents.py and web/server.py.
-v4.0: thread launchers removed; web/server.py handles its own threading.
+v4.0.1: thread launchers removed; web/server.py handles its own threading.
 """
 from __future__ import annotations
 

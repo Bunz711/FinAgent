@@ -1,3 +1,4 @@
+# 依赖以 pyproject.toml 为权威来源（含 dev 分组）；本文件供 pip install -r 直接安装
 akshare>=1.18.0
 fastapi>=0.110.0
 httpx>=0.25.0

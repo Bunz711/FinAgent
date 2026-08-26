@@ -5,9 +5,12 @@ Records every LLM call, tool execution, and pipeline stage with timing
 and token usage. Writes structured JSON log for post-hoc analysis.
 
 Usage:
-    from src.utils.tracer import tracer
+    from src.utils.tracer import PipelineTracer
 
-    with tracer.trace_step("bull_r1"):
+    tracer = PipelineTracer()
+    tracer.start_session(stock_code="600519")
+
+    with tracer.trace_step("fetch"):
         # ... do work ...
 
     with tracer.trace_llm("deepseek-chat") as ctx:
@@ -18,11 +21,14 @@ Usage:
     with tracer.trace_tool("calculate_growth") as ctx:
         result = tool_fn(...)
         ctx.output_preview = str(result)[:200]
+
+    tracer.close()
 """
 import json
 import os
 import time
 import threading
+import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -148,7 +154,7 @@ class PipelineTracer:
         try:
             os.makedirs(self._output_dir, exist_ok=True)
             ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = self._output_dir / f"trace_{self._stock_code}_{ts}.json"
+            filename = self._output_dir / f"trace_{self._stock_code}_{ts}_{uuid.uuid4().hex[:8]}.json"
             payload = {
                 "stock_code": self._stock_code,
                 "timestamp": datetime.now().isoformat(),
@@ -172,11 +178,6 @@ class PipelineTracer:
             print(f"[Tracer] 追踪日志已保存: {filename}\n")
         except Exception as e:
             print(f"[Tracer] 日志写入失败: {e}")
-
-
-# ── Singleton ──────────────────────────────────────────────────────────
-
-tracer = PipelineTracer()
 
 
 # ── Print helpers ──────────────────────────────────────────────────────

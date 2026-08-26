@@ -18,8 +18,8 @@ GROWTH_SYSTEM_PROMPT = """你是一位 A 股财务分析专家，专注于评估
   "dimension": "growth",
   "summary": "2-3 句话总结该维度的核心发现",
   "key_metrics": [
-    {"name": "营收增速", "field": "revenue_yoy", "value": 0.156, "unit": "%", "assessment": "高于行业均值10%"},
-    {"name": "净利增速", "field": "net_profit_yoy", "value": 0.128, "unit": "%", "assessment": "稳健增长"},
+    {"name": "营收增速", "field": "revenue_yoy", "value": 15.6, "unit": "%", "assessment": "高于行业均值10%"},
+    {"name": "净利增速", "field": "net_profit_yoy", "value": 12.8, "unit": "%", "assessment": "稳健增长"},
     {"name": "营收", "field": "revenue", "value": 1505.60, "unit": "亿元", "assessment": "规模领先"}
   ],
   "key_findings": ["数据支撑的发现 1", "发现 2", "发现 3"],

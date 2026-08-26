@@ -112,6 +112,21 @@
           <div id="miniMetrics"></div>
         </div>
 
+        <!-- 行业基准管理 -->
+        <div class="sidebar-section" id="benchmarksSection">
+          <div class="section-eyebrow">行业基准管理</div>
+          <div id="benchmarksPanel">
+            <div class="benchmark-empty" id="benchmarksEmpty">暂无行业基准，运行一次分析后自动生成</div>
+            <select id="benchmarkIndustry" class="input benchmark-select" style="display:none"></select>
+            <div id="benchmarkMetrics" style="display:none"></div>
+            <div class="benchmark-actions" id="benchmarkActions" style="display:none">
+              <button class="btn btn-small" id="btnBenchmarkSave" onclick="App.saveBenchmark()">保存</button>
+              <button class="btn btn-small btn-danger-outline" id="btnBenchmarkDelete" onclick="App.deleteBenchmark()">删除</button>
+            </div>
+            <div class="benchmark-msg" id="benchmarkMsg"></div>
+          </div>
+        </div>
+
         <!-- 底部状态 -->
         <div class="sidebar-footer">
           <div class="token-counter" id="tokenCounter"></div>

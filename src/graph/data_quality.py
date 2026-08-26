@@ -11,8 +11,13 @@ def assess_data_quality(wm: WorkingMemory) -> DataQualityReport:
     """
     Check how many core fields are populated.
     Returns a DataQualityReport with completeness percentage and anomaly flags.
+
+    akshare 路径除 12 个核心字段外，还考核三张报表与关键比率的完整度——
+    否则报表全部拉取失败时仍可能被判 100% 完整，误导后续维度分析。
+    PDF 抽取路径只产出 core 字段，不参与报表完整度考核。
     """
     core = wm.extracted_data.core
+    ed = wm.extracted_data
 
     CORE_FIELDS = [
         ("revenue", core.revenue),
@@ -29,8 +34,19 @@ def assess_data_quality(wm: WorkingMemory) -> DataQualityReport:
         ("pe_ratio", core.pe_ratio),
     ]
 
-    fetched = sum(1 for _, val in CORE_FIELDS if val is not None)
-    missing = [name for name, val in CORE_FIELDS if val is None]
+    if wm.report_meta.data_source == "akshare":
+        CORE_FIELDS += [
+            ("income_statement", ed.income_statement is not None),
+            ("balance_sheet", ed.balance_sheet is not None),
+            ("cash_flow", ed.cash_flow is not None),
+            ("key_ratios", ed.key_ratios is not None),
+        ]
+
+    def _is_present(val) -> bool:
+        return val is not None and val is not False
+
+    fetched = sum(1 for _, val in CORE_FIELDS if _is_present(val))
+    missing = [name for name, val in CORE_FIELDS if not _is_present(val)]
     completeness = fetched / len(CORE_FIELDS) if CORE_FIELDS else 0.0
 
     if completeness >= 0.8:

@@ -1,5 +1,5 @@
 """
-CLI entry point for FinAgent v4.0 — five-dimension analysis.
+CLI entry point for FinAgent v4.0.1 — five-dimension analysis.
 
 Usage:
     python -m src.main --stock 600519                  # generate report
@@ -12,20 +12,73 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 _ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(dotenv_path=_ENV_PATH)
+# override=True：系统环境变量可能残留旧配置（如 LLM_B_MODEL=hy3-preview），
+# .env 才是权威来源，必须覆盖
+load_dotenv(dotenv_path=_ENV_PATH, override=True)
+
+
+def _run_batch(codes: list[str], args) -> None:
+    """
+    批量分析多只股票：逐只运行完整管线，打印摘要行；
+    --output-dir 指定时每只保存一份 Markdown 报告。
+    """
+    from src.graph import analyze_with_langgraph
+    from src.models.analysis_context import AnalysisConfig
+    from src.output.report_generator import render_markdown_report
+
+    out_dir = None
+    if args.output_dir:
+        out_dir = Path(args.output_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+    total_start = time.time()
+    print(f"\n批量分析 {len(codes)} 只股票...\n")
+    ok_count = 0
+    for i, code in enumerate(codes, 1):
+        print(f"[{i}/{len(codes)}] {code} 分析中...")
+        config = AnalysisConfig(streaming_enabled=not args.no_stream)
+        try:
+            wm = analyze_with_langgraph(config=config, stock_code=code, year=args.year)
+        except Exception as e:
+            print(f"  !! {code} 分析异常: {e}")
+            continue
+        if wm.errors:
+            print(f"  !! {code} 数据获取失败: {'; '.join(wm.errors)}")
+            continue
+
+        report = render_markdown_report(wm)
+        syn = wm.dimension_results.get("_synthesis", {})
+        verdict = syn.get("overall_sentiment", "?") if isinstance(syn, dict) else "?"
+        acc = f"{wm.fact_check.accuracy_pct:.0%}" if wm.fact_check else "N/A"
+        print(f"  ✓ {code} {wm.extracted_data.company_name} | 判断={verdict} | "
+              f"核验准确率={acc} | {wm.elapsed_seconds:.1f}s")
+        ok_count += 1
+
+        if out_dir:
+            fname = out_dir / f"{code}_{wm.extracted_data.fiscal_year}.md"
+            fname.write_text(report, encoding="utf-8")
+            print(f"    报告已保存: {fname}")
+
+    print(f"\n批量分析完成：成功 {ok_count}/{len(codes)}，"
+          f"总耗时 {time.time() - total_start:.1f}s")
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="FinAgent v4.0 — A股财报五维度智能分析系统",
+        description="FinAgent v4.0.1 — A股财报五维度智能分析系统",
     )
     parser.add_argument("--stock", type=str, default=None,
                         help="股票代码（6位数字，如 600519）")
+    parser.add_argument("--stocks", type=str, default=None,
+                        help="批量分析：逗号分隔的多只股票代码，如 600519,000858,300750")
+    parser.add_argument("--output-dir", type=str, default=None,
+                        help="批量分析时报告输出目录（可选，配合 --stocks）")
     parser.add_argument("--pdf", type=str, default=None,
                         help="PDF 年报文件路径")
     parser.add_argument("--output", type=str, default=None,
@@ -44,6 +97,10 @@ def main():
                         help="PDF 下载目录（默认 downloads/）")
     parser.add_argument("--analyze-pdf", action="store_true", default=False,
                         help="下载年报 PDF 后自动进行分析")
+    parser.add_argument("--history", type=int, nargs="?", const=10, default=None,
+                        help="列出最近 N 条分析历史（默认 10 条）")
+    parser.add_argument("--history-get", type=str, default=None,
+                        help="按 run_id 取回历史 Markdown 报告")
     parser.add_argument("--ui", action="store_true", default=False,
                         help="启动 Web 界面（浏览器访问 localhost:8899）")
 
@@ -55,6 +112,35 @@ def main():
         import uvicorn
         from web.server import app
         uvicorn.run(app, host="0.0.0.0", port=8899, log_level="info")
+        return
+
+    # ---- History mode ----
+    if args.history is not None or args.history_get:
+        from src.utils.run_store import get_run, list_runs
+        if args.history_get:
+            rec = get_run(args.history_get)
+            if not rec:
+                print(f"未找到 run_id={args.history_get} 的历史记录")
+                sys.exit(1)
+            print(rec["report_md"] or "(该记录没有 Markdown 报告)")
+            return
+        runs = list_runs(limit=args.history or 10)
+        if not runs:
+            print("暂无分析历史（运行过 python -m src.main --stock xxx 后会自动记录）")
+            return
+        print(f"{'run_id':<10} {'代码':<8} {'公司':<18} {'财年':<6} {'时间':<20} 状态")
+        for r in runs:
+            print(f"{r['run_id']:<10} {r['stock_code']:<8} {r['company_name']:<18} "
+                  f"{r['fiscal_year']:<6} {r['timestamp']:<20} {r['status']}")
+        return
+
+    # ---- Batch analysis mode ----
+    if args.stocks:
+        codes = [c.strip() for c in args.stocks.split(",") if c.strip()]
+        if not codes or not all(c.isdigit() and len(c) == 6 for c in codes):
+            print("错误: --stocks 需为逗号分隔的 6 位数字股票代码，如 600519,000858")
+            sys.exit(1)
+        _run_batch(codes, args)
         return
 
     # ---- PDF download only ----
@@ -107,7 +193,7 @@ def main():
     config = AnalysisConfig(streaming_enabled=not args.no_stream)
 
     print(f"\n{'=' * 60}")
-    print(f"  FinAgent v4.0 — A股财报五维度智能分析")
+    print(f"  FinAgent v4.0.1 — A股财报五维度智能分析")
     print(f"{'=' * 60}\n")
 
     wm = analyze_with_langgraph(

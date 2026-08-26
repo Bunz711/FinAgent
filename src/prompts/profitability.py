@@ -18,9 +18,9 @@ PROFITABILITY_SYSTEM_PROMPT = """你是一位 A 股财务分析专家，专注�
   "dimension": "profitability",
   "summary": "2-3 句话总结该维度的核心发现",
   "key_metrics": [
-    {"name": "毛利率", "field": "gross_margin", "value": 0.75, "unit": "%", "assessment": "行业领先"},
-    {"name": "净利率", "field": "net_margin", "value": 0.496, "unit": "%", "assessment": "表现优秀"},
-    {"name": "ROE", "field": "roe", "value": 0.253, "unit": "%", "assessment": "远超行业均值"}
+    {"name": "毛利率", "field": "gross_margin", "value": 75.0, "unit": "%", "assessment": "行业领先"},
+    {"name": "净利率", "field": "net_margin", "value": 49.6, "unit": "%", "assessment": "表现优秀"},
+    {"name": "ROE", "field": "roe", "value": 25.3, "unit": "%", "assessment": "远超行业均值"}
   ],
   "key_findings": ["数据支撑的发现 1", "发现 2", "发现 3"],
   "risk_flags": ["具体风险（如有），为空则为 []"],

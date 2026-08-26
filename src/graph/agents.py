@@ -1,6 +1,6 @@
 """
 LangGraph agent subgraph builders and LLM helpers.
-v4.0: five-dimension analysis replaces Bull/Bear debate.
+v4.0.1: five-dimension analysis replaces Bull/Bear debate.
 
 Reusable infrastructure (kept):
   - create_llm_a/b() factories
@@ -9,7 +9,7 @@ Reusable infrastructure (kept):
   - _invoke_llm_streaming(), _run_subgraph_with_retry()
   - _extract_json(), _count_tokens(), _build_source_data_map()
 
-New (v4.0):
+New (v4.0.1):
   - run_dimension_analysis() — runs one dimension via LLM
   - run_synthesis() — combines 5 dimensions + fact check into summary
 """
@@ -33,7 +33,7 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
 from src.data_fetcher.adapter import DIMENSION_CONTEXT_BUILDERS
-from src.graph.tools import ALL_TOOLS, tool_node as shared_tool_node
+from src.graph.tools import ALL_TOOLS, source_data_context, tool_node as shared_tool_node
 from src.models.analysis_context import AnalysisConfig
 from src.models.working_memory import (
     DimensionAnalysis,
@@ -41,10 +41,14 @@ from src.models.working_memory import (
 )
 from src.prompts import DIMENSION_PROMPTS
 from src.prompts.synthesis import SYNTHESIS_SYSTEM_PROMPT, SYNTHESIS_USER_TEMPLATE
-from src.utils.tracer import tracer
 
 MAX_TOOL_ROUNDS = 3  # 实测 growth/profitability 各跑 4-6 轮，3 轮足够
+MAX_WRAP_ROUNDS = 2  # wrap_up 硬上限：超过后强制输出 JSON，防止无界循环
 MAX_PARSE_RETRIES = 2
+
+
+class AnalysisCancelledError(Exception):
+    """用户取消分析时抛出，用于中断在途的 LLM/工具循环。"""
 
 
 # ── Streaming event emitter ─────────────────────────────────────────────────
@@ -247,7 +251,7 @@ def _make_agent_subgraph(config: AnalysisConfig, llm: ChatOpenAI,
         llm_bound = llm
 
     def agent_node(state: _AgentSubState) -> dict:
-        with tracer.trace_llm(llm.model_name) as ctx:
+        with config.tracer.trace_llm(llm.model_name) as ctx:
             if config.streaming_enabled:
                 response = _invoke_llm_streaming(config, llm_bound, state["messages"])
             else:
@@ -265,10 +269,16 @@ def _make_agent_subgraph(config: AnalysisConfig, llm: ChatOpenAI,
         return graph.compile()
 
     def should_continue(state: _AgentSubState) -> Literal["tools", "wrap_up", "parse"]:
+        # 取消检查：已取消则直接收尾，不再发起新的 LLM 调用
+        if config.is_cancelled():
+            return "parse"
         messages = state["messages"]
         last_msg = messages[-1]
         if isinstance(last_msg, AIMessage) and last_msg.tool_calls:
             if state.get("round_count", 0) >= MAX_TOOL_ROUNDS:
+                if state.get("wrap_count", 0) >= MAX_WRAP_ROUNDS:
+                    # 已达 wrap_up 硬上限：丢弃 tool_calls，强制进入 JSON 输出阶段
+                    return "parse"
                 return "wrap_up"  # execute tools one last time, then force JSON output
             return "tools"
         return "parse"
@@ -286,16 +296,19 @@ def _make_agent_subgraph(config: AnalysisConfig, llm: ChatOpenAI,
         return {
             "messages": result["messages"],
             "round_count": state.get("round_count", 0) + 1,
+            "wrap_count": state.get("wrap_count", 0) + 1,
         }
 
     def tool_fn(state: _AgentSubState) -> dict:
         last_msg = state["messages"][-1]
         # Trace each tool call individually for accurate per-tool stats
         for tc in (last_msg.tool_calls or []):
-            with tracer.trace_tool(tc.get("name", "?")) as tctx:
-                tctx.span.metadata = {
-                    "args": tc.get("args", {}),
-                }
+            with config.tracer.trace_tool(tc.get("name", "?")) as tctx:
+                # 参数截断，避免超大工具参数撑爆 trace 日志
+                args = tc.get("args", {})
+                if len(str(args)) > 500:
+                    args = str(args)[:500] + "...(truncated)"
+                tctx.span.metadata = {"args": args}
         try:
             result = shared_tool_node.invoke({"messages": [last_msg]})
         except Exception as e:
@@ -311,7 +324,20 @@ def _make_agent_subgraph(config: AnalysisConfig, llm: ChatOpenAI,
         }
 
     def parse_fn(state: _AgentSubState) -> dict:
-        return state
+        messages = state["messages"]
+        last_msg = messages[-1]
+        if isinstance(last_msg, AIMessage) and getattr(last_msg, "tool_calls", None):
+            # 丢弃残留 tool_calls（防死循环强制收尾时，最后一次输出可能仍带工具调用），
+            # 否则解析阶段取不到最终文本，会进入无意义的空内容重试
+            stripped = AIMessage(
+                content=last_msg.content or "",
+                response_metadata=last_msg.response_metadata,
+            )
+            messages = messages[:-1] + [stripped]
+            if not (last_msg.content or "").strip():
+                messages = messages + [HumanMessage(content=(
+                    "请基于已有的工具结果直接输出最终的 JSON 分析结论，不要再调用工具。"))]
+        return {"messages": messages}
 
     graph = StateGraph(_AgentSubState)
     graph.add_node("agent", agent_node)
@@ -370,7 +396,12 @@ def _extract_json(text: str) -> dict:
     if start != -1 and end != -1 and end > start:
         text = text[start:end + 1]
     try:
-        return json.loads(text)
+        data = json.loads(text)
+        # 形状校验：LLM 输出合法 JSON 数组/标量时视为解析失败，
+        # 避免下游 data.get(...) AttributeError 导致维度静默消失
+        if not isinstance(data, dict):
+            return {"_parse_error": True, "raw": text, "reason": "JSON 不是对象"}
+        return data
     except json.JSONDecodeError:
         return {"_parse_error": True, "raw": text}
 
@@ -381,6 +412,7 @@ def _run_subgraph_with_retry(
     subgraph,
     initial_messages: list[BaseMessage],
     agent_name: str,
+    config: Optional[AnalysisConfig] = None,
 ) -> tuple[list[BaseMessage], dict, int]:
     """
     Invoke subgraph and extract JSON, with automatic retry on parse failure.
@@ -389,12 +421,19 @@ def _run_subgraph_with_retry(
     On retry, rebuilds messages to exclude internal tool-calling history,
     keeping only the essential context (system + user + failed output + error feedback).
     This avoids add_messages reducer issues with stale tool_calls/tool_response IDs.
+
+    若 config 提供且用户已取消（cancel_event 被设置），中断分析并抛出
+    AnalysisCancelledError，由上层把该维度标记为跳过而非失败。
     """
     messages = list(initial_messages)
     last_error = ""
 
     for attempt in range(1 + MAX_PARSE_RETRIES):
-        result = subgraph.invoke({"messages": messages, "round_count": 0})
+        if config is not None and config.is_cancelled():
+            raise AnalysisCancelledError(agent_name)
+        result = subgraph.invoke({
+            "messages": messages, "round_count": 0, "wrap_count": 0,
+        })
         messages = result["messages"]
         final_text = _extract_final_message(messages)
         data = _extract_json(final_text)
@@ -493,7 +532,7 @@ def _build_source_data_map(wm: WorkingMemory) -> dict[str, float]:
     return data
 
 
-# ── v4.0: Dimension analysis ────────────────────────────────────────────────
+# ── v4.0.1: Dimension analysis ────────────────────────────────────────────────
 
 def run_dimension_analysis(
     config: AnalysisConfig,
@@ -517,21 +556,35 @@ def run_dimension_analysis(
     _needs_tools = dimension_name in ("growth", "profitability")
     subgraph = _make_agent_subgraph(config, llm, with_tools=_needs_tools)
 
-    # Register source data for validate tool
-    import src.graph.tools as _agent_tools
-    _agent_tools._source_data = _build_source_data_map(wm)
-
     initial_messages = [
         SystemMessage(content=system_prompt),
         HumanMessage(content=user_message),
     ]
 
-    messages, data, tokens = _run_subgraph_with_retry(
-        subgraph, initial_messages, f"Dimension[{dimension_name}]"
-    )
+    with source_data_context(_build_source_data_map(wm)):
+        messages, data, tokens = _run_subgraph_with_retry(
+            subgraph, initial_messages, f"Dimension[{dimension_name}]", config=config
+        )
     # Thread-safe: _TOKEN_LOCK protects parallel accumulation
     with _TOKEN_LOCK:
         wm.total_tokens += tokens
+
+    # 解析彻底失败（含重试后）：显式标记，不让空维度伪装成"分析完成"
+    if "_parse_error" in data:
+        raw_snippet = str(data.get("raw", ""))[:200]
+        print(f"  [{dimension_name}] 解析失败，维度标记为 FAILED")
+        wm.checklist_warnings.append(
+            f"维度[{dimension_name}] LLM 输出解析失败: {raw_snippet}")
+        return DimensionAnalysis(
+            dimension=dimension_name,
+            summary="[分析失败] LLM 输出无法解析为合法 JSON",
+            key_metrics=[],
+            key_findings=[f"[分析失败] 原始输出: {raw_snippet}"],
+            risk_flags=["分析失败"],
+            sentiment="neutral",
+            confidence=0.0,
+            raw_response=json.dumps(data, ensure_ascii=False),
+        )
 
     return DimensionAnalysis(
         dimension=dimension_name,
@@ -545,7 +598,7 @@ def run_dimension_analysis(
     )
 
 
-# ── v4.0: Synthesis ─────────────────────────────────────────────────────────
+# ── v4.0.1: Synthesis ─────────────────────────────────────────────────────────
 
 def run_synthesis(
     config: AnalysisConfig,
@@ -616,7 +669,7 @@ def run_synthesis(
     ]
 
     messages, data, tokens = _run_subgraph_with_retry(
-        subgraph, initial_messages, "Synthesis"
+        subgraph, initial_messages, "Synthesis", config=config
     )
     with _TOKEN_LOCK:
         wm.total_tokens += tokens

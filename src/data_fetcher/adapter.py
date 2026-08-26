@@ -198,7 +198,14 @@ def _round2(value: Optional[float]) -> Optional[float]:
     return round(value, 2)
 
 
-# ── v4.0: Dimension-specific context builders ────────────────────────────────
+def _pct(value: Optional[float]) -> Optional[float]:
+    """百分比字段引用值：小数(0-1) → 百分点（与 key_metrics 的 unit:"%" 对齐）。"""
+    if value is None:
+        return None
+    return round(value * 100, 2)
+
+
+# ── v4.0.1: Dimension-specific context builders ────────────────────────────────
 # Each builder returns a focused text block for one dimension.
 # Data is injected directly as formatted text — no source_field paths needed.
 
@@ -206,14 +213,19 @@ def build_growth_context(wm: WorkingMemory) -> str:
     """Build growth dimension data block."""
     ed = wm.extracted_data
     core = ed.core
+    kr = ed.key_ratios
+    # core 的 yoy 字段缺失时降级到 key_ratios（akshare 摘要接口可能不提供）
+    revenue_yoy = core.revenue_yoy if core.revenue_yoy is not None else (kr.revenue_yoy if kr else None)
+    net_profit_yoy = (core.net_profit_yoy if core.net_profit_yoy is not None
+                      else (kr.net_profit_yoy if kr else None))
     lines = [
         f"公司: {ed.company_name} ({ed.stock_code}) | 财年: {ed.fiscal_year}",
         f"行业: {ed.industry_name}",
         "",
         f"营业总收入: {_fmt(core.revenue, '亿元')}",
-        f"营收同比增速: {_fmt_pct(core.revenue_yoy)}",
+        f"营收同比增速: {_fmt_pct(revenue_yoy)}",
         f"归母净利润: {_fmt(core.net_profit, '亿元')}",
-        f"净利同比增速: {_fmt_pct(core.net_profit_yoy)}",
+        f"净利同比增速: {_fmt_pct(net_profit_yoy)}",
         f"EPS: {_fmt(core.eps, '元')}",
         f"行业平均营收增速: {_fmt_pct(ed.industry_avg_revenue_yoy)}",
         "",
@@ -231,8 +243,10 @@ def build_growth_context(wm: WorkingMemory) -> str:
     lines.append("")
     lines.append("【数据引用区 — key_metrics 中直接复制以下 field 和 value，不要修改】")
     lines.append(json.dumps({
-        "revenue": _round2(core.revenue), "revenue_yoy": _round2(core.revenue_yoy),
-        "net_profit": _round2(core.net_profit), "net_profit_yoy": _round2(core.net_profit_yoy),
+        "revenue": _round2(core.revenue),
+        "revenue_yoy": _pct(revenue_yoy),
+        "net_profit": _round2(core.net_profit),
+        "net_profit_yoy": _pct(net_profit_yoy),
     }, ensure_ascii=False))
     return "\n".join(lines)
 
@@ -266,8 +280,8 @@ def build_profitability_context(wm: WorkingMemory) -> str:
     lines.append("")
     lines.append("【数据引用区 — key_metrics 中直接复制以下 field 和 value，不要修改】")
     lines.append(json.dumps({
-        "gross_margin": _round2(core.gross_margin), "net_margin": _round2(core.net_margin),
-        "roe": _round2(core.roe),
+        "gross_margin": _pct(core.gross_margin), "net_margin": _pct(core.net_margin),
+        "roe": _pct(core.roe),
         "operating_cash_flow": _round2(core.operating_cash_flow),
         "net_profit": _round2(core.net_profit),
     }, ensure_ascii=False))
@@ -315,7 +329,7 @@ def build_financial_health_context(wm: WorkingMemory) -> str:
     lines.append("")
     lines.append("【数据引用区 — key_metrics 中直接复制以下 field 和 value】")
     lines.append(json.dumps({
-        "debt_ratio": _round2(core.debt_ratio), "current_ratio": _round2(core.current_ratio),
+        "debt_ratio": _pct(core.debt_ratio), "current_ratio": _round2(core.current_ratio),
         "operating_cash_flow": _round2(core.operating_cash_flow),
     }, ensure_ascii=False))
     return "\n".join(lines)
@@ -359,13 +373,16 @@ def build_valuation_context(wm: WorkingMemory) -> str:
     ed = wm.extracted_data
     core = ed.core
     kr = ed.key_ratios
+    # core 的净利增速缺失时降级到 key_ratios
+    net_profit_yoy = (core.net_profit_yoy if core.net_profit_yoy is not None
+                      else (kr.net_profit_yoy if kr else None))
     lines = [
         f"公司: {ed.company_name} ({ed.stock_code}) | 财年: {ed.fiscal_year}",
         "",
         f"PE: {_fmt(core.pe_ratio)}",
         f"EPS: {_fmt(core.eps, '元')}",
         f"每股净资产: {_fmt(kr.bvps, '元') if kr else 'N/A'}",
-        f"净利润增速: {_fmt_pct(core.net_profit_yoy)}",
+        f"净利润增速: {_fmt_pct(net_profit_yoy)}",
         f"ROE: {_fmt_pct(core.roe)}",
         "",
     ]
@@ -376,7 +393,7 @@ def build_valuation_context(wm: WorkingMemory) -> str:
     lines.append("【数据引用区 — key_metrics 中直接复制以下 field 和 value】")
     lines.append(json.dumps({
         "pe_ratio": _round2(core.pe_ratio), "eps": _round2(core.eps),
-        "net_profit_yoy": _round2(core.net_profit_yoy), "roe": _round2(core.roe),
+        "net_profit_yoy": _pct(net_profit_yoy), "roe": _pct(core.roe),
     }, ensure_ascii=False))
     return "\n".join(lines)
 

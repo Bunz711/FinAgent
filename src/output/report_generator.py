@@ -1,5 +1,5 @@
 """
-Markdown Report Generator — v4.0 five-dimension analysis report.
+Markdown Report Generator — v4.0.1 five-dimension analysis report.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def render_markdown_report(wm: WorkingMemory) -> str:
     lines = []
 
     # ---- Header ----
-    lines.append(f"# {ed.company_name}（{ed.stock_code}）{ed.fiscal_year}年年报 分析报告")
+    lines.append(f"# {ed.company_name or ''}（{ed.stock_code or ''}）{ed.fiscal_year or ''}年年报 分析报告")
     lines.append("")
     dq = wm.data_quality
     dq_note = ""
@@ -57,7 +57,8 @@ def render_markdown_report(wm: WorkingMemory) -> str:
     _build_synthesis_section(lines, wm)
 
     lines.append("---")
-    lines.append(f"\n*报告由 FinAgent v4.0 自动生成 | 总 Token 消耗: {wm.total_tokens}*")
+    total_tokens = meta_info.total_tokens or wm.total_tokens
+    lines.append(f"\n*报告由 FinAgent v4.0.1 自动生成 | 总 Token 消耗: {total_tokens}*")
 
     return "\n".join(lines)
 
@@ -116,11 +117,15 @@ def _build_financial_snapshot(lines: list[str], wm: WorkingMemory):
 
     # Trend lines
     if ed.history_revenue:
-        trend = " → ".join(f"{d['value']:.0f}亿" for d in ed.history_revenue if d.get('value'))
+        trend = " → ".join(
+            f"{v:.0f}亿" for d in ed.history_revenue
+            if (v := _num(d.get("value"))) is not None)
         lines.append(f"**近{len(ed.history_revenue)}年营收趋势**：{trend}")
         lines.append("")
     if ed.history_net_profit:
-        trend = " → ".join(f"{d['value']:.0f}亿" for d in ed.history_net_profit if d.get('value'))
+        trend = " → ".join(
+            f"{v:.0f}亿" for d in ed.history_net_profit
+            if (v := _num(d.get("value"))) is not None)
         lines.append(f"**近{len(ed.history_net_profit)}年净利趋势**：{trend}")
         lines.append("")
 
@@ -144,7 +149,8 @@ def _build_dimension_section(lines: list[str], wm: WorkingMemory):
             continue
 
         icon = {"positive": "↑", "negative": "↓", "neutral": "→"}.get(da.sentiment, "→")
-        lines.append(f"### {label} {icon}（置信度 {da.confidence:.0%}）")
+        confidence = _num(da.confidence) or 0.0
+        lines.append(f"### {label} {icon}（置信度 {confidence:.0%}）")
         lines.append("")
         lines.append(f"**总结**: {da.summary}")
         lines.append("")
@@ -206,7 +212,7 @@ def _build_synthesis_section(lines: list[str], wm: WorkingMemory):
         return
 
     overall = synthesis.get("overall_sentiment", "N/A")
-    conf = synthesis.get("overall_confidence", 0)
+    conf = _num(synthesis.get("overall_confidence")) or 0
     lines.append(f"**整体判断**: {overall}（置信度 {conf:.0%}）")
     lines.append("")
     lines.append(f"**一句话总结**: {synthesis.get('one_line_summary', 'N/A')}")
@@ -217,7 +223,7 @@ def _build_synthesis_section(lines: list[str], wm: WorkingMemory):
     if synthesis.get("ranked_risks"):
         lines.append("**风险排序**:")
         for r in synthesis["ranked_risks"]:
-            lines.append(f"  {r['rank']}. [{r.get('severity', '?')}] {r['risk']} "
+            lines.append(f"  {r.get('rank', '?')}. [{r.get('severity', '?')}] {r.get('risk', '')} "
                          f"（来源: {r.get('source_dimension', '?')}）")
         lines.append("")
 
@@ -240,33 +246,47 @@ def _build_synthesis_section(lines: list[str], wm: WorkingMemory):
 
 # ── Helpers ─────────────────────────────────────────────────────────────────
 
+def _num(v) -> Optional[float]:
+    """数值健壮性：LLM 输出可能是字符串数字/None/非数字，统一转 float。"""
+    if v is None or v == "":
+        return None
+    try:
+        return float(v)
+    except (ValueError, TypeError):
+        return None
+
+
 def _prev_val(history: list[dict], year_str: str) -> Optional[float]:
     for d in history:
         if d.get("year") == year_str:
-            return d.get("value")
+            return _num(d.get("value"))
     return None
 
 
 def _fmt(value: Optional[float], unit: str = "") -> str:
-    if value is None:
+    num = _num(value)
+    if num is None:
         return "N/A"
-    if unit == "亿元" and abs(value) >= 0.01:
-        return f"{value:,.2f}亿"
+    if unit == "亿元" and abs(num) >= 0.01:
+        return f"{num:,.2f}亿"
     if unit == "元":
-        return f"{value:.2f}元"
-    return f"{value:.2f}"
+        return f"{num:.2f}元"
+    return f"{num:.2f}"
 
 
 def _fmt_pct(value: Optional[float]) -> str:
-    if value is None:
+    num = _num(value)
+    if num is None:
         return "N/A"
-    return f"{value * 100:.1f}%"
+    return f"{num * 100:.1f}%"
 
 
 def _yoy_change(current: Optional[float], previous: Optional[float]) -> str:
-    if current is None or previous is None or previous == 0:
+    cur = _num(current)
+    prev = _num(previous)
+    if cur is None or prev is None or prev == 0:
         return "—"
-    change = (current - previous) / abs(previous)
+    change = (cur - prev) / abs(prev)
     sign = "+" if change >= 0 else ""
     pct = f"{sign}{change * 100:.1f}%"
     return f"**{pct}**" if abs(change) >= 0.1 else pct
@@ -282,12 +302,15 @@ def _table_row(name: str, current: Optional[float], previous: Optional[float],
 
 def _table_row_pct(name: str, current: Optional[float], previous: Optional[float],
                     ind_avg: Optional[float]) -> str:
-    cur_str = _fmt_pct(current)
-    prev_str = _fmt_pct(previous) if previous is not None else "—"
+    cur_num = _num(current)
+    prev_num = _num(previous)
+    ind_num = _num(ind_avg)
+    cur_str = _fmt_pct(cur_num)
+    prev_str = _fmt_pct(prev_num) if prev_num is not None else "—"
     yoy = "—"
-    if current is not None and previous is not None:
-        pp = (current - previous) * 100
+    if cur_num is not None and prev_num is not None:
+        pp = (cur_num - prev_num) * 100
         sign = "+" if pp >= 0 else ""
         yoy = f"{sign}{pp:.1f}pp"
-    ind_str = _fmt_pct(ind_avg) if ind_avg is not None else "—"
+    ind_str = _fmt_pct(ind_num) if ind_num is not None else "—"
     return f"| {name} | {cur_str} | {prev_str} | {yoy} | {ind_str} |"

@@ -18,7 +18,7 @@ FINANCIAL_HEALTH_SYSTEM_PROMPT = """你是一位 A 股财务分析专家，专�
   "dimension": "financial_health",
   "summary": "2-3 句话总结该维度的核心发现",
   "key_metrics": [
-    {"name": "资产负债率", "field": "debt_ratio", "value": 0.35, "unit": "%", "assessment": "负债水平低"},
+    {"name": "资产负债率", "field": "debt_ratio", "value": 35.0, "unit": "%", "assessment": "负债水平低"},
     {"name": "流动比率", "field": "current_ratio", "value": 4.5, "unit": "", "assessment": "短期偿债能力强"},
     {"name": "经营现金流", "field": "operating_cash_flow", "value": 665.0, "unit": "亿元", "assessment": "现金流充裕"}
   ],

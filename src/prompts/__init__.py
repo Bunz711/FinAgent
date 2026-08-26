@@ -1,5 +1,5 @@
 """
-Prompts package — v4.0 five-dimension analysis prompts.
+Prompts package — v4.0.1 five-dimension analysis prompts.
 """
 from src.prompts.growth import GROWTH_SYSTEM_PROMPT, GROWTH_USER_TEMPLATE
 from src.prompts.profitability import PROFITABILITY_SYSTEM_PROMPT, PROFITABILITY_USER_TEMPLATE

@@ -7,23 +7,118 @@ Fetches: 三大报表 + 财务指标 + 行业分类 + 行业均值
 from __future__ import annotations
 
 import json
+import os
+import pickle
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
+from pathlib import Path
 from threading import Semaphore
 from typing import Any, Callable, Optional
 
-# Rate limiting: max 3 concurrent akshare requests, 0.5s between each
-_FETCH_SEMAPHORE = Semaphore(3)
+# Rate limiting: 主数据流（三大报表/核心字段等）最多 4 并发，0.5s 间隔。
+# peers 财务抓取用独立 _PEER_SEMAPHORE(2)，避免多 job 冷启动时
+# peers 请求挤占主数据流名额导致 fetch 阶段互相拖累（实测第一波 150s+）。
+_FETCH_SEMAPHORE = Semaphore(4)
 _FETCH_STAGGER = 0.5
+_PEER_SEMAPHORE = Semaphore(2)
+_PEER_STAGGER = 0.3
+
+# ── akshare 原始数据 TTL 缓存 ──
+# 按 (接口, 股票/年份) 缓存原始 DataFrame，TTL 内命中直接读盘，
+# 避免重复网络调用（多次分析同一只股票时尤其明显）。
+_AK_CACHE_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "akshare_cache"
+_AK_CACHE_TTL = int(os.getenv("AKSHARE_CACHE_TTL", "86400"))  # 默认 24h；0 = 关闭
+# 行业成分股/行业列表变化不频繁，冷启动成本高（akshare 内部逐只爬取 40-80s），
+# 单独用 7 天 TTL，降低重复分析的冷启动频率
+_AK_CACHE_TTL_SLOW = 7 * 86400
+
+
+def _cached_fetch(cache_key: str, fetch_fn: Callable, ttl: int | None = None):
+    """
+    TTL 文件缓存包装：{cache_key}.pkl，mtime 在 TTL 内直接命中。
+    失败/异常不缓存（保留调用方的重试语义）。
+    """
+    effective_ttl = _AK_CACHE_TTL if ttl is None else ttl
+    if effective_ttl <= 0:
+        return fetch_fn()
+    path = _AK_CACHE_DIR / f"{cache_key}.pkl"
+    try:
+        if path.exists() and time.time() - path.stat().st_mtime < effective_ttl:
+            with open(path, "rb") as f:
+                return pickle.load(f)
+    except Exception as e:
+        print(f"[DataFetcher] 缓存读取失败（降级为直连）: {e}")
+    data = fetch_fn()
+    if data is not None:
+        try:
+            os.makedirs(_AK_CACHE_DIR, exist_ok=True)
+            tmp_path = path.with_suffix(".pkl.tmp")
+            with open(tmp_path, "wb") as f:
+                pickle.dump(data, f)
+            os.replace(tmp_path, path)
+        except Exception as e:
+            print(f"[DataFetcher] 缓存写入失败（忽略）: {e}")
+    return data
+
+
+def _rate_limited(fn: Callable, *args):
+    """Wrap a fetch function with semaphore + stagger + retry (指数退避)."""
+    with _FETCH_SEMAPHORE:
+        time.sleep(_FETCH_STAGGER)
+        last_err = None
+        for attempt in range(3):
+            try:
+                return fn(*args)
+            except Exception as e:
+                last_err = e
+                if attempt < 2:
+                    time.sleep(2 ** attempt)  # 1s, 2s backoff
+        raise last_err  # all retries exhausted
+
+
+def _rate_limited_peer(fn: Callable, *args):
+    """peer 财务抓取专用限流：独立信号量，与主数据流互不挤占。"""
+    with _PEER_SEMAPHORE:
+        time.sleep(_PEER_STAGGER)
+        last_err = None
+        for attempt in range(2):
+            try:
+                return fn(*args)
+            except Exception as e:
+                last_err = e
+                if attempt < 1:
+                    time.sleep(1)
+        raise last_err
 
 import akshare as ak
 
-# Monkey-patch: akshare 1.18.64 cannot scrape company_type from East Money HTML
-# because the page structure changed (soup.find(id="hidctype") returns None).
-# For A-share stocks the correct companyType value is "4".
-import akshare.stock_feature.stock_three_report_em as _three_report
-_three_report._stock_balance_sheet_by_report_ctype_em = lambda symbol="SH600519": "4"
+# 抑制 akshare 内部 tqdm 进度条（stderr 刷屏且混淆日志；不影响功能）
+os.environ.setdefault("TQDM_DISABLE", "1")
+
+# ── akshare 兼容补丁（临时方案，akshare 上游修复 hidctype 解析后应移除） ──
+# akshare 1.18.x 的资产负债表接口无法从东方财富 HTML 中解析 company_type
+# （soup.find(id="hidctype") 返回 None）。对沪深 A 股正确值是 "4"。
+# 防御式补丁：按代码前缀推导，应用失败仅告警，不拖垮整个 fetcher 模块。
+try:
+    import akshare.stock_feature.stock_three_report_em as _three_report
+    _ORIG_COMPANY_TYPE_FN = _three_report._stock_balance_sheet_by_report_ctype_em
+
+    def _company_type(symbol: str = "SH600519") -> str:
+        s = str(symbol)
+        if s.startswith(("SH", "SZ")):
+            return "4"
+        if s.startswith(("6", "0", "3", "2")):
+            return "4"
+        # 北交所（4/8 开头）等非沪深 A 股：companyType 不适用，交给原实现/留空
+        try:
+            return _ORIG_COMPANY_TYPE_FN(symbol=s)
+        except Exception:
+            return ""
+
+    _three_report._stock_balance_sheet_by_report_ctype_em = _company_type
+except Exception as _e:
+    print(f"[DataFetcher] WARNING: akshare companyType 补丁应用失败（不影响其他功能）: {_e}")
 
 from src.models.working_memory import (
     CoreFinancials,
@@ -38,11 +133,17 @@ from src.models.working_memory import (
 def _detect_latest_year(stock_code: str) -> str:
     """Auto-detect the latest available annual report year."""
     try:
-        df = ak.stock_financial_abstract_ths(symbol=stock_code, indicator="按报告期")
+        df = _cached_fetch(
+            f"ths_abstract_{stock_code}",
+            lambda: ak.stock_financial_abstract_ths(
+                symbol=stock_code, indicator="按报告期"),
+        )
         if df is not None and not df.empty:
             date_col = _find_date_column(df, "stock_financial_abstract_ths")
             if date_col:
-                annual = df[df[date_col].str.contains("-12-31", na=False)]
+                # 显式升序排序，避免依赖 akshare 返回顺序（降序时 iloc[-1] 会取到最旧年报）
+                df = df.sort_values(by=date_col, ascending=True)
+                annual = df[df[date_col].astype(str).str.contains("-12-31", na=False)]
                 if not annual.empty:
                     return str(annual[date_col].iloc[-1])[:4]
     except Exception:
@@ -81,20 +182,10 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
         ed = ExtractedData(
             company_name=company_name, stock_code=stock_code, fiscal_year=year,
         )
-
-        def _rate_limited(fn, *args):
-            """Wrap a fetch function with semaphore + stagger + retry."""
-            with _FETCH_SEMAPHORE:
-                time.sleep(_FETCH_STAGGER)
-                last_err = None
-                for attempt in range(3):
-                    try:
-                        return fn(*args)
-                    except Exception as e:
-                        last_err = e
-                        if attempt < 2:
-                            time.sleep(2 ** attempt)  # 1s, 2s backoff
-                raise last_err  # all retries exhausted
+        # 行业静态基准默认全 None（_fetch_industry 暂不提供 PE/PB 基准）
+        static_benchmarks = {"gross_margin": None, "net_margin": None, "roe": None,
+                             "debt_ratio": None, "revenue_yoy": None}
+        fetch_warnings: list[str] = []
 
         with ThreadPoolExecutor(max_workers=6) as pool:
             futures: dict[str, Any] = {
@@ -112,7 +203,10 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
                 try:
                     result = fut.result(timeout=30)
                 except Exception as e:
-                    print(f"  [DataFetcher] {name} fetch failed: {e}")
+                    # 部分失败写入告警（不阻断整条管线），由数据质量门控兜底
+                    msg = f"{name} 数据获取失败: {e}"
+                    print(f"  [DataFetcher] {msg}")
+                    fetch_warnings.append(msg)
                     result = None
 
                 if name == "core" and result is not None:
@@ -138,10 +232,7 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
             core.operating_cash_flow = ed.cash_flow.operating_cash_flow
 
         # 3. Peers + benchmarks (depends on industry_name from step 2)
-        # Default static_benchmarks (may be overwritten by industry fetch above)
-        if "static_benchmarks" not in dir():
-            static_benchmarks = {"gross_margin": None, "net_margin": None, "roe": None,
-                                 "debt_ratio": None, "revenue_yoy": None}
+        # static_benchmarks 已在上面初始化，industry 成功时会被覆盖
         if ed.industry_name:
             ed.peers = _fetch_peers(stock_code, ed.industry_name, year)
 
@@ -177,6 +268,8 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
                 pass  # Non-critical, don't block the pipeline
 
         wm.extracted_data = ed
+        if fetch_warnings:
+            wm.checklist_warnings.extend(fetch_warnings)
         wm.stage = "FETCH_DONE"
 
     except Exception as e:
@@ -190,21 +283,35 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
 _stock_name_cache: dict[str, str] = {}
 
 
-def _get_company_name(stock_code: str) -> str:
-    """Get company name from stock code. Tries EM first, then THS-based full list as fallback."""
-    # Source 1: East Money individual info (fast, single stock)
+def _em_info_with_retry(stock_code: str):
+    """stock_individual_info_em 带重试（缓存 key 相同，_get_company_name 与
+    _fetch_industry 共享，避免同一股票重复请求）。"""
+    last_err = None
     for attempt in range(3):
         try:
-            df = ak.stock_individual_info_em(symbol=stock_code, timeout=10)
-            name_row = df[df["item"] == "股票简称"]
-            if not name_row.empty:
-                raw = str(name_row["value"].values[0])
-                # Some akshare sources return names with spaces (e.g. "五 粮 液")
-                return raw.replace(" ", "")
-            break  # Got response but no name row — try fallback
-        except Exception:
+            return ak.stock_individual_info_em(symbol=stock_code, timeout=10)
+        except Exception as e:
+            last_err = e
             if attempt < 2:
                 time.sleep(1)
+    raise last_err
+
+
+def _get_company_name(stock_code: str) -> str:
+    """Get company name from stock code. Tries EM first, then THS-based full list as fallback."""
+    # Source 1: East Money individual info (fast, single stock; TTL 缓存跨函数共享)
+    try:
+        df = _cached_fetch(
+            f"individual_info_{stock_code}",
+            lambda: _em_info_with_retry(stock_code),
+        )
+        name_row = df[df["item"] == "股票简称"]
+        if not name_row.empty:
+            raw = str(name_row["value"].values[0])
+            # Some akshare sources return names with spaces (e.g. "五 粮 液")
+            return raw.replace(" ", "")
+    except Exception:
+        pass  # fall through to full-list fallback
 
     # Source 2: Full A-share stock name list (THS source, works when EM is blocked)
     global _stock_name_cache
@@ -223,9 +330,11 @@ def _get_company_name(stock_code: str) -> str:
 
 
 def _to_em_symbol(stock_code: str) -> str:
-    """Convert 6-digit stock code to East Money format with SH/SZ prefix."""
-    if stock_code.startswith("SH") or stock_code.startswith("SZ"):
+    """Convert 6-digit stock code to East Money format with SH/SZ/BJ prefix."""
+    if stock_code.startswith(("SH", "SZ", "BJ")):
         return stock_code
+    if stock_code.startswith(("4", "8")):
+        return "BJ" + stock_code  # 北交所（43/83/87/88/92 开头）
     if stock_code.startswith(("6", "5", "9")):
         return "SH" + stock_code
     return "SZ" + stock_code
@@ -250,27 +359,57 @@ def _find_date_column(df: Any, func_name: str = "") -> str:
     return ""
 
 
+def _pick_latest_year_row(df: Any, year: str):
+    """
+    从含报告日期的 DataFrame 中选取目标年的最新一期（优先 12-31 年报）。
+
+    显式升序排序 + 目标年过滤 + 年报优先，杜绝：
+    - 依赖 akshare 返回顺序（降序时 iloc[-1] 取到最旧一期）
+    - 跨年取行（start_year 之后还有更新的期间时 iloc[-1] 取到次年数据）
+    """
+    date_col = _find_date_column(df, "pick_latest_year_row")
+    if not date_col:
+        return None
+    df = df.sort_values(by=date_col, ascending=True)
+    in_year = df[df[date_col].astype(str).str.startswith(year, na=False)]
+    if in_year.empty:
+        return None
+    annual = in_year[in_year[date_col].astype(str).str.contains("-12-31", na=False)]
+    if not annual.empty:
+        return annual.iloc[-1]
+    return in_year.iloc[-1]
+
+
 def _get_col(row: Any, *names: str, is_pct: bool = False) -> Optional[float]:
-    """Try multiple column names (Chinese then English), return first match.
+    """
+    Try multiple column names (Chinese then English), return first match.
 
     Args:
-        is_pct: If True, the value is expected in percentage points (0-100)
-                and will be divided by 100 to get decimal form.
+        is_pct: True 表示该字段是比率/百分比类指标（毛利率、ROE、增速等），
+                统一归一化为小数（0-1）：
+                - 字符串带 % 后缀（如 "91.8%"）→ 除以 100
+                - 数值且 |值| > 1（百分点，如 91.8）→ 除以 100
+                - |值| <= 1 → 视为已是小数，保持不变
+                注意：_safe_float 不再对 % 后缀做除法，双重换算在此避免。
     """
     for n in names:
         v = row.get(n)
         if v is not None:
+            is_str_pct = isinstance(v, str) and v.strip().endswith("%")
             val = _safe_float(v)
             if val is not None and is_pct:
-                # Column name has (%) suffix or value is in percentage points
-                if abs(val) > 1:
+                if is_str_pct or abs(val) > 1:
                     val = val / 100.0
             return val
     return None
 
 
 def _safe_float(value: Any) -> Optional[float]:
-    """Convert value to float safely, handling Chinese units (亿/万/%)."""
+    """
+    Convert value to float safely, handling Chinese units (亿/万) and commas.
+    NOTE: % 后缀只剥离符号不做除法（"150%" → 150.0），百分比→小数归一化
+    统一由 _get_col(is_pct=True) 完成，避免双重换算。
+    """
     if value is None:
         return None
     try:
@@ -279,8 +418,8 @@ def _safe_float(value: Any) -> Optional[float]:
             if v != v:
                 return None
             return v
-        s = str(value).strip()
-        if not s or s == "nan":
+        s = str(value).strip().replace(",", "")
+        if not s or s.lower() in ("nan", "none"):
             return None
         # Handle unit suffixes used by akshare 1.18.x 同花顺 API
         if s.endswith("亿"):
@@ -288,7 +427,7 @@ def _safe_float(value: Any) -> Optional[float]:
         elif s.endswith("万"):
             v = float(s[:-1]) * 1e4
         elif s.endswith("%"):
-            v = float(s[:-1]) / 100.0
+            v = float(s[:-1])
         else:
             v = float(s)
         if v != v:
@@ -309,7 +448,11 @@ def _fetch_core_fields(stock_code: str, year: str) -> CoreFinancials:
         df = None
         for attempt in range(3):
             try:
-                df = ak.stock_financial_abstract_ths(symbol=stock_code, indicator="按报告期")
+                df = _cached_fetch(
+                    f"ths_abstract_{stock_code}",
+                    lambda: ak.stock_financial_abstract_ths(
+                        symbol=stock_code, indicator="按报告期"),
+                )
                 break
             except Exception:
                 if attempt < 2:
@@ -323,30 +466,37 @@ def _fetch_core_fields(stock_code: str, year: str) -> CoreFinancials:
         if not date_col:
             return core
 
-        # Find the row for the target year's annual report
-        # Date format in the dataframe is typically like "2024-12-31"
+        # 行选择显式化：升序排序 + 目标年 12-31 精确匹配。
+        # 年报缺失时不再静默回退到累计期间（如 9-30），避免部分期间数据冒充全年。
+        df = df.sort_values(by=date_col, ascending=True)
         target_date = f"{year}-12-31"
-        row = df[df[date_col] == target_date]
+        row = df[df[date_col].astype(str) == target_date]
         if row.empty:
-            # Try to find closest date
-            year_rows = df[df[date_col].str.startswith(year)]
-            if not year_rows.empty:
-                row = year_rows.iloc[[-1]]  # last entry for the year
-
-        if row.empty:
+            in_year = df[df[date_col].astype(str).str.startswith(year, na=False)]
+            if not in_year.empty:
+                print(f"[DataFetcher] WARNING: {year} 年度 12-31 年报缺失"
+                      f"（仅找到 {str(in_year[date_col].iloc[-1])[:10]} 等报告期），"
+                      f"核心字段留空，由数据质量门控处理")
+            else:
+                print(f"[DataFetcher] WARNING: 未找到 {year} 年的任何报告期数据")
             return core
 
-        r = row.iloc[0]
+        r = row.iloc[-1]
 
         # Map fields - try old + new akshare column names
-        # _safe_float handles unit suffixes (亿/万/%)
+        # 比率字段统一经 is_pct 归一化为小数（0-1），不再用 roe>1 特判
         core.revenue = _get_col(r, "营业总收入")
         core.net_profit = _get_col(r, "归属母公司净利润", "净利润")
-        core.roe = _get_col(r, "净资产收益率")
+        core.roe = _get_col(r, "净资产收益率", is_pct=True)
         core.eps = _get_col(r, "每股收益", "基本每股收益")
-        core.gross_margin = _get_col(r, "销售毛利率")
-        core.net_margin = _get_col(r, "销售净利率")
-        core.debt_ratio = _get_col(r, "资产负债率")
+        core.gross_margin = _get_col(r, "销售毛利率", is_pct=True)
+        core.net_margin = _get_col(r, "销售净利率", is_pct=True)
+        core.debt_ratio = _get_col(r, "资产负债率", is_pct=True)
+        # 同比增速与市盈率（部分数据源提供；缺失保持 None，由维度层降级处理）
+        core.revenue_yoy = _get_col(r, "营业总收入同比增长率", "营业收入同比增长率", is_pct=True)
+        core.net_profit_yoy = _get_col(r, "归属母公司净利润同比增长率",
+                                       "归母净利润同比增长率", "净利润同比增长率", is_pct=True)
+        core.pe_ratio = _get_col(r, "市盈率", "市盈率(TTM)")
 
         # Normalize to 亿元: values already converted from 亿 suffix by _safe_float
         if core.revenue is not None:
@@ -354,18 +504,19 @@ def _fetch_core_fields(stock_code: str, year: str) -> CoreFinancials:
         if core.net_profit is not None:
             core.net_profit = core.net_profit / 1e8
 
-        # Handle percentage fields (some are 0-100, some 0-1)
-        if core.roe and core.roe > 1:
-            core.roe = core.roe / 100.0
-
     except Exception as e:
         print(f"[DataFetcher] Core fields fetch warning: {e}")
 
     # Supplement with stock_financial_analysis_indicator
     try:
-        df2 = ak.stock_financial_analysis_indicator(symbol=stock_code, start_year=year)
+        df2 = _cached_fetch(
+            f"analysis_indicator_{stock_code}_{year}",
+            lambda: ak.stock_financial_analysis_indicator(
+                symbol=stock_code, start_year=year),
+        )
         if df2 is not None and not df2.empty:
-            latest = df2.iloc[-1] if not df2.empty else None
+            # 按目标年限定最新一期，避免 iloc[-1] 取到次年报告期
+            latest = _pick_latest_year_row(df2, year)
             if latest is not None:
                 if core.gross_margin is None:
                     core.gross_margin = _get_col(latest, "销售毛利率", "销售毛利率(%)", is_pct=True)
@@ -401,7 +552,10 @@ def _fetch_statement(
     """
     try:
         em_code = _to_em_symbol(stock_code)
-        df = source_fn(symbol=em_code)
+        df = _cached_fetch(
+            f"{source_name}_{em_code}",
+            lambda: source_fn(symbol=em_code),
+        )
         if df is None or df.empty:
             return None
 
@@ -409,13 +563,18 @@ def _fetch_statement(
         if not date_col:
             return None
 
-        year_rows = df[df[date_col].str.startswith(year, na=False)]
+        # 显式升序排序 + 目标年 12-31 精确匹配；年报缺失时返回 None 并告警，
+        # 不再回退到 9-30 等累计期间（避免部分期间数据冒充全年）。
+        df = df.sort_values(by=date_col, ascending=True)
+        year_rows = df[df[date_col].astype(str).str.startswith(year, na=False)]
         if year_rows.empty:
             return None
 
-        annual = year_rows[year_rows[date_col].str.contains("-12-31", na=False)]
+        annual = year_rows[year_rows[date_col].astype(str).str.contains("-12-31", na=False)]
         if annual.empty:
-            annual = year_rows.iloc[[-1]]
+            print(f"[DataFetcher] {source_name} warning: {year} 年 12-31 年报缺失，"
+                  f"跳过该报表（数据质量门控会体现完整度）")
+            return None
 
         r = annual.iloc[-1]
 
@@ -513,7 +672,11 @@ def _fetch_key_ratios(stock_code: str, year: str) -> Optional[KeyRatios]:
         if df is None or df.empty:
             return None
 
-        latest = df.iloc[-1]
+        # 按目标年限定最新一期（优先年报），避免跨年取到次年季度比率
+        latest = _pick_latest_year_row(df, year)
+        if latest is None:
+            print(f"[DataFetcher] Key ratios warning: {year} 年数据为空")
+            return None
 
         return KeyRatios(
             year=year,
@@ -525,6 +688,7 @@ def _fetch_key_ratios(stock_code: str, year: str) -> Optional[KeyRatios]:
             current_ratio=_get_col(latest, "流动比率"),
             quick_ratio=_get_col(latest, "速动比率"),
             eps=_get_col(latest, "每股收益", "基本每股收益", "摊薄每股收益(元)"),
+            bvps=_get_col(latest, "每股净资产"),
             asset_turnover=_get_col(latest, "总资产周转率", "总资产周转率(次)"),
             inventory_turnover=_get_col(latest, "存货周转率", "存货周转率(次)"),
             revenue_yoy=_get_col(latest, "营业收入增长率", "主营业务收入增长率(%)", is_pct=True),
@@ -544,7 +708,11 @@ def _fetch_historical(stock_code: str) -> tuple:
         df = None
         for attempt in range(3):
             try:
-                df = ak.stock_financial_abstract_ths(symbol=stock_code, indicator="按报告期")
+                df = _cached_fetch(
+                    f"ths_abstract_{stock_code}",
+                    lambda: ak.stock_financial_abstract_ths(
+                        symbol=stock_code, indicator="按报告期"),
+                )
                 break
             except Exception:
                 if attempt < 2:
@@ -558,17 +726,20 @@ def _fetch_historical(stock_code: str) -> tuple:
 
         h_rev, h_np, h_roe, h_gm, h_nm, h_dr = [], [], [], [], [], []
 
-        annual_reports = df[df[date_col].str.contains("-12-31", na=False)]
+        # 显式升序排序，保证 tail(4) 取到最近 4 个年报
+        df = df.sort_values(by=date_col, ascending=True)
+        annual_reports = df[df[date_col].astype(str).str.contains("-12-31", na=False)]
         recent = annual_reports.tail(4)
 
         for _, r in recent.iterrows():
             yr = str(r[date_col])[:4]
             rev = _get_col(r, "营业总收入")
             np_ = _get_col(r, "归属母公司净利润", "净利润")
-            roe_val = _get_col(r, "净资产收益率")
-            gm = _get_col(r, "销售毛利率")
-            nm = _get_col(r, "销售净利率")
-            dr = _get_col(r, "资产负债率")
+            # 比率统一经 is_pct 归一化为小数，与 core 量纲一致
+            roe_val = _get_col(r, "净资产收益率", is_pct=True)
+            gm = _get_col(r, "销售毛利率", is_pct=True)
+            nm = _get_col(r, "销售净利率", is_pct=True)
+            dr = _get_col(r, "资产负债率", is_pct=True)
 
             if rev is not None:
                 h_rev.append({"year": yr, "value": rev / 1e8})
@@ -593,15 +764,14 @@ def _fetch_historical(stock_code: str) -> tuple:
 def _fetch_industry(stock_code: str) -> tuple[str, dict, int]:
     """Get industry classification and benchmarks."""
     try:
-        # Source 1: East Money API
-        df_info = None
-        for attempt in range(3):
-            try:
-                df_info = ak.stock_individual_info_em(symbol=stock_code, timeout=10)
-                break
-            except Exception:
-                if attempt < 2:
-                    time.sleep(1)
+        # Source 1: East Money API（与 _get_company_name 共享 individual_info 缓存）
+        try:
+            df_info = _cached_fetch(
+                f"individual_info_{stock_code}",
+                lambda: _em_info_with_retry(stock_code),
+            )
+        except Exception:
+            df_info = None
         industry_name = "未分类"
         if df_info is not None:
             if isinstance(df_info, dict):
@@ -627,8 +797,12 @@ def _fetch_industry(stock_code: str) -> tuple[str, dict, int]:
         benchmarks = {}
         peer_count = 0
         try:
-            # Try to get industry financial data from akshare
-            df_ind = ak.stock_board_industry_info_em(symbol=industry_name)
+            # Try to get industry financial data from akshare（TTL 缓存，行业成分列表不常变）
+            df_ind = _cached_fetch(
+                f"industry_info_{industry_name}",
+                lambda: ak.stock_board_industry_info_em(symbol=industry_name),
+                ttl=_AK_CACHE_TTL_SLOW,
+            )
             if df_ind is not None and not df_ind.empty:
                 peer_count = len(df_ind) if hasattr(df_ind, '__len__') else 0
         except Exception:
@@ -651,7 +825,11 @@ def _fetch_peers(stock_code: str, industry_name: str, year: str) -> list[dict]:
         df = None
         for attempt in range(3):
             try:
-                df = ak.stock_board_industry_cons_em(symbol=industry_name)
+                df = _cached_fetch(
+                    f"industry_cons_{industry_name}",
+                    lambda: ak.stock_board_industry_cons_em(symbol=industry_name),
+                    ttl=_AK_CACHE_TTL_SLOW,
+                )
                 break
             except AttributeError:
                 try:
@@ -680,19 +858,25 @@ def _fetch_peers(stock_code: str, industry_name: str, year: str) -> list[dict]:
                 "net_profit": None,
                 "roe": None,
                 "gross_margin": None,
+                "debt_ratio": None,
             })
 
-        # Try to fetch peer financials (may be slow, so limit)
-        for peer in peers[:4]:
+        # 并行抓取 peer 财务（独立 _PEER_SEMAPHORE 限流，不与主数据流抢名额）。
+        # 之前是串行 4×(0.5s+请求+可能退避)，是 fetch 阶段最大拖累之一。
+        def _fetch_peer_financials(peer: dict):
             try:
-                core = _fetch_core_fields(peer["code"], year)
+                core = _rate_limited_peer(_fetch_core_fields, peer["code"], year)
                 peer["revenue"] = core.revenue
                 peer["net_profit"] = core.net_profit
                 peer["roe"] = core.roe
                 peer["gross_margin"] = core.gross_margin
-            except Exception:
-                pass
-            time.sleep(0.3)  # rate limiting
+                peer["debt_ratio"] = core.debt_ratio
+            except Exception as e:
+                print(f"[DataFetcher] Peer {peer['code']} financials fetch failed: {e}")
+            return peer
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            peers[:4] = list(pool.map(_fetch_peer_financials, peers[:4]))
 
     except Exception as e:
         print(f"[DataFetcher] Peers warning: {e}")

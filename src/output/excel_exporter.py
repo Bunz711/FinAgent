@@ -1,5 +1,5 @@
 """
-Excel report exporter — v4.0 five-dimension analysis.
+Excel report exporter — v4.0.1 five-dimension analysis.
 Uses openpyxl to generate a 5-sheet workbook for analysts.
 """
 from __future__ import annotations
@@ -11,19 +11,43 @@ try:
     from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
     from openpyxl.utils import get_column_letter
     HAS_OPENPYXL = True
+
+    # Styling（必须在 try 内定义：openpyxl 缺失时不会在 import 阶段 NameError，
+    # 之前的版本里样式在模块级裸引用 PatternFill，HAS_OPENPYXL 保护形同虚设）
+    HEADER_FILL = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")
+    HEADER_FONT = Font(name="Arial", bold=True, color="FFFFFF", size=11)
+    DATA_FONT = Font(name="Arial", size=10)
+    PASS_FILL = PatternFill(start_color="C6EFCE", end_color="C6EFCE", fill_type="solid")
+    FAIL_FILL = PatternFill(start_color="FFC7CE", end_color="FFC7CE", fill_type="solid")
+    THIN_BORDER = Border(
+        left=Side(style="thin"), right=Side(style="thin"),
+        top=Side(style="thin"), bottom=Side(style="thin"),
+    )
 except ImportError:
     HAS_OPENPYXL = False
+    HEADER_FILL = HEADER_FONT = DATA_FONT = PASS_FILL = FAIL_FILL = THIN_BORDER = None
 
-# Styling
-HEADER_FILL = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")
-HEADER_FONT = Font(name="Arial", bold=True, color="FFFFFF", size=11)
-DATA_FONT = Font(name="Arial", size=10)
-PASS_FILL = PatternFill(start_color="C6EFCE", end_color="C6EFCE", fill_type="solid")
-FAIL_FILL = PatternFill(start_color="FFC7CE", end_color="FFC7CE", fill_type="solid")
-THIN_BORDER = Border(
-    left=Side(style="thin"), right=Side(style="thin"),
-    top=Side(style="thin"), bottom=Side(style="thin"),
-)
+
+def _num(v) -> float | None:
+    """数值健壮性：LLM 可能输出字符串数字/None/非数字，统一转 float。"""
+    if v is None or v == "":
+        return None
+    try:
+        return float(v)
+    except (ValueError, TypeError):
+        return None
+
+
+def _sanitize_cell(v):
+    """
+    Excel 公式注入防护（CWE-1236）：以 = + - @ 开头的字符串会被 Excel
+    当作公式执行。统一加前导单引号使其按纯文本处理。
+    """
+    if isinstance(v, str):
+        s = v.lstrip()
+        if s.startswith(("=", "+", "-", "@")):
+            return "'" + v
+    return v
 
 
 def generate_excel_report(wm: WorkingMemory, output_path: str) -> str:
@@ -52,7 +76,7 @@ def generate_excel_report(wm: WorkingMemory, output_path: str) -> str:
 
 def _write_header(ws, row: int, headers: list[str]):
     for col, h in enumerate(headers, 1):
-        cell = ws.cell(row=row, column=col, value=h)
+        cell = ws.cell(row=row, column=col, value=_sanitize_cell(h))
         cell.fill = HEADER_FILL
         cell.font = HEADER_FONT
         cell.alignment = Alignment(horizontal="center")
@@ -61,7 +85,7 @@ def _write_header(ws, row: int, headers: list[str]):
 
 def _write_row(ws, row: int, values: list, bold: bool = False):
     for col, v in enumerate(values, 1):
-        cell = ws.cell(row=row, column=col, value=v)
+        cell = ws.cell(row=row, column=col, value=_sanitize_cell(v))
         cell.font = Font(name="Arial", size=10, bold=bold)
         cell.border = THIN_BORDER
         cell.alignment = Alignment(horizontal="center" if col > 1 else "left")
@@ -112,13 +136,15 @@ def _sheet_raw_data(wb, wm: WorkingMemory):
     row = 2
     all_fields = fields + core_fields
     for name, val, unit in all_fields:
-        formatted = val
-        if val is not None and unit == "%":
-            formatted = f"{val * 100:.1f}%"
-        elif val is not None and unit == "亿元":
-            formatted = f"{val:.2f}"
-        elif val is None:
+        num = _num(val)
+        if num is not None and unit == "%":
+            formatted = f"{num * 100:.1f}%"
+        elif num is not None and unit == "亿元":
+            formatted = f"{num:.2f}"
+        elif num is None:
             formatted = "N/A"
+        else:
+            formatted = val
         _write_row(ws, row, [name, formatted, unit])
         row += 1
 
@@ -142,13 +168,14 @@ def _sheet_dimensions(wb, wm: WorkingMemory):
             continue
 
         sentiment_label = {"positive": "向好", "negative": "承压", "neutral": "中性"}
+        confidence = _num(da.confidence) or 0.0
         _write_row(ws, row, [
             dim_name,
-            sentiment_label.get(da.sentiment, da.sentiment),
-            f"{da.confidence:.0%}",
-            da.summary,
-            "\n".join(f"- {f}" for f in da.key_findings),
-            "\n".join(f"- {r}" for r in da.risk_flags) if da.risk_flags else "无",
+            sentiment_label.get(da.sentiment, str(da.sentiment or "?")),
+            f"{confidence:.0%}",
+            da.summary or "",
+            "\n".join(f"- {f}" for f in (da.key_findings or [])),
+            "\n".join(f"- {r}" for r in (da.risk_flags or [])) if da.risk_flags else "无",
         ])
         row += 1
 
@@ -198,8 +225,10 @@ def _sheet_fact_check(wb, wm: WorkingMemory):
     if fc and fc.claims:
         for c in fc.claims:
             status_icon = {"verified": "✓", "mismatch": "✗", "unverifiable": "?"}.get(c.status, "?")
-            rel_err = f"{c.relative_error:.1%}" if c.relative_error is not None else "—"
-            actual_str = f"{c.actual_value}" if c.actual_value is not None else "N/A"
+            rel_err_num = _num(c.relative_error)
+            rel_err = f"{rel_err_num:.1%}" if rel_err_num is not None else "—"
+            actual_num = _num(c.actual_value)
+            actual_str = f"{actual_num}" if actual_num is not None else "N/A"
             _write_row(ws, row, [
                 f"{status_icon} {c.status}",
                 c.field_path,
@@ -243,7 +272,7 @@ def _sheet_synthesis(wb, wm: WorkingMemory):
 
     items = [
         ("整体判断", synthesis.get("overall_sentiment", "N/A")),
-        ("置信度", f"{synthesis.get('overall_confidence', 0):.0%}"),
+        ("置信度", f"{_num(synthesis.get('overall_confidence')) or 0:.0%}"),
         ("一句话总结", synthesis.get("one_line_summary", "N/A")),
         ("核心洞察", synthesis.get("core_insight", "N/A")),
         ("事实核验评价", synthesis.get("fact_check_note", "N/A")),

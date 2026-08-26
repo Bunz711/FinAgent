@@ -1,5 +1,5 @@
 """
-LangGraph orchestration graph — v4.0 five-dimension analysis pipeline.
+LangGraph orchestration graph — v4.0.1 five-dimension analysis pipeline.
 
 Pipeline:
   START -> fetch -> data_quality -> [quality_gate]
@@ -22,6 +22,7 @@ from langgraph.graph import END, START, StateGraph
 
 from src.data_fetcher.akshare_fetcher import fetch_all
 from src.graph.agents import (
+    AnalysisCancelledError,
     _emit,
     _extract_json,
     create_llm_a,
@@ -41,7 +42,7 @@ from src.models.working_memory import (
 from src.output.report_generator import render_markdown_report
 from src.prompts.extractor import EXTRACTOR_SYSTEM_PROMPT, EXTRACTOR_USER_TEMPLATE
 from src.utils.pdf_parser import parse_pdf
-from src.utils.tracer import tracer
+from src.utils.tracer import PipelineTracer
 
 # Dimension execution order (sequential)
 DIMENSIONS = ["growth", "profitability", "financial_health",
@@ -59,6 +60,10 @@ DIMENSION_LABELS = {
 def _fetch_node(state: AgentState) -> dict:
     """Stage 0a: Fetch financial data from akshare or PDF."""
     config = state["config"]
+    if config.is_cancelled():
+        # 用户在数据获取阶段已取消：跳过整个分析
+        state["wm"].stage = "CANCELLED"
+        return {"wm": state["wm"], "stage": "CANCELLED"}
     _emit(config, "stage_start", stage="fetch")
     wm = state["wm"]
     stock_code = state.get("stock_code", "")
@@ -67,7 +72,7 @@ def _fetch_node(state: AgentState) -> dict:
 
     wm.stage = "FETCH"
 
-    with tracer.trace_step("fetch"):
+    with config.tracer.trace_step("fetch"):
         if stock_code:
             wm = fetch_all(stock_code, year=year)
         elif pdf_path:
@@ -104,21 +109,41 @@ def _extract_from_pdf(config: AnalysisConfig, wm: WorkingMemory,
     if model_override:
         llm.model_name = model_override
 
-    response = llm.invoke([
-        SystemMessage(content=EXTRACTOR_SYSTEM_PROMPT),
-        HumanMessage(content=EXTRACTOR_USER_TEMPLATE.format(text=text)),
-    ])
+    # LLM 调用重试（网络抖动场景，最多 2 次）
+    response = None
+    for attempt in range(2):
+        try:
+            response = llm.invoke([
+                SystemMessage(content=EXTRACTOR_SYSTEM_PROMPT),
+                HumanMessage(content=EXTRACTOR_USER_TEMPLATE.format(text=text)),
+            ])
+            break
+        except Exception as e:
+            if attempt == 0:
+                print(f"[LangGraph] PDF 抽取 LLM 调用失败，重试中: {e}")
+    if response is None:
+        wm.errors.append("PDF 抽取 LLM 调用失败")
+        wm.stage = "EXTRACT_ERROR"
+        return wm
 
     usage = response.response_metadata.get("token_usage", {})
     wm.total_tokens += usage.get("total_tokens", 0)
 
     data = _extract_json(response.content)
+
+    def _money(v):
+        # PDF 抽取的金额单位为元（见 extractor prompt），统一换算为亿元，
+        # 与 akshare 路径（core 字段为亿元）保持一致，避免 adapter 误显示
+        if isinstance(v, (int, float)):
+            return v / 1e8
+        return v
+
     core = CoreFinancials(
-        revenue=data.get("revenue"), revenue_yoy=data.get("revenue_yoy"),
-        net_profit=data.get("net_profit"), net_profit_yoy=data.get("net_profit_yoy"),
+        revenue=_money(data.get("revenue")), revenue_yoy=data.get("revenue_yoy"),
+        net_profit=_money(data.get("net_profit")), net_profit_yoy=data.get("net_profit_yoy"),
         gross_margin=data.get("gross_margin"), net_margin=data.get("net_margin"),
         roe=data.get("roe"), debt_ratio=data.get("debt_ratio"),
-        operating_cash_flow=data.get("operating_cash_flow"),
+        operating_cash_flow=_money(data.get("operating_cash_flow")),
         eps=data.get("eps"), current_ratio=data.get("current_ratio"),
         pe_ratio=data.get("pe_ratio"),
     )
@@ -141,7 +166,7 @@ def _data_quality_node(state: AgentState) -> dict:
     _emit(config, "stage_start", stage="data_quality")
     wm = state["wm"]
 
-    with tracer.trace_step("data_quality"):
+    with config.tracer.trace_step("data_quality"):
         dq = assess_data_quality(wm)
         wm.data_quality = dq
 
@@ -172,7 +197,7 @@ def _fact_check_node(state: AgentState) -> dict:
     _emit(config, "stage_start", stage="fact_check")
     wm = state["wm"]
 
-    with tracer.trace_step("fact_check"):
+    with config.tracer.trace_step("fact_check"):
         fc = auto_fact_check(wm)
         wm.fact_check = fc
         print(f"  [FactCheck] {fc.verified_count}/{fc.total_claims} verified "
@@ -190,10 +215,14 @@ def _synthesis_node(state: AgentState) -> dict:
     _emit(config, "stage_start", stage="synthesis")
     wm = state["wm"]
 
-    with tracer.trace_step("synthesis"):
+    with config.tracer.trace_step("synthesis"):
         llm = create_llm_b(config)
         llm.temperature = 0.1
         synthesis = run_synthesis(config, llm, wm)
+        if "_parse_error" in synthesis:
+            print("[LangGraph] WARNING: 综合结论解析失败，将输出降级报告")
+            wm.checklist_warnings.append(
+                "综合结论 LLM 输出解析失败，报告部分字段为空")
         # Store synthesis result in a special key in dimension_results
         wm.dimension_results["_synthesis"] = synthesis  # type: ignore
 
@@ -217,16 +246,16 @@ def _output_node(state: AgentState) -> dict:
     wm.metadata.timestamp = dt.now().isoformat()
     wm.metadata.model_a = os.getenv("LLM_A_MODEL", "deepseek-chat")
     wm.metadata.model_b = os.getenv("LLM_B_MODEL", "gpt-4o")
-    wm.metadata.total_tokens = tracer.total_tokens()
+    wm.metadata.total_tokens = config.tracer.total_tokens()
     if wm.data_quality:
         wm.metadata.data_completeness = wm.data_quality.completeness_pct
     if wm.fact_check:
         wm.metadata.fact_check_accuracy = wm.fact_check.accuracy_pct
 
-    with tracer.trace_step("output"):
+    with config.tracer.trace_step("output"):
         report = render_markdown_report(wm)
         print(f"[LangGraph] Done in {wm.elapsed_seconds:.1f}s, "
-              f"{tracer.total_tokens()} tokens used")
+              f"{config.tracer.total_tokens()} tokens used")
 
     _emit(config, "stage_end", stage="output")
     return {"wm": wm, "report": report, "stage": "OUTPUT"}
@@ -247,9 +276,18 @@ def _analyze_dimensions_node(state: AgentState) -> dict:
         label = DIMENSION_LABELS.get(dim_name, dim_name)
         _emit(config, "stage_start", stage=dim_name)
         print(f"[LangGraph]   -> {label}分析...")
-        with tracer.trace_step(dim_name):
-            llm = create_llm_a(config)
-            result = run_dimension_analysis(config, llm, dim_name, wm)
+        try:
+            with config.tracer.trace_step(dim_name):
+                llm = create_llm_a(config)
+                result = run_dimension_analysis(config, llm, dim_name, wm)
+        except AnalysisCancelledError:
+            # 用户取消：该维度直接跳过（不标记为失败），不再发起新的 LLM 调用
+            print(f"[LangGraph]   -- {label}分析已取消")
+            return dim_name, None
+        except Exception as e:
+            _emit(config, "error", stage=dim_name, message=f"{label}分析失败: {e}")
+            print(f"[LangGraph]   !! {label}分析失败: {e}")
+            result = None
         _emit(config, "stage_end", stage=dim_name)
         return dim_name, result
 
@@ -275,7 +313,7 @@ def _cancelled_gate(state: AgentState) -> Literal["proceed", "skip"]:
 
 
 def _build_graph():
-    """Build the v4.0 LangGraph analysis pipeline."""
+    """Build the v4.0.1 LangGraph analysis pipeline."""
     graph = StateGraph(AgentState)
 
     # Stage 0
@@ -329,7 +367,7 @@ def analyze_with_langgraph(
     year: Optional[str] = None,
 ) -> WorkingMemory:
     """
-    Run the full v4.0 analysis pipeline.
+    Run the full v4.0.1 analysis pipeline.
 
     Args:
         config: Runtime configuration (streaming, LLM overrides, etc.).
@@ -344,6 +382,8 @@ def analyze_with_langgraph(
         config = AnalysisConfig()
 
     start_time = time.time()
+    tracer = PipelineTracer()
+    config.tracer = tracer
     tracer.start_session(stock_code=stock_code or "PDF")
 
     # Validate providers
@@ -381,6 +421,15 @@ def analyze_with_langgraph(
     result_wm.elapsed_seconds = elapsed
     result_wm.metadata.elapsed_seconds = elapsed
 
+    # 持久化分析历史（SQLite run_store；失败只告警，不影响管线）。
+    # 放在这里而不是 _output_node：此时 elapsed_seconds 已赋值，记录才完整。
+    try:
+        from src.output.report_generator import render_markdown_report as _render
+        from src.utils.run_store import save_run
+        save_run(result_wm, _render(result_wm))
+    except Exception as e:
+        print(f"[LangGraph] 历史保存失败（忽略）: {e}")
+
     tracer.close()
     return result_wm
 
@@ -397,6 +446,8 @@ def run_analysis_on_wm(
         config = AnalysisConfig()
 
     start_time = time.time()
+    tracer = PipelineTracer()
+    config.tracer = tracer
     tracer.start_session(stock_code=wm.extracted_data.stock_code or "interactive")
 
     initial_state: AgentState = {
@@ -420,6 +471,14 @@ def run_analysis_on_wm(
     elapsed = time.time() - start_time
     result_wm.elapsed_seconds = elapsed
     result_wm.metadata.elapsed_seconds = elapsed
+
+    # 持久化分析历史（与 analyze_with_langgraph 保持一致）
+    try:
+        from src.output.report_generator import render_markdown_report as _render
+        from src.utils.run_store import save_run
+        save_run(result_wm, _render(result_wm))
+    except Exception as e:
+        print(f"[LangGraph] 历史保存失败（忽略）: {e}")
 
     tracer.close()
     return result_wm
