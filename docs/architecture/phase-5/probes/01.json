@@ -1,0 +1,15 @@
+{
+  "question": "请问格力电器2024年营收是多少？",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "revenue"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 1530.28,
+  "calls": 1,
+  "tokens": 315,
+  "missing": 0
+}

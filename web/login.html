@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>登录 · FinAgent</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/login.js" defer></script>
+</head>
+<body class="login-page">
+  <main class="login-box">
+    <div class="topbar-brand"><span class="logo-mark">Fin</span><span class="logo-text">Agent</span></div>
+    <h1>登录研究工作台</h1>
+    <form id="loginForm" method="post" action="/api/auth/login">
+      <label>用户名<input class="input" id="username" required autocomplete="username" maxlength="48" autofocus></label>
+      <label>密码<input type="password" class="input" id="password" required autocomplete="current-password" maxlength="256"></label>
+      <p id="loginMessage" role="alert"></p>
+      <button class="btn btn-primary" type="submit">登录</button>
+    </form>
+    <p class="login-help">还没有账号？请联系管理员开通。</p>
+  </main>
+</body>
+</html>

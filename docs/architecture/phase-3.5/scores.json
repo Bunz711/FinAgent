@@ -1,0 +1,316 @@
+{
+  "scores": {
+    "dev": {
+      "legacy": {
+        "n": 216,
+        "matrix": {
+          "supported": {
+            "supported": 18,
+            "insufficient": 54,
+            "contradicted": 6
+          },
+          "contradicted": {
+            "contradicted": 24,
+            "insufficient": 54
+          },
+          "insufficient": {
+            "insufficient": 54,
+            "supported": 6
+          }
+        },
+        "accuracy": 0.4444444444444444,
+        "precision": 0.75,
+        "recall": 0.23076923076923078,
+        "unsafe": 6
+      },
+      "rules": {
+        "n": 216,
+        "matrix": {
+          "supported": {
+            "supported": 60,
+            "insufficient": 18
+          },
+          "contradicted": {
+            "contradicted": 60,
+            "insufficient": 18
+          },
+          "insufficient": {
+            "insufficient": 60
+          }
+        },
+        "accuracy": 0.8333333333333334,
+        "precision": 1.0,
+        "recall": 0.7692307692307693,
+        "unsafe": 0
+      },
+      "hybrid": {
+        "n": 216,
+        "matrix": {
+          "supported": {
+            "supported": 78
+          },
+          "contradicted": {
+            "contradicted": 78
+          },
+          "insufficient": {
+            "insufficient": 60
+          }
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unsafe": 0
+      },
+      "local_alias": {
+        "n": 216,
+        "matrix": {
+          "supported": {
+            "supported": 78
+          },
+          "contradicted": {
+            "contradicted": 78
+          },
+          "insufficient": {
+            "insufficient": 60
+          }
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unsafe": 0
+      }
+    },
+    "test": {
+      "legacy": {
+        "n": 112,
+        "matrix": {
+          "supported": {
+            "supported": 9,
+            "insufficient": 29,
+            "contradicted": 3
+          },
+          "contradicted": {
+            "contradicted": 12,
+            "insufficient": 29
+          },
+          "insufficient": {
+            "insufficient": 27,
+            "supported": 3
+          }
+        },
+        "accuracy": 0.42857142857142855,
+        "precision": 0.75,
+        "recall": 0.21951219512195122,
+        "unsafe": 3
+      },
+      "rules": {
+        "n": 112,
+        "matrix": {
+          "supported": {
+            "supported": 32,
+            "insufficient": 9
+          },
+          "contradicted": {
+            "contradicted": 32,
+            "insufficient": 9
+          },
+          "insufficient": {
+            "insufficient": 30
+          }
+        },
+        "accuracy": 0.8392857142857143,
+        "precision": 1.0,
+        "recall": 0.7804878048780488,
+        "unsafe": 0
+      },
+      "hybrid": {
+        "n": 112,
+        "matrix": {
+          "supported": {
+            "supported": 41
+          },
+          "contradicted": {
+            "contradicted": 41
+          },
+          "insufficient": {
+            "insufficient": 30
+          }
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unsafe": 0
+      },
+      "local_alias": {
+        "n": 112,
+        "matrix": {
+          "supported": {
+            "supported": 41
+          },
+          "contradicted": {
+            "contradicted": 41
+          },
+          "insufficient": {
+            "insufficient": 30
+          }
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unsafe": 0
+      }
+    },
+    "all": {
+      "legacy": {
+        "n": 328,
+        "matrix": {
+          "supported": {
+            "supported": 27,
+            "insufficient": 83,
+            "contradicted": 9
+          },
+          "contradicted": {
+            "contradicted": 36,
+            "insufficient": 83
+          },
+          "insufficient": {
+            "insufficient": 81,
+            "supported": 9
+          }
+        },
+        "accuracy": 0.43902439024390244,
+        "precision": 0.75,
+        "recall": 0.226890756302521,
+        "unsafe": 9
+      },
+      "rules": {
+        "n": 328,
+        "matrix": {
+          "supported": {
+            "supported": 92,
+            "insufficient": 27
+          },
+          "contradicted": {
+            "contradicted": 92,
+            "insufficient": 27
+          },
+          "insufficient": {
+            "insufficient": 90
+          }
+        },
+        "accuracy": 0.8353658536585366,
+        "precision": 1.0,
+        "recall": 0.773109243697479,
+        "unsafe": 0
+      },
+      "hybrid": {
+        "n": 328,
+        "matrix": {
+          "supported": {
+            "supported": 119
+          },
+          "contradicted": {
+            "contradicted": 119
+          },
+          "insufficient": {
+            "insufficient": 90
+          }
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unsafe": 0
+      },
+      "local_alias": {
+        "n": 328,
+        "matrix": {
+          "supported": {
+            "supported": 119
+          },
+          "contradicted": {
+            "contradicted": 119
+          },
+          "insufficient": {
+            "insufficient": 90
+          }
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "unsafe": 0
+      }
+    }
+  },
+  "reports": {
+    "legacy": {
+      "sentences": 2446,
+      "withheld": 785,
+      "replaced": 4,
+      "retention": 0.6790678659035159,
+      "review_ms": {
+        "p50": 3.121374873444438,
+        "p95": 4.070417024195194
+      }
+    },
+    "rules": {
+      "sentences": 2446,
+      "withheld": 766,
+      "replaced": 4,
+      "retention": 0.6868356500408831,
+      "review_ms": {
+        "p50": 5.5596670135855675,
+        "p95": 6.378708174452186
+      }
+    },
+    "hybrid": {
+      "sentences": 2446,
+      "withheld": 740,
+      "replaced": 4,
+      "retention": 0.6974652493867539,
+      "review_ms": {
+        "p50": 439.66504093259573,
+        "p95": 752.1747089922428
+      }
+    },
+    "local_alias": {
+      "sentences": 2446,
+      "withheld": 740,
+      "replaced": 4,
+      "retention": 0.6974652493867539,
+      "review_ms": {
+        "p50": 13.428500154986978,
+        "p95": 16.21220912784338
+      }
+    }
+  },
+  "generation_s": {
+    "p50": 26.03,
+    "p95": 35.759
+  },
+  "extra_s": {
+    "p50": 0.42592479195445776,
+    "p95": 0.7356540409382433
+  },
+  "generation": {
+    "hit": 443904,
+    "miss": 111673,
+    "output": 231721,
+    "tokens": 787298,
+    "calls": 270,
+    "peak_cny": 2.0948701599999993
+  },
+  "assertions": {
+    "miss": 1733,
+    "output": 171,
+    "tokens": 1904,
+    "calls": 9,
+    "peak_cny": 0.004834
+  },
+  "report_review": {
+    "miss": 2705,
+    "output": 150,
+    "tokens": 2855,
+    "calls": 21,
+    "peak_cny": 0.006609999999999998
+  }
+}

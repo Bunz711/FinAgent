@@ -1,0 +1,74 @@
+x-app: &app
+  image: ${FINAGENT_IMAGE:-finagent:local}
+  init: true
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+
+x-db-env: &database
+  FINAGENT_DATABASE_URL: postgresql+psycopg://finagent:${FINAGENT_DB_PASSWORD:?Run python deploy/configure.py}@db/finagent
+  FINAGENT_AUTH_MODE: accounts
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: finagent
+      POSTGRES_PASSWORD: ${FINAGENT_ADMIN_PASSWORD:?Run python deploy/configure.py}
+      FINAGENT_DB_PASSWORD: ${FINAGENT_DB_PASSWORD:?Run python deploy/configure.py}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/init.sql:/docker-entrypoint-initdb.d/01-role.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "finagent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *app
+    build: .
+    environment: *database
+    depends_on:
+      db: {condition: service_healthy}
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+
+  web:
+    <<: *app
+    environment:
+      <<: *database
+      FINAGENT_ORIGIN: http://127.0.0.1:${FINAGENT_PORT:-8899}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:${FINAGENT_PORT:-8899}:8899"]
+    volumes:
+      - public-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8899/readyz', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  worker:
+    <<: *app
+    environment:
+      <<: *database
+      LLM_A_API_KEY: ${LLM_A_API_KEY:-}
+      LLM_B_API_KEY: ${LLM_B_API_KEY:-}
+      LLM_A_BASE_URL: ${LLM_A_BASE_URL:-https://api.deepseek.com}
+      LLM_B_BASE_URL: ${LLM_B_BASE_URL:-https://api.deepseek.com}
+      LLM_A_MODEL: ${LLM_A_MODEL:-deepseek-chat}
+      LLM_B_MODEL: ${LLM_B_MODEL:-deepseek-chat}
+      MAX_STREAM_SECONDS: ${MAX_STREAM_SECONDS:-600}
+      AKSHARE_CACHE_TTL: ${AKSHARE_CACHE_TTL:-86400}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    volumes:
+      - public-data:/app/data
+      - traces:/app/analysis_logs
+    command: ["python", "-m", "src.worker"]
+    stop_grace_period: 40s
+
+volumes:
+  db-data:
+  public-data:
+  traces:

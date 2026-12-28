@@ -1,0 +1,12 @@
+# Test-only overlay. Fixtures are never included in the runtime image.
+services:
+  worker:
+    command: ["python", "-m", "smoke_worker"]
+    environment:
+      LLM_A_API_KEY: offline
+      LLM_B_API_KEY: offline
+      LLM_A_BASE_URL: http://127.0.0.1:1
+      LLM_B_BASE_URL: http://127.0.0.1:1
+    volumes:
+      - ./evals/baseline.py:/app/offline_fixture.py:ro
+      - ./deploy/smoke_worker.py:/app/smoke_worker.py:ro

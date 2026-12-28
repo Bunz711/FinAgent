@@ -27,6 +27,17 @@ class AnalysisConfig:
     # ── Observability ──
     tracer: Optional[Any] = None  # per-run PipelineTracer instance
 
+    # Direct callers retain local history. Application entry points own persistence.
+    local_history: bool = True
+
+    model_budget: Optional[Any] = None
+    question: str | None = None
+
+    def model_call(self, model: str):
+        if self.model_budget is not None:
+            return self.model_budget.invocation(self, model)
+        return self.tracer.trace_llm(model)
+
     def is_cancelled(self) -> bool:
         return self.cancel_event is not None and self.cancel_event.is_set()
 

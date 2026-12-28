@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import threading
+from filelock import FileLock
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -23,8 +24,7 @@ def _load_benchmark_config() -> dict:
     """Load industry benchmark config from JSON file."""
     global _BENCHMARK_CACHE
     with _BENCHMARK_LOCK:
-        if _BENCHMARK_CACHE is not None:
-            return _BENCHMARK_CACHE
+        # Reopen the small, atomically replaced file to see writes by other processes.
         try:
             if _BENCHMARK_FILE.exists():
                 with open(_BENCHMARK_FILE, "r", encoding="utf-8") as f:
@@ -245,23 +245,27 @@ def update_benchmark_config(industry_name: str, metrics: dict[str, float]):
         industry_name: Industry name
         metrics: {metric_name: value, ...} from compute_industry_median_from_peers()
     """
-    config = _load_benchmark_config()
-    if industry_name not in config:
-        config[industry_name] = {}
-    config[industry_name].update(metrics)
-    config["_updated"] = datetime.now().strftime("%Y-%m-%d")
-    _save_benchmark_config(config)
+    _BENCHMARK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(_BENCHMARK_FILE) + ".lock", timeout=10):
+        config = _load_benchmark_config()
+        if industry_name not in config:
+            config[industry_name] = {}
+        config[industry_name].update(metrics)
+        config["_updated"] = datetime.now().strftime("%Y-%m-%d")
+        _save_benchmark_config(config)
 
 
 def delete_benchmark_industry(industry_name: str) -> bool:
     """从行业基准缓存中删除一个行业，返回是否删除成功。"""
-    config = _load_benchmark_config()
-    if industry_name not in config:
-        return False
-    del config[industry_name]
-    config["_updated"] = datetime.now().strftime("%Y-%m-%d")
-    _save_benchmark_config(config)
-    return True
+    _BENCHMARK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(_BENCHMARK_FILE) + ".lock", timeout=10):
+        config = _load_benchmark_config()
+        if industry_name not in config:
+            return False
+        del config[industry_name]
+        config["_updated"] = datetime.now().strftime("%Y-%m-%d")
+        _save_benchmark_config(config)
+        return True
 
 
 def _format_metric(value: float, metric: str) -> str:

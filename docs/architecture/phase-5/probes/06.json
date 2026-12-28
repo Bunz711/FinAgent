@@ -1,0 +1,15 @@
+{
+  "question": "请问营收同比是涨还是跌？",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "revenue_yoy"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 870.68,
+  "calls": 1,
+  "tokens": 336,
+  "missing": 0
+}

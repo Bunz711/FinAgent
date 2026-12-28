@@ -128,16 +128,16 @@ class TestPipelineV4:
     """Mocked end-to-end pipeline tests for v4.0.1."""
 
     def test_graph_compiles(self):
-        """The v4.0.1 graph should compile with 10 nodes + START."""
+        """The graph includes a research router before the legacy dimensions."""
         from src.graph.graph import _build_graph
         graph = _build_graph()
         node_names = {n for n in graph.nodes if n != "__start__"}
         expected = {
-            "fetch", "data_quality", "analyze_dimensions",
+            "fetch", "data_quality", "research", "analyze_dimensions",
             "fact_check", "synthesis", "output",
         }
         assert node_names == expected
-        assert len(node_names) == 6
+        assert len(node_names) == 7
 
     def test_data_quality_model(self):
         """DataQualityReport should correctly assess completeness."""

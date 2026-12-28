@@ -1,0 +1,1928 @@
+[
+  {
+    "run": "600519-2023",
+    "seconds": 21.39,
+    "usage": {
+      "provider": [
+        [
+          654,
+          1074,
+          512,
+          451
+        ],
+        [
+          2110,
+          507,
+          1920,
+          55
+        ],
+        [
+          539,
+          702,
+          384,
+          320
+        ],
+        [
+          2062,
+          433,
+          1920,
+          206
+        ],
+        [
+          678,
+          865,
+          512,
+          415
+        ],
+        [
+          3253,
+          937,
+          2560,
+          306
+        ],
+        [
+          2746,
+          808,
+          2432,
+          123
+        ],
+        [
+          1701,
+          2230,
+          256,
+          980
+        ]
+      ],
+      "trace": [
+        [
+          2110,
+          507,
+          1920,
+          55
+        ],
+        [
+          2062,
+          433,
+          1920,
+          206
+        ],
+        [
+          539,
+          702,
+          384,
+          320
+        ],
+        [
+          678,
+          865,
+          512,
+          415
+        ],
+        [
+          654,
+          1074,
+          512,
+          451
+        ],
+        [
+          2746,
+          808,
+          2432,
+          123
+        ],
+        [
+          3253,
+          937,
+          2560,
+          306
+        ],
+        [
+          1701,
+          2230,
+          256,
+          980
+        ]
+      ],
+      "report_tokens": 21299
+    },
+    "peak_cny": 0.06736183999999999,
+    "sentences": 90,
+    "withheld": 27,
+    "repairs": [
+      {
+        "path": "financial_health.key_findings[0]#0",
+        "facts": [
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2023,
+                "value": 665.9324772109,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "665.93",
+            "unit": "亿元",
+            "statement": "2023年经营现金流为665.93亿元。"
+          }
+        ]
+      },
+      {
+        "path": "profitability.summary#1",
+        "facts": [
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2023,
+                "value": 665.9324772109,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "665.93",
+            "unit": "亿元",
+            "statement": "2023年经营现金流为665.93亿元。"
+          }
+        ]
+      },
+      {
+        "path": "profitability.key_findings[1]#0",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2023,
+                "value": 747.3407155075,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "747.34",
+            "unit": "亿元",
+            "statement": "2023年归母净利润为747.34亿元。"
+          },
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2023,
+                "value": 665.9324772109,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "665.93",
+            "unit": "亿元",
+            "statement": "2023年经营现金流为665.93亿元。"
+          }
+        ]
+      },
+      {
+        "path": "growth.summary#0",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2023,
+                "value": 747.3407155075,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "747.34",
+            "unit": "亿元",
+            "statement": "2023年归母净利润为747.34亿元。"
+          }
+        ]
+      },
+      {
+        "path": "synthesis.key_strengths[3]#0",
+        "facts": [
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2023,
+                "value": 665.9324772109,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "665.93",
+            "unit": "亿元",
+            "statement": "2023年经营现金流为665.93亿元。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "600519-2024",
+    "seconds": 25.829,
+    "usage": {
+      "provider": [
+        [
+          2125,
+          513,
+          1920,
+          60
+        ],
+        [
+          661,
+          1329,
+          512,
+          700
+        ],
+        [
+          678,
+          908,
+          512,
+          500
+        ],
+        [
+          2062,
+          352,
+          1920,
+          125
+        ],
+        [
+          539,
+          606,
+          384,
+          210
+        ],
+        [
+          2665,
+          209,
+          2304,
+          92
+        ],
+        [
+          3206,
+          361,
+          2560,
+          128
+        ],
+        [
+          2916,
+          965,
+          2688,
+          347
+        ],
+        [
+          3877,
+          869,
+          3456,
+          3
+        ],
+        [
+          1770,
+          2566,
+          256,
+          1297
+        ]
+      ],
+      "trace": [
+        [
+          2062,
+          352,
+          1920,
+          125
+        ],
+        [
+          2125,
+          513,
+          1920,
+          60
+        ],
+        [
+          2665,
+          209,
+          2304,
+          92
+        ],
+        [
+          3206,
+          361,
+          2560,
+          128
+        ],
+        [
+          539,
+          606,
+          384,
+          210
+        ],
+        [
+          678,
+          908,
+          512,
+          500
+        ],
+        [
+          661,
+          1329,
+          512,
+          700
+        ],
+        [
+          3877,
+          869,
+          3456,
+          3
+        ],
+        [
+          2916,
+          965,
+          2688,
+          347
+        ],
+        [
+          1770,
+          2566,
+          256,
+          1297
+        ]
+      ],
+      "report_tokens": 29177
+    },
+    "peak_cny": 0.07805848,
+    "sentences": 89,
+    "withheld": 26,
+    "repairs": [
+      {
+        "path": "growth.summary#0",
+        "facts": [
+          {
+            "field": "revenue_cagr",
+            "inputs": [
+              {
+                "field": "revenue",
+                "year": 2022,
+                "value": 1240.9984377199,
+                "source": "history"
+              },
+              {
+                "field": "revenue",
+                "year": 2024,
+                "value": 1708.9915227633999,
+                "source": "core"
+              }
+            ],
+            "formula": "(end/start)^(1/years)-1",
+            "context": "sentence",
+            "reported": "17.4",
+            "unit": "%",
+            "statement": "2022—2024年营业收入复合年增长率为17.3503%。"
+          },
+          {
+            "field": "net_profit_cagr",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2022,
+                "value": 627.1746787012,
+                "source": "history"
+              },
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 862.2814642162,
+                "source": "core"
+              }
+            ],
+            "formula": "(end/start)^(1/years)-1",
+            "context": "sentence",
+            "reported": "17.3",
+            "unit": "%",
+            "statement": "2022—2024年归母净利润复合年增长率为17.2547%。"
+          }
+        ]
+      },
+      {
+        "path": "profitability.summary#1",
+        "facts": [
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 924.6369216843,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "924.64",
+            "unit": "亿元",
+            "statement": "2024年经营现金流为924.64亿元。"
+          }
+        ]
+      },
+      {
+        "path": "profitability.key_findings[2]#0",
+        "facts": [
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 924.6369216843,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "924.64",
+            "unit": "亿元",
+            "statement": "2024年经营现金流为924.64亿元。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "000333-2023",
+    "seconds": 25.733,
+    "usage": {
+      "provider": [
+        [
+          2110,
+          455,
+          1920,
+          118
+        ],
+        [
+          654,
+          985,
+          512,
+          334
+        ],
+        [
+          539,
+          710,
+          384,
+          161
+        ],
+        [
+          2062,
+          448,
+          1920,
+          220
+        ],
+        [
+          678,
+          830,
+          512,
+          389
+        ],
+        [
+          3061,
+          297,
+          2560,
+          64
+        ],
+        [
+          2761,
+          801,
+          2432,
+          128
+        ],
+        [
+          3698,
+          683,
+          3328,
+          532
+        ],
+        [
+          4554,
+          1009,
+          4352,
+          56
+        ],
+        [
+          1674,
+          2057,
+          256,
+          949
+        ]
+      ],
+      "trace": [
+        [
+          2110,
+          455,
+          1920,
+          118
+        ],
+        [
+          2062,
+          448,
+          1920,
+          220
+        ],
+        [
+          3061,
+          297,
+          2560,
+          64
+        ],
+        [
+          539,
+          710,
+          384,
+          161
+        ],
+        [
+          678,
+          830,
+          512,
+          389
+        ],
+        [
+          654,
+          985,
+          512,
+          334
+        ],
+        [
+          2761,
+          801,
+          2432,
+          128
+        ],
+        [
+          3698,
+          683,
+          3328,
+          532
+        ],
+        [
+          4554,
+          1009,
+          4352,
+          56
+        ],
+        [
+          1674,
+          2057,
+          256,
+          949
+        ]
+      ],
+      "report_tokens": 30066
+    },
+    "peak_cny": 0.07415704,
+    "sentences": 92,
+    "withheld": 35,
+    "repairs": [
+      {
+        "path": "profitability.key_findings[1]#0",
+        "facts": [
+          {
+            "field": "cash_to_profit",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2023,
+                "value": 579.02611,
+                "source": "core"
+              },
+              {
+                "field": "net_profit",
+                "year": 2023,
+                "value": 337.19935,
+                "source": "core"
+              }
+            ],
+            "formula": "operating_cash_flow/net_profit",
+            "context": "sentence",
+            "reported": "1.72",
+            "unit": "倍",
+            "statement": "2023年经营现金流对归母净利润的覆盖率为1.72倍。"
+          }
+        ]
+      },
+      {
+        "path": "growth.summary#0",
+        "facts": [
+          {
+            "field": "profit_revenue_gap",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2022,
+                "value": 295.53507,
+                "source": "history"
+              },
+              {
+                "field": "net_profit",
+                "year": 2023,
+                "value": 337.19935,
+                "source": "core"
+              },
+              {
+                "field": "revenue",
+                "year": 2022,
+                "value": 3439.17531,
+                "source": "history"
+              },
+              {
+                "field": "revenue",
+                "year": 2023,
+                "value": 3720.3728,
+                "source": "core"
+              }
+            ],
+            "formula": "profit_yoy-revenue_yoy",
+            "context": "sentence",
+            "reported": "5.9",
+            "unit": "个百分点",
+            "statement": "2023年归母净利润同比增速高于营收增速5.9216个百分点。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "000333-2024",
+    "seconds": 21.651,
+    "usage": {
+      "provider": [
+        [
+          678,
+          691,
+          512,
+          281
+        ],
+        [
+          539,
+          648,
+          384,
+          196
+        ],
+        [
+          661,
+          1237,
+          512,
+          621
+        ],
+        [
+          2125,
+          707,
+          1920,
+          93
+        ],
+        [
+          2062,
+          404,
+          1920,
+          177
+        ],
+        [
+          2717,
+          155,
+          2432,
+          39
+        ],
+        [
+          3677,
+          1127,
+          2816,
+          232
+        ],
+        [
+          2914,
+          855,
+          2688,
+          305
+        ],
+        [
+          1951,
+          2051,
+          256,
+          625
+        ]
+      ],
+      "trace": [
+        [
+          2062,
+          404,
+          1920,
+          177
+        ],
+        [
+          2125,
+          707,
+          1920,
+          93
+        ],
+        [
+          2717,
+          155,
+          2432,
+          39
+        ],
+        [
+          678,
+          691,
+          512,
+          281
+        ],
+        [
+          539,
+          648,
+          384,
+          196
+        ],
+        [
+          661,
+          1237,
+          512,
+          621
+        ],
+        [
+          2914,
+          855,
+          2688,
+          305
+        ],
+        [
+          3677,
+          1127,
+          2816,
+          232
+        ],
+        [
+          1951,
+          2051,
+          256,
+          625
+        ]
+      ],
+      "report_tokens": 25199
+    },
+    "peak_cny": 0.0713056,
+    "sentences": 96,
+    "withheld": 31,
+    "repairs": [
+      {
+        "path": "profitability.summary#1",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 385.37237,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "385.37",
+            "unit": "亿元",
+            "statement": "2024年归母净利润为385.37亿元。"
+          },
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 605.11572,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "605.12",
+            "unit": "亿元",
+            "statement": "2024年经营现金流为605.12亿元。"
+          }
+        ]
+      },
+      {
+        "path": "profitability.key_findings[1]#0",
+        "facts": [
+          {
+            "field": "cash_to_profit",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 605.11572,
+                "source": "core"
+              },
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 385.37237,
+                "source": "core"
+              }
+            ],
+            "formula": "operating_cash_flow/net_profit",
+            "context": "sentence",
+            "reported": "1.57",
+            "unit": "倍",
+            "statement": "2024年经营现金流对归母净利润的覆盖率为1.57倍。"
+          }
+        ]
+      },
+      {
+        "path": "growth.key_findings[1]#0",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 385.37237,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "385.37",
+            "unit": "亿元",
+            "statement": "2024年归母净利润为385.37亿元。"
+          }
+        ]
+      },
+      {
+        "path": "growth.risk_flags[1]#0",
+        "facts": [
+          {
+            "field": "revenue_cagr",
+            "inputs": [
+              {
+                "field": "revenue",
+                "year": 2022,
+                "value": 3439.17531,
+                "source": "history"
+              },
+              {
+                "field": "revenue",
+                "year": 2024,
+                "value": 4071.496,
+                "source": "core"
+              }
+            ],
+            "formula": "(end/start)^(1/years)-1",
+            "context": "sentence",
+            "reported": "8.8",
+            "unit": "%",
+            "statement": "2022—2024年营业收入复合年增长率为8.8052%。"
+          }
+        ]
+      },
+      {
+        "path": "synthesis.key_strengths[1]#0",
+        "facts": [
+          {
+            "field": "cash_to_profit",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 605.11572,
+                "source": "core"
+              },
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 385.37237,
+                "source": "core"
+              }
+            ],
+            "formula": "operating_cash_flow/net_profit",
+            "context": "sentence",
+            "reported": "1.57",
+            "unit": "倍",
+            "statement": "2024年经营现金流对归母净利润的覆盖率为1.57倍。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "002594-2023",
+    "seconds": 21.857,
+    "usage": {
+      "provider": [
+        [
+          2063,
+          463,
+          1920,
+          235
+        ],
+        [
+          653,
+          1351,
+          512,
+          723
+        ],
+        [
+          538,
+          732,
+          384,
+          372
+        ],
+        [
+          2109,
+          602,
+          1920,
+          155
+        ],
+        [
+          678,
+          873,
+          512,
+          394
+        ],
+        [
+          2778,
+          835,
+          2432,
+          84
+        ],
+        [
+          3390,
+          1381,
+          2688,
+          555
+        ],
+        [
+          1702,
+          1775,
+          256,
+          586
+        ]
+      ],
+      "trace": [
+        [
+          2063,
+          463,
+          1920,
+          235
+        ],
+        [
+          2109,
+          602,
+          1920,
+          155
+        ],
+        [
+          538,
+          732,
+          384,
+          372
+        ],
+        [
+          678,
+          873,
+          512,
+          394
+        ],
+        [
+          653,
+          1351,
+          512,
+          723
+        ],
+        [
+          2778,
+          835,
+          2432,
+          84
+        ],
+        [
+          3390,
+          1381,
+          2688,
+          555
+        ],
+        [
+          1702,
+          1775,
+          256,
+          586
+        ]
+      ],
+      "report_tokens": 21923
+    },
+    "peak_cny": 0.07109496,
+    "sentences": 91,
+    "withheld": 32,
+    "repairs": [
+      {
+        "path": "synthesis.key_strengths[0]#0",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2023,
+                "value": 300.40811,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "300.41",
+            "unit": "亿元",
+            "statement": "2023年归母净利润为300.41亿元。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "002594-2024",
+    "seconds": 22.361,
+    "usage": {
+      "provider": [
+        [
+          538,
+          675,
+          384,
+          237
+        ],
+        [
+          2124,
+          644,
+          1920,
+          23
+        ],
+        [
+          678,
+          775,
+          512,
+          291
+        ],
+        [
+          660,
+          1307,
+          512,
+          742
+        ],
+        [
+          2063,
+          492,
+          1920,
+          264
+        ],
+        [
+          3632,
+          196,
+          2688,
+          86
+        ],
+        [
+          2808,
+          173,
+          2432,
+          56
+        ],
+        [
+          4015,
+          1263,
+          3712,
+          479
+        ],
+        [
+          3023,
+          1323,
+          2816,
+          632
+        ],
+        [
+          1912,
+          1721,
+          256,
+          632
+        ]
+      ],
+      "trace": [
+        [
+          2124,
+          644,
+          1920,
+          23
+        ],
+        [
+          2063,
+          492,
+          1920,
+          264
+        ],
+        [
+          3632,
+          196,
+          2688,
+          86
+        ],
+        [
+          2808,
+          173,
+          2432,
+          56
+        ],
+        [
+          538,
+          675,
+          384,
+          237
+        ],
+        [
+          678,
+          775,
+          512,
+          291
+        ],
+        [
+          660,
+          1307,
+          512,
+          742
+        ],
+        [
+          4015,
+          1263,
+          3712,
+          479
+        ],
+        [
+          3023,
+          1323,
+          2816,
+          632
+        ],
+        [
+          1912,
+          1721,
+          256,
+          632
+        ]
+      ],
+      "report_tokens": 30022
+    },
+    "peak_cny": 0.07784007999999999,
+    "sentences": 93,
+    "withheld": 26,
+    "repairs": [
+      {
+        "path": "growth.key_findings[1]#0",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 402.54346,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "402.54",
+            "unit": "亿元",
+            "statement": "2024年归母净利润为402.54亿元。"
+          }
+        ]
+      },
+      {
+        "path": "profitability.summary#1",
+        "facts": [
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 1334.53873,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "1334.54",
+            "unit": "亿元",
+            "statement": "2024年经营现金流为1334.54亿元。"
+          }
+        ]
+      },
+      {
+        "path": "profitability.key_findings[1]#0",
+        "facts": [
+          {
+            "field": "cash_to_profit",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 1334.53873,
+                "source": "core"
+              },
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 402.54346,
+                "source": "core"
+              }
+            ],
+            "formula": "operating_cash_flow/net_profit",
+            "context": "sentence",
+            "reported": "3.32",
+            "unit": "倍",
+            "statement": "2024年经营现金流对归母净利润的覆盖率为3.32倍。"
+          }
+        ]
+      },
+      {
+        "path": "synthesis.key_strengths[2]#0",
+        "facts": [
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 1334.53873,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "1334.54",
+            "unit": "亿元",
+            "statement": "2024年经营现金流为1334.54亿元。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "000651-2023",
+    "seconds": 21.183,
+    "usage": {
+      "provider": [
+        [
+          654,
+          1321,
+          512,
+          788
+        ],
+        [
+          678,
+          763,
+          512,
+          329
+        ],
+        [
+          539,
+          579,
+          384,
+          213
+        ],
+        [
+          2110,
+          563,
+          1920,
+          138
+        ],
+        [
+          2062,
+          401,
+          1920,
+          173
+        ],
+        [
+          2716,
+          279,
+          2432,
+          164
+        ],
+        [
+          3190,
+          263,
+          2560,
+          84
+        ],
+        [
+          3774,
+          1157,
+          3328,
+          414
+        ],
+        [
+          3037,
+          877,
+          2816,
+          275
+        ],
+        [
+          1614,
+          1926,
+          256,
+          767
+        ]
+      ],
+      "trace": [
+        [
+          2062,
+          401,
+          1920,
+          173
+        ],
+        [
+          2110,
+          563,
+          1920,
+          138
+        ],
+        [
+          3190,
+          263,
+          2560,
+          84
+        ],
+        [
+          2716,
+          279,
+          2432,
+          164
+        ],
+        [
+          539,
+          579,
+          384,
+          213
+        ],
+        [
+          678,
+          763,
+          512,
+          329
+        ],
+        [
+          654,
+          1321,
+          512,
+          788
+        ],
+        [
+          3037,
+          877,
+          2816,
+          275
+        ],
+        [
+          3774,
+          1157,
+          3328,
+          414
+        ],
+        [
+          1614,
+          1926,
+          256,
+          767
+        ]
+      ],
+      "report_tokens": 28503
+    },
+    "peak_cny": 0.0731656,
+    "sentences": 84,
+    "withheld": 29,
+    "repairs": [
+      {
+        "path": "profitability.key_findings[1]#0",
+        "facts": [
+          {
+            "field": "cash_to_profit",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2023,
+                "value": 563.9842635417,
+                "source": "core"
+              },
+              {
+                "field": "net_profit",
+                "year": 2023,
+                "value": 290.1738760418,
+                "source": "core"
+              }
+            ],
+            "formula": "operating_cash_flow/net_profit",
+            "context": "sentence",
+            "reported": "1.94",
+            "unit": "倍",
+            "statement": "2023年经营现金流对归母净利润的覆盖率为1.94倍。"
+          }
+        ]
+      },
+      {
+        "path": "growth.summary#0",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2023,
+                "value": 290.1738760418,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "290.17",
+            "unit": "亿元",
+            "statement": "2023年归母净利润为290.17亿元。"
+          }
+        ]
+      },
+      {
+        "path": "synthesis.key_strengths[2]#0",
+        "facts": [
+          {
+            "field": "cash_to_profit",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2023,
+                "value": 563.9842635417,
+                "source": "core"
+              },
+              {
+                "field": "net_profit",
+                "year": 2023,
+                "value": 290.1738760418,
+                "source": "core"
+              }
+            ],
+            "formula": "operating_cash_flow/net_profit",
+            "context": "sentence",
+            "reported": "1.94",
+            "unit": "倍",
+            "statement": "2023年经营现金流对归母净利润的覆盖率为1.94倍。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "000651-2024",
+    "seconds": 28.834,
+    "usage": {
+      "provider": [
+        [
+          661,
+          1242,
+          512,
+          581
+        ],
+        [
+          539,
+          667,
+          384,
+          259
+        ],
+        [
+          2062,
+          415,
+          1920,
+          135
+        ],
+        [
+          678,
+          773,
+          512,
+          315
+        ],
+        [
+          2125,
+          374,
+          1920,
+          21
+        ],
+        [
+          3027,
+          453,
+          2432,
+          81
+        ],
+        [
+          2749,
+          779,
+          2432,
+          102
+        ],
+        [
+          3978,
+          144,
+          3456,
+          79
+        ],
+        [
+          4145,
+          1437,
+          3968,
+          607
+        ],
+        [
+          1746,
+          2402,
+          256,
+          1240
+        ]
+      ],
+      "trace": [
+        [
+          2125,
+          374,
+          1920,
+          21
+        ],
+        [
+          2062,
+          415,
+          1920,
+          135
+        ],
+        [
+          3027,
+          453,
+          2432,
+          81
+        ],
+        [
+          539,
+          667,
+          384,
+          259
+        ],
+        [
+          678,
+          773,
+          512,
+          315
+        ],
+        [
+          3978,
+          144,
+          3456,
+          79
+        ],
+        [
+          2749,
+          779,
+          2432,
+          102
+        ],
+        [
+          661,
+          1242,
+          512,
+          581
+        ],
+        [
+          4145,
+          1437,
+          3968,
+          607
+        ],
+        [
+          1746,
+          2402,
+          256,
+          1240
+        ]
+      ],
+      "report_tokens": 30396
+    },
+    "peak_cny": 0.07803568,
+    "sentences": 97,
+    "withheld": 35,
+    "repairs": [
+      {
+        "path": "profitability.summary#1",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 321.8457037228,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "321.85",
+            "unit": "亿元",
+            "statement": "2024年归母净利润为321.85亿元。"
+          },
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 293.6925057066,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "293.69",
+            "unit": "亿元",
+            "statement": "2024年经营现金流为293.69亿元。"
+          }
+        ]
+      },
+      {
+        "path": "profitability.key_findings[1]#0",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 321.8457037228,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "321.85",
+            "unit": "亿元",
+            "statement": "2024年归母净利润为321.85亿元。"
+          },
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 293.6925057066,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "293.69",
+            "unit": "亿元",
+            "statement": "2024年经营现金流为293.69亿元。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "600690-2024",
+    "seconds": 26.786,
+    "usage": {
+      "provider": [
+        [
+          2063,
+          347,
+          1920,
+          171
+        ],
+        [
+          662,
+          1173,
+          512,
+          532
+        ],
+        [
+          2126,
+          590,
+          1920,
+          86
+        ],
+        [
+          679,
+          758,
+          512,
+          363
+        ],
+        [
+          540,
+          597,
+          384,
+          179
+        ],
+        [
+          2642,
+          738,
+          2304,
+          129
+        ],
+        [
+          3409,
+          292,
+          2688,
+          93
+        ],
+        [
+          3906,
+          1410,
+          3584,
+          551
+        ],
+        [
+          3166,
+          967,
+          2048,
+          118
+        ],
+        [
+          1708,
+          1542,
+          256,
+          529
+        ]
+      ],
+      "trace": [
+        [
+          2063,
+          347,
+          1920,
+          171
+        ],
+        [
+          2126,
+          590,
+          1920,
+          86
+        ],
+        [
+          679,
+          758,
+          512,
+          363
+        ],
+        [
+          540,
+          597,
+          384,
+          179
+        ],
+        [
+          3409,
+          292,
+          2688,
+          93
+        ],
+        [
+          2642,
+          738,
+          2304,
+          129
+        ],
+        [
+          662,
+          1173,
+          512,
+          532
+        ],
+        [
+          3906,
+          1410,
+          3584,
+          551
+        ],
+        [
+          3166,
+          967,
+          2048,
+          118
+        ],
+        [
+          1708,
+          1542,
+          256,
+          529
+        ]
+      ],
+      "report_tokens": 29315
+    },
+    "peak_cny": 0.07750312,
+    "sentences": 91,
+    "withheld": 32,
+    "repairs": [
+      {
+        "path": "profitability.summary#1",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 187.4112012293,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "187.41",
+            "unit": "亿元",
+            "statement": "2024年归母净利润为187.41亿元。"
+          },
+          {
+            "field": "operating_cash_flow",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 265.4308191196,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "265.43",
+            "unit": "亿元",
+            "statement": "2024年经营现金流为265.43亿元。"
+          }
+        ]
+      },
+      {
+        "path": "growth.summary#0",
+        "facts": [
+          {
+            "field": "net_profit",
+            "inputs": [
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 187.4112012293,
+                "source": "core"
+              }
+            ],
+            "formula": "identity",
+            "context": "sentence",
+            "reported": "187.41",
+            "unit": "亿元",
+            "statement": "2024年归母净利润为187.41亿元。"
+          }
+        ]
+      },
+      {
+        "path": "synthesis.key_strengths[1]#0",
+        "facts": [
+          {
+            "field": "cash_to_profit",
+            "inputs": [
+              {
+                "field": "operating_cash_flow",
+                "year": 2024,
+                "value": 265.4308191196,
+                "source": "core"
+              },
+              {
+                "field": "net_profit",
+                "year": 2024,
+                "value": 187.4112012293,
+                "source": "core"
+              }
+            ],
+            "formula": "operating_cash_flow/net_profit",
+            "context": "sentence",
+            "reported": "1.42",
+            "unit": "倍",
+            "statement": "2024年经营现金流对归母净利润的覆盖率为1.42倍。"
+          }
+        ]
+      }
+    ]
+  }
+]

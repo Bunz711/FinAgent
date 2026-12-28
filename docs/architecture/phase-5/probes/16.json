@@ -1,0 +1,13 @@
+{
+  "question": "请对比格力电器和美的集团的收入。",
+  "plan": {
+    "mode": "decline",
+    "goals": [],
+    "reason": "unsupported",
+    "route": "model"
+  },
+  "elapsed_ms": 622.98,
+  "calls": 1,
+  "tokens": 332,
+  "missing": 0
+}

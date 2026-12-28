@@ -1,0 +1,13 @@
+{
+  "question": "请对这家公司做一份全面的年度财务分析报告。",
+  "plan": {
+    "mode": "report",
+    "goals": [],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 1580.19,
+  "calls": 1,
+  "tokens": 354,
+  "missing": 0
+}

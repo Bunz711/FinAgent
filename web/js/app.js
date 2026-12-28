@@ -2,7 +2,7 @@
  * FinAgent v4.0 Web UI — Five-Dimension Analysis Dashboard
  *
  * State machine: idle → fetching → analyzing → complete
- * SSE events from /api/analyze drive the UI.
+ * Account mode submits once and subscribes to durable task events.
  */
 const App = (() => {
   /* ── State ─────────────────────────────────────────────────────── */
@@ -75,12 +75,70 @@ const App = (() => {
   }
 
   /* ── Init ───────────────────────────────────────────────────────── */
+  let signedIn = false;
+  let canEdit = false;
+  let ready = false;
+  let storageKey;
+  let pendingTask;
+  const taskRoot = '/api/v1/tasks';
+
+  function remember(task) {
+    pendingTask = task;
+    try {
+      if (task) sessionStorage.setItem(storageKey, JSON.stringify(task));
+      else sessionStorage.removeItem(storageKey);
+    } catch (_) { /* In-memory recovery remains available. */ }
+  }
+
+  async function checkSession() {
+    if (!signedIn) return;
+    const resp = await fetch('/api/auth/me', {cache: 'no-store'}).catch(() => null);
+    if (!resp) return;
+    if (resp.status === 401) location.replace('/login');
+    else if (resp.ok && (await resp.json()).username !== document.getElementById('currentUser').textContent) {
+      location.reload();
+    }
+  }
+
   async function init() {
     try {
-      const resp = await fetch('/api/health');
+      const mode = await fetch('/api/auth/mode', {cache: 'no-store'});
+      if (!mode.ok) throw new Error('mode');
+      signedIn = (await mode.json()).accounts;
+      const resp = await fetch('/api/auth/me', {cache: 'no-store'});
+      if (resp.status === 401 && signedIn) return location.replace('/login');
       if (resp.ok) {
+        const user = await resp.json();
+        canEdit = user.role === 'admin';
+        document.getElementById('benchmarkActions').hidden = !canEdit;
+        if (signedIn) {
+          document.getElementById('currentUser').textContent = user.username;
+          const logout = document.getElementById('logoutButton');
+          logout.hidden = false;
+          logout.onclick = async () => {
+            const result = await fetch('/api/auth/logout', {method: 'POST'});
+            if (result.ok) location.replace('/login');
+            else dom.connectionLabel.textContent = '退出失败，请重试';
+          };
+        }
+        window.addEventListener('focus', checkSession);
+        loadBenchmarks();
         dom.connectionDot.classList.add('online');
         dom.connectionLabel.textContent = '已连接';
+        ready = true;
+        dom.btnAnalyze.disabled = false;
+        if (signedIn) {
+          $('#questionBox').hidden = false;
+          storageKey = 'finagent.task.' + user.username;
+          try { pendingTask = JSON.parse(sessionStorage.getItem(storageKey)); } catch (_) {}
+          if (pendingTask) {
+            dom.stockCode.value = pendingTask.stock;
+            dom.fiscalYear.value = pendingTask.year;
+            $('#question').value = pendingTask.question || '';
+            if (pendingTask.id) startAnalysisSSE();
+            else dom.connectionLabel.textContent = '提交未确认，点击开始重试';
+          }
+        }
         return;
       }
     } catch (e) { /* no backend */ }
@@ -175,7 +233,7 @@ const App = (() => {
 
   /* ── SSE handler ────────────────────────────────────────────────── */
   function startAnalysisSSE() {
-    if (running) return;
+    if (!ready || running) return;
     const stock = dom.stockCode.value.trim() || '600519';
 
     // Validate stock code before connecting
@@ -192,6 +250,12 @@ const App = (() => {
       return;
     }
 
+    const year = dom.fiscalYear.value.trim();
+    if (signedIn && year && !/^[0-9]{4}$/.test(year)) {
+      dom.connectionLabel.textContent = '请输入四位财年';
+      return;
+    }
+    document.querySelectorAll('.stage-dot').forEach(dot => dot.classList.remove('active', 'done'));
     running = true;
     dom.btnAnalyze.disabled = true;
     dom.btnStop.disabled = false;
@@ -211,13 +275,17 @@ const App = (() => {
     if (dom.factcheckCard) dom.factcheckCard.style.display = 'none';
     startTimer();
 
-    const year = dom.fiscalYear.value.trim() || '';
     currentStock = stock;
     currentJobId = null;
     dom.stockBadgeCode.textContent = stock;
     dom.connectionDot.classList.add('active');
     dom.connectionLabel.textContent = '分析中';
 
+    if (signedIn) {
+      dom.btnStop.disabled = true;
+      submitOrResume(stock, year);
+      return;
+    }
     const url = `/api/analyze?stock=${stock}${year ? '&year=' + year : ''}`;
     const es = new EventSource(url);
     activeEventSource = es;
@@ -229,6 +297,11 @@ const App = (() => {
       } catch (_) { /* ignore */ }
     });
 
+    bindStages(es);
+    bindLocalEvents(es);
+  }
+
+  function bindStages(es) {
     es.addEventListener('stage_start', (e) => {
       const data = JSON.parse(e.data);
       const stage = data.stage;
@@ -259,6 +332,9 @@ const App = (() => {
       }
     });
 
+  }
+
+  function bindLocalEvents(es) {
     es.addEventListener('token', () => {
       // Don't show chunk count — it's not meaningful to users.
       // Real token count will be displayed when the report arrives.
@@ -320,6 +396,7 @@ const App = (() => {
     });
 
     es.onerror = () => {
+      checkSession();
       // Only handle connection errors if the analysis is still running
       // (SSE 'error' events already handled above and set running=false)
       if (running && phase !== 'complete') {
@@ -337,14 +414,187 @@ const App = (() => {
     };
   }
 
-  function stopAnalysis() {
+  function finishTask(label, wm, markdown) {
+    activeEventSource?.close();
+    activeEventSource = null;
+    stopTimer();
+    if (wm) {
+      const meta = wm.metadata || {};
+      const tokens = (meta.total_tokens || 0).toLocaleString();
+      dom.tokenCounter.textContent = meta.missing_usage ? `已知 ${tokens} tokens · ${meta.missing_usage} 次用量未知` : `${tokens} tokens`;
+      const brief = ['facts', 'decline'].includes(meta.research?.mode);
+      for (const child of dom.reportPanel.children) {
+        if (!['briefText', 'exportBar'].includes(child.id)) child.hidden = brief;
+      }
+      $('#briefText').style.display = brief ? 'block' : 'none';
+      $('#briefText').textContent = brief ? markdown : '';
+      if (!brief) buildReportFromWM(wm);
+      setPhase('complete');
+      showReport();
+    } else {
+      setPhase('idle');
+      dom.emptyState.style.display = 'flex';
+      dom.dimensionDashboard.style.display = 'none';
+      dom.emptyState.querySelector('.empty-title').textContent = label;
+      dom.emptyState.querySelector('.empty-desc').textContent = '可重新开始分析';
+    }
+    dom.connectionDot.classList.remove('active');
+    dom.connectionLabel.textContent = label;
+    running = false;
+    dom.btnAnalyze.disabled = false;
+    dom.btnStop.disabled = true;
+  }
+
+  async function submitOrResume(stock, year) {
+    const question = $('#question').value.trim();
+    if (!pendingTask || pendingTask.stock !== stock || pendingTask.year !== year ||
+        (pendingTask.question || '') !== question) {
+      remember({key: crypto.randomUUID(), stock, year, question});
+    }
+    if (!pendingTask.id) {
+      dom.dimensionStatus.textContent = '正在提交任务…';
+      try {
+        const response = await fetch(taskRoot, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'Idempotency-Key': pendingTask.key},
+          body: JSON.stringify({stock_code: stock, year: year || null, question: question || undefined}),
+        });
+        if (response.status === 401) return location.replace('/login');
+        if (response.status === 429) {
+          remember(null);
+          return finishTask('待处理任务已达上限，请稍后重试');
+        }
+        if (!response.ok) {
+          if (response.status < 500) remember(null);
+          throw new Error('submission');
+        }
+        remember({...pendingTask, id: (await response.json()).task_id});
+      } catch (_) {
+        finishTask('提交未确认，请用相同参数重试');
+        return;
+      }
+    }
+    currentJobId = pendingTask.id;
+    dom.btnStop.disabled = false;
+    watchTask(currentJobId, 0);
+  }
+
+  function queueLabel(reason) {
+    return {
+      cooldown: '已排队，等待模型服务恢复',
+      rpm: '已排队，等待模型请求额度',
+      concurrency: '已排队，等待分析槽位',
+      scheduled: '已排队，等待调度时间',
+      deadline: '排队时限已到，正在确认状态',
+    }[reason] || '已排队，等待 Worker';
+  }
+
+  function watchTask(id, cursor) {
+    const es = new EventSource(`${taskRoot}/${id}/events?after=${cursor}`);
+    activeEventSource = es;
+    es.onopen = () => { dom.connectionLabel.textContent = '已连接'; };
+    const advance = e => {
+      const seq = Number(e.lastEventId);
+      if (activeEventSource !== es || seq <= cursor) e.stopImmediatePropagation();
+      else cursor = seq;
+    };
+    for (const kind of ['stage_start', 'stage_end', 'status']) es.addEventListener(kind, advance);
+    bindStages(es);
+    es.addEventListener('status', e => {
+      const {status} = JSON.parse(e.data);
+      const label = {queued: '已排队，等待 Worker', running: '正在分析', cancelling: '正在取消'}[status];
+      if (label) {
+        dom.connectionLabel.textContent = dom.dimensionStatus.textContent = label;
+        dom.btnStop.disabled = status === 'cancelling';
+      } else recover(false);
+    });
+    es.addEventListener('waiting', e => {
+      if (activeEventSource !== es) return;
+      const {reason, deadline} = JSON.parse(e.data);
+      dom.dimensionStatus.textContent = queueLabel(reason);
+      dom.connectionLabel.textContent = '最晚领取 ' + new Date(deadline).toLocaleTimeString();
+    });
+    es.addEventListener('session_expired', () => {
+      es.close();
+      location.replace('/login');
+    });
+    function recover(reset) {
+      if (activeEventSource !== es) return;
+      es.close();
+      activeEventSource = null;
+      reconcile(id, reset ? null : cursor);
+    }
+    es.addEventListener('reset', () => recover(true));
+    es.onerror = () => recover(false);
+  }
+
+  // After an interruption, only GET state/events. Never repeat a submit on reconnect.
+  async function reconcile(id, cursor) {
+    if (!running || id !== currentJobId) return;
+    const retry = () => {
+      dom.connectionLabel.textContent = '连接中断，正在恢复…';
+      setTimeout(() => reconcile(id, cursor), 2000);
+    };
+    try {
+      const response = await fetch(`${taskRoot}/${id}`);
+      if (response.status === 401) return location.replace('/login');
+      if (response.status === 404) {
+        remember(null);
+        return finishTask('任务不可用');
+      }
+      if (!response.ok) return retry();
+      const state = await response.json();
+      if (['queued', 'running', 'cancelling'].includes(state.status)) {
+        dom.btnStop.disabled = state.status === 'cancelling';
+        dom.dimensionStatus.textContent = {queued: queueLabel(state.wait_reason), running: '正在分析', cancelling: '正在取消'}[state.status];
+        const after = cursor === null || cursor > state.last_seq ? state.last_seq : cursor;
+        setTimeout(() => watchTask(id, after), 1000);
+        return;
+      }
+      if (!state.run_id) {
+        remember(null);
+        if (state.timeout_reason === 'queue_timeout') return finishTask('排队超时，请重新提交');
+        return finishTask({failed: '分析失败', timed_out: '分析超时', cancelled: '已取消'}[state.status] || '报告已删除');
+      }
+      const result = await fetch('/api/history/' + state.run_id);
+      if (result.status === 401) return location.replace('/login');
+      if (result.status === 404) {
+        remember(null);
+        return finishTask('报告已删除');
+      }
+      if (!result.ok) return retry();
+      const run = await result.json();
+      remember(null);
+      const label = {partial: '部分完成，请核对', insufficient: '数据不足', completed: '完成'}[state.status];
+      try { finishTask(label, run.json_data, run.report_md); }
+      catch (_) { finishTask('报告展示失败，请检查历史记录'); }
+    } catch (_) { retry(); }
+  }
+
+  async function stopAnalysis() {
+    if (signedIn) {
+      if (!running || !currentJobId) return;
+      const id = currentJobId;
+      dom.btnStop.disabled = true;
+      try {
+        const result = await fetch(`${taskRoot}/${id}/cancel`, {method: 'POST'});
+        if (result.status === 401) return location.replace('/login');
+        if (!result.ok) throw new Error('cancel');
+      } catch (_) {
+        if (running && currentJobId === id) {
+          dom.connectionLabel.textContent = '取消未确认，请重试';
+          dom.btnStop.disabled = false;
+        }
+      }
+      return;
+    }
     if (activeEventSource) {
       activeEventSource.close();
       activeEventSource = null;
     }
     // Tell server to reset the running flag
     const stopUrl = `/api/stop${currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : ''}`;
-    fetch(stopUrl).catch(() => {});
+    fetch(stopUrl, {method: 'POST'}).catch(() => {});
     running = false;
     stopTimer();
     setPhase('idle');
@@ -384,7 +634,7 @@ const App = (() => {
     buildRisks(wm);
 
     // Fact check
-    buildFactCheckPanel(wm.fact_check);
+    buildFactCheckPanel(wm.fact_check, wm.metadata?.narrative_audit);
 
   }
 
@@ -478,6 +728,7 @@ const App = (() => {
 
     dom.verdictBody.innerHTML = `
       <div class="verdict-summary" style="flex-direction:column">
+        ${synthesis.one_line_summary ? `<p>${esc(synthesis.one_line_summary)}</p>` : ''}
         ${entries}
         ${synthesis.core_insight ? `<p style="margin-top:var(--space-3);font-style:italic">${esc(synthesis.core_insight)}</p>` : ''}
       </div>
@@ -535,15 +786,20 @@ const App = (() => {
     ).join('');
   }
 
-  function buildFactCheckPanel(fc) {
-    if (!fc || fc.total_claims === 0) {
+  function buildFactCheckPanel(fc, audit) {
+    if (!fc?.total_claims && !audit?.checked) {
       if (dom.factcheckCard) dom.factcheckCard.style.display = 'none';
       return;
     }
     if (!dom.factcheckCard) return;
     dom.factcheckCard.style.display = 'block';
-    dom.factcheckSummary.textContent = `共核验 ${fc.total_claims} 项 | ✓ 通过 ${fc.verified_count} | ✗ 偏差 ${fc.mismatch_count} | 准确率 ${Math.round(fc.accuracy_pct * 100)}%`;
-    dom.factcheckList.innerHTML = (fc.claims || []).map(c => {
+    const structured = fc?.total_claims
+      ? `结构化指标通过 ${fc.verified_count}/${fc.total_claims} 项，偏差 ${fc.mismatch_count} 项，无法核验 ${fc.unverifiable_count} 项。`
+      : '';
+    const prose = audit?.checked
+      ? `正文规则检查 ${audit.checked} 项，数值一致 ${audit.consistent} 项，隐藏 ${audit.withheld} 处。定性判断未核验。` : '';
+    dom.factcheckSummary.textContent = structured + prose;
+    dom.factcheckList.innerHTML = (fc?.claims || []).map(c => {
       const icon = c.status === 'verified' ? '✓' : '✗';
       const cls = c.status === 'verified' ? 'fc-verified' : 'fc-mismatch';
       const actual = c.actual_value != null ? c.actual_value : 'N/A';
@@ -599,13 +855,13 @@ const App = (() => {
     const entry = industries[name] || {};
     if (msg) msg.textContent = '';
     metricsDiv.style.display = '';
-    actions.style.display = '';
+    actions.style.display = canEdit ? '' : 'none';
     metricsDiv.innerHTML = BM_METRICS.map(m => {
       const v = entry[m.key];
       const shown = v != null ? (m.pct ? (v * 100).toFixed(1) : v) : '';
       return `<div class="benchmark-row">
         <span class="benchmark-label">${esc(m.label)}</span>
-        <input class="input benchmark-input" data-key="${m.key}" value="${esc(shown)}"
+        <input class="input benchmark-input" data-key="${m.key}" ${canEdit ? '' : 'readonly'} value="${esc(shown)}"
                placeholder="N/A"${m.pct ? ' data-pct="1"' : ''}>
       </div>`;
     }).join('');
@@ -658,21 +914,21 @@ const App = (() => {
 
   /* ── Export ──────────────────────────────────────────────────────── */  function downloadMarkdown() {
     const a = document.createElement('a');
-    a.href = '/api/export/markdown' + (currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : '');
+    a.href = signedIn ? `${taskRoot}/${currentJobId}/export/markdown` : '/api/export/markdown' + (currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : '');
     a.download = '';
     a.click();
   }
 
   function downloadExcel() {
     const a = document.createElement('a');
-    a.href = '/api/export/excel' + (currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : '');
+    a.href = signedIn ? `${taskRoot}/${currentJobId}/export/excel` : '/api/export/excel' + (currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : '');
     a.download = '';
     a.click();
   }
 
   function downloadJSON() {
     const a = document.createElement('a');
-    a.href = '/api/export/json' + (currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : '');
+    a.href = signedIn ? `${taskRoot}/${currentJobId}/export/json` : '/api/export/json' + (currentJobId ? '?job_id=' + encodeURIComponent(currentJobId) : '');
     a.download = '';
     a.click();
   }
@@ -693,14 +949,6 @@ const App = (() => {
 
 // Auto-init
 document.addEventListener('DOMContentLoaded', () => App.init());
-document.addEventListener('DOMContentLoaded', () => App.loadBenchmarks());
-
-// Button handlers
-document.addEventListener('DOMContentLoaded', () => {
-  const dom = {
-    btnAnalyze: document.getElementById('btnAnalyze'),
-    btnStop: document.getElementById('btnStop'),
-  };
-  if (dom.btnAnalyze) dom.btnAnalyze.addEventListener('click', () => App.startAnalysis());
-  if (dom.btnStop) dom.btnStop.addEventListener('click', () => App.stopAnalysis());
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
 });

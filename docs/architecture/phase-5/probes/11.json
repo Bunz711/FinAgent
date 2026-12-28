@@ -1,0 +1,16 @@
+{
+  "question": "先列营收，再列基本每股收益。",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "revenue",
+      "eps"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 1248.84,
+  "calls": 1,
+  "tokens": 376,
+  "missing": 0
+}

@@ -1,0 +1,15 @@
+{
+  "question": "一股能分摊到多少基本收益？",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "eps"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 1455.88,
+  "calls": 1,
+  "tokens": 328,
+  "missing": 0
+}

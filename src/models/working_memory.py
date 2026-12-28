@@ -194,6 +194,12 @@ class AnalysisMetadata:
     temperature_b: float = 0.1
     data_completeness: float = 0.0              # from DataQualityReport
     fact_check_accuracy: float = 0.0            # from FactCheckReport
+    evidence: dict[str, dict] = field(default_factory=dict)
+    evidence_audit: dict[str, Any] = field(default_factory=dict)
+    research: dict[str, Any] = field(default_factory=dict)
+    narrative_audit: dict[str, Any] = field(default_factory=dict)
+    period_audit: dict[str, Any] = field(default_factory=dict)
+    missing_usage: int = 0
     total_tokens: int = 0
     elapsed_seconds: float = 0.0
 

@@ -9,12 +9,16 @@ from __future__ import annotations
 import json
 import os
 import pickle
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from threading import Semaphore
 from typing import Any, Callable, Optional
+
+from filelock import FileLock, Timeout
 
 # Rate limiting: 主数据流（三大报表/核心字段等）最多 4 并发，0.5s 间隔。
 # peers 财务抓取用独立 _PEER_SEMAPHORE(2)，避免多 job 冷启动时
@@ -40,26 +44,56 @@ def _cached_fetch(cache_key: str, fetch_fn: Callable, ttl: int | None = None):
     失败/异常不缓存（保留调用方的重试语义）。
     """
     effective_ttl = _AK_CACHE_TTL if ttl is None else ttl
-    if effective_ttl <= 0:
+    if _AK_CACHE_TTL <= 0 or effective_ttl <= 0:
+        return fetch_fn()
+    # Only public, raw provider responses belong here. No user input paths.
+    if not cache_key or "/" in cache_key or "\\" in cache_key or "\x00" in cache_key:
         return fetch_fn()
     path = _AK_CACHE_DIR / f"{cache_key}.pkl"
-    try:
-        if path.exists() and time.time() - path.stat().st_mtime < effective_ttl:
-            with open(path, "rb") as f:
-                return pickle.load(f)
-    except Exception as e:
-        print(f"[DataFetcher] 缓存读取失败（降级为直连）: {e}")
-    data = fetch_fn()
-    if data is not None:
+
+    def read():
         try:
-            os.makedirs(_AK_CACHE_DIR, exist_ok=True)
-            tmp_path = path.with_suffix(".pkl.tmp")
-            with open(tmp_path, "wb") as f:
-                pickle.dump(data, f)
-            os.replace(tmp_path, path)
-        except Exception as e:
-            print(f"[DataFetcher] 缓存写入失败（忽略）: {e}")
-    return data
+            if time.time() - path.stat().st_mtime < effective_ttl:
+                with path.open("rb") as f:
+                    return pickle.load(f)
+        except FileNotFoundError:
+            pass
+        except Exception:
+            print("[DataFetcher] 缓存无效，将重新获取")
+        return None
+
+    hit = read()
+    if hit is not None:
+        return hit
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        lock = FileLock(str(path) + ".lock", timeout=120)
+        lock.acquire()
+    except Timeout:
+        raise TimeoutError("行情缓存刷新超时") from None
+    except OSError:
+        return fetch_fn()
+    try:
+        # A different process may have refreshed the key while we waited.
+        hit = read()
+        if hit is not None:
+            return hit
+        data = fetch_fn()
+        if data is not None and not getattr(data, "empty", False):
+            tmp = None
+            try:
+                with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+                    tmp = Path(f.name)
+                    pickle.dump(data, f)
+                os.replace(tmp, path)
+            except Exception:
+                print("[DataFetcher] 缓存写入失败，保留本次数据")
+            finally:
+                if tmp:
+                    tmp.unlink(missing_ok=True)
+        return data
+    finally:
+        lock.release()
 
 
 def _rate_limited(fn: Callable, *args):
@@ -120,6 +154,8 @@ try:
 except Exception as _e:
     print(f"[DataFetcher] WARNING: akshare companyType 补丁应用失败（不影响其他功能）: {_e}")
 
+from src.data_fetcher.evidence import MONEY, provider_value
+from src.data_fetcher.period import fiscal_year
 from src.models.working_memory import (
     CoreFinancials,
     ExtractedData,
@@ -162,9 +198,11 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
     Returns:
         WorkingMemory with extracted_data populated
     """
-    if year is None:
+    automatic = year is None
+    if automatic:
         year = _detect_latest_year(stock_code)
         print(f"[DataFetcher] 自动检测到最新年报年份: {year}")
+    year = fiscal_year(year)
     wm = WorkingMemory()
     wm.report_meta = ReportMeta(
         stock_code=stock_code,
@@ -187,14 +225,15 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
                              "debt_ratio": None, "revenue_yoy": None}
         fetch_warnings: list[str] = []
 
+        core_records, cash_records = {}, {}
         with ThreadPoolExecutor(max_workers=6) as pool:
             futures: dict[str, Any] = {
-                "core": pool.submit(_rate_limited, _fetch_core_fields, stock_code, year),
+                "core": pool.submit(_rate_limited, _fetch_core_fields, stock_code, year, core_records),
                 "income": pool.submit(_rate_limited, _fetch_income_statement, stock_code, year),
                 "balance": pool.submit(_rate_limited, _fetch_balance_sheet, stock_code, year),
-                "cashflow": pool.submit(_rate_limited, _fetch_cash_flow, stock_code, year),
+                "cashflow": pool.submit(_rate_limited, _fetch_cash_flow, stock_code, year, cash_records),
                 "ratios": pool.submit(_rate_limited, _fetch_key_ratios, stock_code, year),
-                "historical": pool.submit(_rate_limited, _fetch_historical, stock_code),
+                "historical": pool.submit(_rate_limited, _fetch_historical, stock_code, year),
                 "industry": pool.submit(_rate_limited, _fetch_industry, stock_code),
             }
 
@@ -237,22 +276,10 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
             ed.peers = _fetch_peers(stock_code, ed.industry_name, year)
 
         from src.tools.calculator import compute_industry_median_from_peers, update_benchmark_config
-        from src.tools.calculator import load_benchmark_cache_info
 
         iname = ed.industry_name
-        if iname and iname != "未分类":
-            dynamic_benchmarks = compute_industry_median_from_peers(ed.peers)
-            cache_info = load_benchmark_cache_info()
-            if iname in cache_info and cache_info[iname].get("_metric_count", 0) > 0:
-                print(f"  [Memory] 行业知识缓存命中: '{iname}'")
-            elif dynamic_benchmarks:
-                print(f"  [Memory] 新行业发现: '{iname}'")
-            else:
-                print(f"  [Memory] 行业 '{iname}' 暂无同行数据")
-        else:
-            dynamic_benchmarks = {}
-            if not iname:
-                print(f"  [Memory] 行业未识别，跳过知识缓存")
+        dynamic_benchmarks = (compute_industry_median_from_peers(ed.peers)
+                              if iname and iname != "未分类" else {})
 
         ed.industry_avg_gross_margin = dynamic_benchmarks.get("gross_margin") or static_benchmarks.get("gross_margin")
         ed.industry_avg_net_margin = dynamic_benchmarks.get("net_margin") or static_benchmarks.get("net_margin")
@@ -260,13 +287,15 @@ def fetch_all(stock_code: str, year: Optional[str] = None) -> WorkingMemory:
         ed.industry_avg_debt_ratio = static_benchmarks.get("debt_ratio")
         ed.industry_avg_revenue_yoy = static_benchmarks.get("revenue_yoy")
 
-        if dynamic_benchmarks:
+        from src.settings import accounts_enabled
+        if automatic and dynamic_benchmarks and not accounts_enabled():
             try:
                 update_benchmark_config(iname, dynamic_benchmarks)
                 print(f"  [Memory] 行业 '{iname}' 基准值已保存到知识库")
             except Exception:
                 pass  # Non-critical, don't block the pipeline
 
+        wm.metadata.evidence = {**core_records, **cash_records}
         wm.extracted_data = ed
         if fetch_warnings:
             wm.checklist_warnings.extend(fetch_warnings)
@@ -437,9 +466,16 @@ def _safe_float(value: Any) -> Optional[float]:
         return None
 
 
-def _fetch_core_fields(stock_code: str, year: str) -> CoreFinancials:
+def _fetch_core_fields(stock_code: str, year: str, records=None) -> CoreFinancials:
     """Fetch the 12 core fields from akshare."""
     core = CoreFinancials()
+
+    def record(row, source, period, field, *names, is_pct=False):
+        value = _get_col(row, *names, is_pct=is_pct)
+        if value is not None and field in MONEY:
+            value /= 1e8
+        setattr(core, field, value)
+        provider_value(records, stock_code, field, row, names, period, source, value)
 
     try:
         # Use akshare's financial indicator interface
@@ -483,26 +519,21 @@ def _fetch_core_fields(stock_code: str, year: str) -> CoreFinancials:
 
         r = row.iloc[-1]
 
+        read = partial(record, r, "stock_financial_abstract_ths", target_date)
         # Map fields - try old + new akshare column names
         # 比率字段统一经 is_pct 归一化为小数（0-1），不再用 roe>1 特判
-        core.revenue = _get_col(r, "营业总收入")
-        core.net_profit = _get_col(r, "归属母公司净利润", "净利润")
-        core.roe = _get_col(r, "净资产收益率", is_pct=True)
-        core.eps = _get_col(r, "每股收益", "基本每股收益")
-        core.gross_margin = _get_col(r, "销售毛利率", is_pct=True)
-        core.net_margin = _get_col(r, "销售净利率", is_pct=True)
-        core.debt_ratio = _get_col(r, "资产负债率", is_pct=True)
+        read("revenue", "营业总收入")
+        read("net_profit", "归属母公司净利润", "净利润")
+        read("roe", "净资产收益率", is_pct=True)
+        read("eps", "每股收益", "基本每股收益")
+        read("gross_margin", "销售毛利率", is_pct=True)
+        read("net_margin", "销售净利率", is_pct=True)
+        read("debt_ratio", "资产负债率", is_pct=True)
         # 同比增速与市盈率（部分数据源提供；缺失保持 None，由维度层降级处理）
-        core.revenue_yoy = _get_col(r, "营业总收入同比增长率", "营业收入同比增长率", is_pct=True)
-        core.net_profit_yoy = _get_col(r, "归属母公司净利润同比增长率",
-                                       "归母净利润同比增长率", "净利润同比增长率", is_pct=True)
-        core.pe_ratio = _get_col(r, "市盈率", "市盈率(TTM)")
-
-        # Normalize to 亿元: values already converted from 亿 suffix by _safe_float
-        if core.revenue is not None:
-            core.revenue = core.revenue / 1e8
-        if core.net_profit is not None:
-            core.net_profit = core.net_profit / 1e8
+        read("revenue_yoy", "营业总收入同比增长率", "营业收入同比增长率", is_pct=True)
+        read("net_profit_yoy", "归属母公司净利润同比增长率",
+             "归母净利润同比增长率", "净利润同比增长率", is_pct=True)
+        read("pe_ratio", "市盈率", "市盈率(TTM)")
 
     except Exception as e:
         print(f"[DataFetcher] Core fields fetch warning: {e}")
@@ -518,14 +549,16 @@ def _fetch_core_fields(stock_code: str, year: str) -> CoreFinancials:
             # 按目标年限定最新一期，避免 iloc[-1] 取到次年报告期
             latest = _pick_latest_year_row(df2, year)
             if latest is not None:
+                period = str(latest[_find_date_column(df2)])[:10]
+                read = partial(record, latest, "stock_financial_analysis_indicator", period)
                 if core.gross_margin is None:
-                    core.gross_margin = _get_col(latest, "销售毛利率", "销售毛利率(%)", is_pct=True)
+                    read("gross_margin", "销售毛利率", "销售毛利率(%)", is_pct=True)
                 if core.net_margin is None:
-                    core.net_margin = _get_col(latest, "销售净利率", "销售净利率(%)", is_pct=True)
+                    read("net_margin", "销售净利率", "销售净利率(%)", is_pct=True)
                 if core.debt_ratio is None:
-                    core.debt_ratio = _get_col(latest, "资产负债率", "资产负债率(%)", is_pct=True)
+                    read("debt_ratio", "资产负债率", "资产负债率(%)", is_pct=True)
                 if core.current_ratio is None:
-                    core.current_ratio = _get_col(latest, "流动比率")
+                    read("current_ratio", "流动比率")
                 # Note: 每股经营现金流 is per-share, not total.
                 # Total OCF is fetched from cash_flow statement separately.
                 # roa is not part of CoreFinancials — it's in KeyRatios.
@@ -542,6 +575,7 @@ def _fetch_statement(
     source_name: str,
     field_map: list[tuple[str, tuple[str, ...]]],
     post_build: Optional[Callable] = None,
+    records=None,
 ) -> Optional[FinancialStatement]:
     """
     Generic financial statement fetcher.
@@ -585,6 +619,9 @@ def _fetch_statement(
         kwargs = {"year": year}
         for attr_name, col_names in field_map:
             kwargs[attr_name] = _f(*col_names)
+            if attr_name == "operating_cash_flow":
+                provider_value(records, stock_code, attr_name, r, col_names, str(r[date_col])[:10],
+                               source_name, kwargs[attr_name])
 
         stmt = FinancialStatement(**kwargs)
         if post_build:
@@ -654,21 +691,24 @@ def _fetch_balance_sheet(stock_code: str, year: str) -> Optional[FinancialStatem
     )
 
 
-def _fetch_cash_flow(stock_code: str, year: str) -> Optional[FinancialStatement]:
+def _fetch_cash_flow(stock_code: str, year: str, records=None) -> Optional[FinancialStatement]:
     """Fetch cash flow statement for the given year."""
     return _fetch_statement(
         stock_code, year,
         source_fn=ak.stock_cash_flow_sheet_by_report_em,
         source_name="stock_cash_flow_sheet_by_report_em",
         field_map=_CASH_FLOW_FIELD_MAP,
-        post_build=_cash_flow_post_build,
+        post_build=_cash_flow_post_build, records=records,
     )
 
 
 def _fetch_key_ratios(stock_code: str, year: str) -> Optional[KeyRatios]:
     """Fetch key financial ratios."""
     try:
-        df = ak.stock_financial_analysis_indicator(symbol=stock_code, start_year=year)
+        df = _cached_fetch(
+            f"analysis_indicator_{stock_code}_{year}",
+            lambda: ak.stock_financial_analysis_indicator(symbol=stock_code, start_year=year),
+        )
         if df is None or df.empty:
             return None
 
@@ -699,7 +739,7 @@ def _fetch_key_ratios(stock_code: str, year: str) -> Optional[KeyRatios]:
         return None
 
 
-def _fetch_historical(stock_code: str) -> tuple:
+def _fetch_historical(stock_code: str, year: str | None = None) -> tuple:
     """Fetch 4 years of historical data from stock_financial_abstract_ths.
 
     Returns (revenue, net_profit, roe, gross_margin, net_margin, debt_ratio).
@@ -726,13 +766,18 @@ def _fetch_historical(stock_code: str) -> tuple:
 
         h_rev, h_np, h_roe, h_gm, h_nm, h_dr = [], [], [], [], [], []
 
-        # 显式升序排序，保证 tail(4) 取到最近 4 个年报
-        df = df.sort_values(by=date_col, ascending=True)
-        annual_reports = df[df[date_col].astype(str).str.contains("-12-31", na=False)]
-        recent = annual_reports.tail(4)
+        # Filter the raw multi-year cache BEFORE truncation. Unbounded reads are
+        # retained only for source diagnostics and frozen benchmark fixtures.
+        dates = df[date_col].astype(str)
+        periods = dates.str.extract(r"^([1-9][0-9]{3})-12-31(?:[ T].*)?$", expand=False)
+        eligible = periods.notna()
+        if year is not None:
+            eligible &= periods <= fiscal_year(year)
+        recent = (df.assign(_period=periods).loc[eligible]
+                  .drop_duplicates("_period", keep="last").sort_values("_period").tail(4))
 
         for _, r in recent.iterrows():
-            yr = str(r[date_col])[:4]
+            yr = r["_period"]
             rev = _get_col(r, "营业总收入")
             np_ = _get_col(r, "归属母公司净利润", "净利润")
             # 比率统一经 is_pct 归一化为小数，与 core 量纲一致
@@ -853,6 +898,7 @@ def _fetch_peers(stock_code: str, industry_name: str, year: str) -> list[dict]:
                 continue
             peers.append({
                 "code": peer_code,
+                "year": year,
                 "name": peer_name,
                 "revenue": None,
                 "net_profit": None,

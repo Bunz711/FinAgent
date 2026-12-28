@@ -1,0 +1,15 @@
+{
+  "question": "2024年归母净利润多少亿元",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "net_profit"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 1402.56,
+  "calls": 1,
+  "tokens": 321,
+  "missing": 0
+}

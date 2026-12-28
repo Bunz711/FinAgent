@@ -256,6 +256,21 @@ def _sheet_fact_check(wb, wm: WorkingMemory):
             "", ""
         ], bold=True)
 
+    audit = wm.metadata.narrative_audit
+    if audit:
+        _write_row(ws, row+2, ["正文规则检查", audit["checked"], "数值一致", audit["consistent"],
+                               "隐藏条目", audit["withheld"]])
+        _write_header(ws, row+3, ["位置", "指标", "结果", "来源类型"])
+        for i, check in enumerate(audit["checks"], row+4):
+            _write_row(ws, i, [check["path"], check["field"], check["result"], check["source"]])
+        if repairs := audit.get("repairs"):
+            cursor = row+5+len(audit["checks"])
+            _write_header(ws, cursor, ["局部修复位置", "保留事实", "公式", "输入值（亿元）"])
+            for entry in repairs:
+                for fact in entry["facts"]:
+                    cursor += 1
+                    operands = ", ".join(f"{x['field']}@{x['year']}={x['value']}" for x in fact["inputs"])
+                    _write_row(ws, cursor, [entry["path"],fact["statement"],fact["formula"],operands])
     _auto_width(ws)
 
 

@@ -1,0 +1,557 @@
+{
+  "commit": "817063436675ea874f82aeeddc5cc6261c1290ad",
+  "input": "evals.evidence.linked_sample(\"600519\", 2024)",
+  "mode": "DeepSeek streaming",
+  "seconds": 23.377,
+  "calls": 10,
+  "provider_tokens": 28960,
+  "tracer_tokens": 28960,
+  "result_tokens": 28960,
+  "cost": null,
+  "request_usage": [
+    {
+      "model": "deepseek-flash",
+      "http": 200,
+      "tokens": 1128,
+      "prompt_tokens": 539,
+      "completion_tokens": 589,
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 283,
+      "first_content_s": 2.444
+    },
+    {
+      "model": "deepseek-flash",
+      "http": 200,
+      "tokens": 2396,
+      "prompt_tokens": 2062,
+      "completion_tokens": 334,
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 1294,
+      "first_content_s": null
+    },
+    {
+      "model": "deepseek-flash",
+      "http": 200,
+      "tokens": 1411,
+      "prompt_tokens": 678,
+      "completion_tokens": 733,
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 294,
+      "first_content_s": 2.809
+    },
+    {
+      "model": "deepseek-flash",
+      "http": 200,
+      "tokens": 2071,
+      "prompt_tokens": 661,
+      "completion_tokens": 1410,
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 277,
+      "first_content_s": 5.285
+    },
+    {
+      "model": "deepseek-flash",
+      "http": 200,
+      "tokens": 2673,
+      "prompt_tokens": 2125,
+      "completion_tokens": 548,
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 1357,
+      "first_content_s": 1.32
+    },
+    {
+      "model": "deepseek-flash",
+      "http": 200,
+      "tokens": 3041,
+      "prompt_tokens": 2647,
+      "completion_tokens": 394,
+      "prompt_cache_hit_tokens": 2304,
+      "prompt_cache_miss_tokens": 343,
+      "first_content_s": null
+    },
+    {
+      "model": "deepseek-flash",
+      "http": 200,
+      "tokens": 3575,
+      "prompt_tokens": 3378,
+      "completion_tokens": 197,
+      "prompt_cache_hit_tokens": 2560,
+      "prompt_cache_miss_tokens": 818,
+      "first_content_s": null
+    },
+    {
+      "model": "deepseek-flash",
+      "http": 200,
+      "tokens": 4973,
+      "prompt_tokens": 3761,
+      "completion_tokens": 1212,
+      "prompt_cache_hit_tokens": 3456,
+      "prompt_cache_miss_tokens": 305,
+      "first_content_s": 7.479
+    },
+    {
+      "model": "deepseek-flash",
+      "http": 200,
+      "tokens": 4035,
+      "prompt_tokens": 3083,
+      "completion_tokens": 952,
+      "prompt_cache_hit_tokens": 2944,
+      "prompt_cache_miss_tokens": 139,
+      "first_content_s": 8.369
+    },
+    {
+      "model": "deepseek-flash",
+      "http": 200,
+      "tokens": 3657,
+      "prompt_tokens": 1723,
+      "completion_tokens": 1934,
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 1467,
+      "first_content_s": 16.602
+    }
+  ],
+  "structured": {
+    "total_claims": 11,
+    "verified_count": 11,
+    "mismatch_count": 0,
+    "unverifiable_count": 0,
+    "accuracy_pct": 1.0
+  },
+  "audit": {
+    "checked": 70,
+    "consistent": 28,
+    "withheld": 34,
+    "sentences": 98,
+    "checks": [
+      {
+        "path": "operational_efficiency.summary#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "financial_health.summary#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "financial_health.key_findings[0]#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "financial_health.key_findings[1]#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "valuation.summary#1",
+        "field": "eps",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "valuation.summary#1",
+        "field": "roe",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "valuation.summary#1",
+        "field": "net_profit_yoy",
+        "result": "consistent",
+        "source": "derived"
+      },
+      {
+        "path": "valuation.key_findings[1]#0",
+        "field": "eps",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "valuation.key_findings[2]#0",
+        "field": "roe",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "valuation.key_findings[3]#0",
+        "field": "net_profit",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "valuation.key_findings[3]#0",
+        "field": "net_profit_yoy",
+        "result": "consistent",
+        "source": "derived"
+      },
+      {
+        "path": "valuation.key_findings[3]#1",
+        "field": null,
+        "result": "wrong_period",
+        "source": null
+      },
+      {
+        "path": "valuation.risk_flags[2]#0",
+        "field": null,
+        "result": "wrong_period",
+        "source": null
+      },
+      {
+        "path": "growth.summary#0",
+        "field": "revenue",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "growth.summary#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "growth.summary#0",
+        "field": "net_profit",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "growth.summary#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "growth.summary#1",
+        "field": null,
+        "result": "wrong_period",
+        "source": null
+      },
+      {
+        "path": "growth.key_findings[0]#0",
+        "field": "revenue_yoy",
+        "result": "consistent",
+        "source": "derived"
+      },
+      {
+        "path": "growth.key_findings[0]#0",
+        "field": "revenue",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "growth.key_findings[0]#1",
+        "field": null,
+        "result": "unsupported_context",
+        "source": null
+      },
+      {
+        "path": "growth.key_findings[1]#0",
+        "field": null,
+        "result": "unsupported_context",
+        "source": null
+      },
+      {
+        "path": "growth.key_findings[1]#1",
+        "field": null,
+        "result": "unsupported_context",
+        "source": null
+      },
+      {
+        "path": "growth.key_findings[2]#0",
+        "field": null,
+        "result": "wrong_period",
+        "source": null
+      },
+      {
+        "path": "growth.key_findings[3]#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "growth.key_findings[3]#0",
+        "field": "revenue_yoy",
+        "result": "consistent",
+        "source": "derived"
+      },
+      {
+        "path": "growth.key_findings[3]#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "growth.key_findings[4]#0",
+        "field": null,
+        "result": "unsupported_context",
+        "source": null
+      },
+      {
+        "path": "growth.risk_flags[0]#0",
+        "field": null,
+        "result": "wrong_period",
+        "source": null
+      },
+      {
+        "path": "growth.risk_flags[1]#0",
+        "field": null,
+        "result": "unsupported_context",
+        "source": null
+      },
+      {
+        "path": "growth.risk_flags[2]#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "growth.risk_flags[2]#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "growth.key_metrics[0].assessment#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "growth.key_metrics[1].assessment#0",
+        "field": null,
+        "result": "wrong_period",
+        "source": null
+      },
+      {
+        "path": "growth.key_metrics[2].assessment#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "growth.key_metrics[3].assessment#0",
+        "field": null,
+        "result": "wrong_period",
+        "source": null
+      },
+      {
+        "path": "profitability.summary#0",
+        "field": "roe",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "profitability.summary#1",
+        "field": "operating_cash_flow",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "profitability.summary#1",
+        "field": "net_profit",
+        "result": "unsupported_relation",
+        "source": "document"
+      },
+      {
+        "path": "profitability.summary#1",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "profitability.key_findings[0]#0",
+        "field": "roe",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "profitability.key_findings[1]#0",
+        "field": "operating_cash_flow",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "profitability.key_findings[1]#0",
+        "field": "net_profit",
+        "result": "unsupported_relation",
+        "source": "document"
+      },
+      {
+        "path": "profitability.key_findings[1]#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "profitability.key_findings[1]#0",
+        "field": "net_profit",
+        "result": "unsupported_unit",
+        "source": "document"
+      },
+      {
+        "path": "profitability.key_findings[2]#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "profitability.risk_flags[1]#0",
+        "field": null,
+        "result": "unsupported_context",
+        "source": null
+      },
+      {
+        "path": "profitability.key_metrics[1].assessment#0",
+        "field": "net_profit",
+        "result": "unsupported_relation",
+        "source": "document"
+      },
+      {
+        "path": "synthesis.one_line_summary#0",
+        "field": "revenue_yoy",
+        "result": "consistent",
+        "source": "derived"
+      },
+      {
+        "path": "synthesis.one_line_summary#0",
+        "field": "roe",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "synthesis.core_insight#0",
+        "field": "roe",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "synthesis.core_insight#1",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "synthesis.core_insight#1",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "synthesis.core_insight#4",
+        "field": "pe_ratio",
+        "result": "unsupported_unit",
+        "source": "core"
+      },
+      {
+        "path": "synthesis.key_strengths[0]#0",
+        "field": "revenue_yoy",
+        "result": "consistent",
+        "source": "derived"
+      },
+      {
+        "path": "synthesis.key_strengths[0]#0",
+        "field": "revenue",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "synthesis.key_strengths[1]#0",
+        "field": "roe",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "synthesis.key_strengths[2]#0",
+        "field": "net_profit",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "synthesis.key_strengths[2]#0",
+        "field": "net_profit_yoy",
+        "result": "consistent",
+        "source": "derived"
+      },
+      {
+        "path": "synthesis.key_strengths[2]#0",
+        "field": "eps",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "synthesis.key_weaknesses[0]#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "synthesis.key_weaknesses[1]#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "synthesis.ranked_risks[0].risk#0",
+        "field": "roe",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "synthesis.ranked_risks[2].risk#1",
+        "field": "eps",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "synthesis.ranked_risks[2].risk#1",
+        "field": "roe",
+        "result": "consistent",
+        "source": "document"
+      },
+      {
+        "path": "synthesis.ranked_risks[3].risk#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "synthesis.ranked_risks[4].risk#0",
+        "field": null,
+        "result": "unsupported_context",
+        "source": null
+      },
+      {
+        "path": "synthesis.ranked_risks[4].risk#1",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "synthesis.ranked_risks[5].risk#0",
+        "field": null,
+        "result": "ambiguous_metric",
+        "source": null
+      },
+      {
+        "path": "synthesis.ranked_risks[5].risk#0",
+        "field": "roe",
+        "result": "mismatch",
+        "source": "document"
+      }
+    ]
+  },
+  "warnings": [
+    "正文有 34 处数字未通过核验，已隐藏相关内容。"
+  ],
+  "breakdown": {
+    "prompt_tokens": 20657,
+    "completion_tokens": 8303,
+    "prompt_cache_hit_tokens": 14080,
+    "prompt_cache_miss_tokens": 6577
+  }
+}

@@ -1,0 +1,13 @@
+**
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!migrations/
+!migrations/**/*.py
+!src/
+!src/**/*.py
+!web/
+!web/**/*.py
+!web/**/*.js
+!web/**/*.css
+!web/*.html

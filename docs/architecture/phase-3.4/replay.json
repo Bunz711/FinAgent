@@ -1,0 +1,459 @@
+{
+  "totals": {
+    "sentences": 2611,
+    "withheld": 1277,
+    "summary_replaced": 20,
+    "affected_runs": 27,
+    "results": {
+      "ambiguous_metric": 1367,
+      "unsupported_context": 194,
+      "consistent": 683,
+      "wrong_period": 238,
+      "missing_source": 65,
+      "unsupported_relation": 71,
+      "unsupported_unit": 116,
+      "unsupported_change": 34,
+      "mismatch": 68
+    }
+  },
+  "rows": [
+    {
+      "run": "000333-2023-1",
+      "sentences": 98,
+      "withheld": 49,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 60,
+        "unsupported_context": 13,
+        "consistent": 28,
+        "wrong_period": 2,
+        "missing_source": 5,
+        "unsupported_relation": 5,
+        "unsupported_unit": 1,
+        "unsupported_change": 1,
+        "mismatch": 1
+      }
+    },
+    {
+      "run": "000333-2023-2",
+      "sentences": 105,
+      "withheld": 50,
+      "summary_replaced": false,
+      "results": {
+        "ambiguous_metric": 54,
+        "consistent": 21,
+        "unsupported_relation": 1,
+        "unsupported_context": 11,
+        "wrong_period": 4,
+        "unsupported_unit": 2,
+        "mismatch": 3,
+        "missing_source": 6
+      }
+    },
+    {
+      "run": "000333-2023-3",
+      "sentences": 89,
+      "withheld": 39,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 48,
+        "consistent": 23,
+        "wrong_period": 3,
+        "unsupported_context": 9,
+        "unsupported_unit": 4,
+        "unsupported_relation": 1,
+        "missing_source": 1,
+        "mismatch": 1
+      }
+    },
+    {
+      "run": "000333-2024-1",
+      "sentences": 97,
+      "withheld": 51,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 52,
+        "consistent": 23,
+        "unsupported_unit": 6,
+        "unsupported_relation": 4,
+        "missing_source": 4,
+        "wrong_period": 7,
+        "unsupported_context": 8,
+        "mismatch": 4
+      }
+    },
+    {
+      "run": "000333-2024-2",
+      "sentences": 97,
+      "withheld": 52,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 52,
+        "unsupported_context": 12,
+        "consistent": 24,
+        "unsupported_relation": 2,
+        "wrong_period": 7,
+        "unsupported_unit": 6,
+        "mismatch": 2,
+        "missing_source": 2,
+        "unsupported_change": 1
+      }
+    },
+    {
+      "run": "000333-2024-3",
+      "sentences": 96,
+      "withheld": 55,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 58,
+        "consistent": 25,
+        "unsupported_context": 3,
+        "mismatch": 6,
+        "wrong_period": 9,
+        "unsupported_unit": 8,
+        "missing_source": 2,
+        "unsupported_relation": 4,
+        "unsupported_change": 3
+      }
+    },
+    {
+      "run": "000651-2023-1",
+      "sentences": 100,
+      "withheld": 46,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 60,
+        "consistent": 26,
+        "mismatch": 4,
+        "wrong_period": 6,
+        "missing_source": 3,
+        "unsupported_change": 3,
+        "unsupported_context": 8,
+        "unsupported_unit": 1
+      }
+    },
+    {
+      "run": "000651-2023-2",
+      "sentences": 95,
+      "withheld": 44,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 47,
+        "consistent": 26,
+        "unsupported_context": 8,
+        "wrong_period": 9,
+        "missing_source": 2,
+        "unsupported_unit": 3,
+        "unsupported_change": 1,
+        "mismatch": 1
+      }
+    },
+    {
+      "run": "000651-2023-3",
+      "sentences": 99,
+      "withheld": 47,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 54,
+        "consistent": 25,
+        "unsupported_context": 9,
+        "unsupported_unit": 2,
+        "wrong_period": 6,
+        "unsupported_change": 3,
+        "mismatch": 1,
+        "missing_source": 3,
+        "unsupported_relation": 2
+      }
+    },
+    {
+      "run": "000651-2024-1",
+      "sentences": 90,
+      "withheld": 35,
+      "summary_replaced": false,
+      "results": {
+        "ambiguous_metric": 22,
+        "consistent": 24,
+        "wrong_period": 14,
+        "unsupported_relation": 2,
+        "unsupported_unit": 2,
+        "unsupported_context": 4,
+        "mismatch": 1
+      }
+    },
+    {
+      "run": "000651-2024-2",
+      "sentences": 94,
+      "withheld": 47,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 40,
+        "consistent": 26,
+        "wrong_period": 14,
+        "unsupported_relation": 2,
+        "missing_source": 1,
+        "unsupported_unit": 8,
+        "unsupported_context": 4,
+        "mismatch": 1,
+        "unsupported_change": 2
+      }
+    },
+    {
+      "run": "000651-2024-3",
+      "sentences": 104,
+      "withheld": 60,
+      "summary_replaced": false,
+      "results": {
+        "ambiguous_metric": 50,
+        "consistent": 24,
+        "wrong_period": 15,
+        "unsupported_unit": 7,
+        "mismatch": 2,
+        "missing_source": 2,
+        "unsupported_relation": 8,
+        "unsupported_context": 8
+      }
+    },
+    {
+      "run": "002594-2023-1",
+      "sentences": 95,
+      "withheld": 44,
+      "summary_replaced": true,
+      "results": {
+        "consistent": 25,
+        "ambiguous_metric": 52,
+        "unsupported_unit": 6,
+        "wrong_period": 5,
+        "unsupported_context": 7,
+        "missing_source": 2,
+        "unsupported_change": 1,
+        "mismatch": 1
+      }
+    },
+    {
+      "run": "002594-2023-2",
+      "sentences": 102,
+      "withheld": 49,
+      "summary_replaced": true,
+      "results": {
+        "wrong_period": 12,
+        "unsupported_context": 4,
+        "consistent": 29,
+        "ambiguous_metric": 53,
+        "unsupported_relation": 3,
+        "unsupported_unit": 5,
+        "unsupported_change": 3,
+        "missing_source": 5
+      }
+    },
+    {
+      "run": "002594-2023-3",
+      "sentences": 104,
+      "withheld": 53,
+      "summary_replaced": false,
+      "results": {
+        "consistent": 31,
+        "ambiguous_metric": 66,
+        "wrong_period": 8,
+        "missing_source": 6,
+        "unsupported_relation": 2,
+        "unsupported_context": 4,
+        "unsupported_change": 1,
+        "unsupported_unit": 5,
+        "mismatch": 3
+      }
+    },
+    {
+      "run": "002594-2024-1",
+      "sentences": 103,
+      "withheld": 47,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 55,
+        "unsupported_context": 12,
+        "consistent": 26,
+        "wrong_period": 11,
+        "unsupported_unit": 6,
+        "mismatch": 2,
+        "unsupported_relation": 3,
+        "missing_source": 2
+      }
+    },
+    {
+      "run": "002594-2024-2",
+      "sentences": 102,
+      "withheld": 43,
+      "summary_replaced": false,
+      "results": {
+        "ambiguous_metric": 32,
+        "consistent": 25,
+        "wrong_period": 11,
+        "unsupported_unit": 7,
+        "unsupported_context": 4,
+        "unsupported_relation": 4,
+        "mismatch": 3
+      }
+    },
+    {
+      "run": "002594-2024-3",
+      "sentences": 93,
+      "withheld": 52,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 50,
+        "consistent": 22,
+        "unsupported_unit": 2,
+        "mismatch": 4,
+        "wrong_period": 12,
+        "missing_source": 1,
+        "unsupported_change": 2,
+        "unsupported_context": 9,
+        "unsupported_relation": 2
+      }
+    },
+    {
+      "run": "600519-2023-1",
+      "sentences": 105,
+      "withheld": 52,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 68,
+        "consistent": 26,
+        "wrong_period": 6,
+        "unsupported_relation": 6,
+        "mismatch": 5,
+        "missing_source": 5,
+        "unsupported_context": 10,
+        "unsupported_unit": 3
+      }
+    },
+    {
+      "run": "600519-2023-2",
+      "sentences": 93,
+      "withheld": 48,
+      "summary_replaced": false,
+      "results": {
+        "ambiguous_metric": 71,
+        "consistent": 31,
+        "wrong_period": 1,
+        "unsupported_unit": 1,
+        "unsupported_change": 1,
+        "unsupported_context": 8,
+        "unsupported_relation": 4,
+        "missing_source": 2,
+        "mismatch": 2
+      }
+    },
+    {
+      "run": "600519-2023-3",
+      "sentences": 91,
+      "withheld": 34,
+      "summary_replaced": false,
+      "results": {
+        "ambiguous_metric": 38,
+        "consistent": 30,
+        "wrong_period": 5,
+        "unsupported_relation": 4,
+        "unsupported_context": 6,
+        "missing_source": 2,
+        "unsupported_unit": 2
+      }
+    },
+    {
+      "run": "600519-2024-1",
+      "sentences": 96,
+      "withheld": 47,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 42,
+        "consistent": 23,
+        "unsupported_unit": 5,
+        "missing_source": 2,
+        "wrong_period": 12,
+        "unsupported_relation": 1,
+        "unsupported_context": 9
+      }
+    },
+    {
+      "run": "600519-2024-2",
+      "sentences": 94,
+      "withheld": 43,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 50,
+        "consistent": 25,
+        "mismatch": 4,
+        "wrong_period": 11,
+        "unsupported_context": 7,
+        "unsupported_relation": 1,
+        "unsupported_unit": 4
+      }
+    },
+    {
+      "run": "600519-2024-3",
+      "sentences": 91,
+      "withheld": 44,
+      "summary_replaced": true,
+      "results": {
+        "unsupported_context": 4,
+        "ambiguous_metric": 42,
+        "consistent": 25,
+        "wrong_period": 14,
+        "unsupported_unit": 6,
+        "missing_source": 1,
+        "unsupported_change": 2,
+        "mismatch": 5,
+        "unsupported_relation": 3
+      }
+    },
+    {
+      "run": "600690-2024-1",
+      "sentences": 87,
+      "withheld": 50,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 60,
+        "consistent": 18,
+        "mismatch": 3,
+        "missing_source": 2,
+        "wrong_period": 13,
+        "unsupported_unit": 6,
+        "unsupported_context": 3,
+        "unsupported_relation": 2,
+        "unsupported_change": 4
+      }
+    },
+    {
+      "run": "600690-2024-2",
+      "sentences": 90,
+      "withheld": 40,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 36,
+        "unsupported_unit": 3,
+        "consistent": 33,
+        "mismatch": 3,
+        "unsupported_context": 5,
+        "wrong_period": 9,
+        "unsupported_change": 5,
+        "unsupported_relation": 3
+      }
+    },
+    {
+      "run": "600690-2024-3",
+      "sentences": 101,
+      "withheld": 56,
+      "summary_replaced": true,
+      "results": {
+        "ambiguous_metric": 55,
+        "unsupported_context": 5,
+        "consistent": 19,
+        "wrong_period": 12,
+        "unsupported_unit": 5,
+        "missing_source": 4,
+        "unsupported_relation": 2,
+        "mismatch": 6,
+        "unsupported_change": 1
+      }
+    }
+  ]
+}

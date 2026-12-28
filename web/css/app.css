@@ -1196,3 +1196,18 @@ body {
   padding: 0 var(--space-3);
   font-size: var(--text-xs);
 }
+
+body.login-page { display:grid; place-items:center; min-height:100dvh; overflow:auto;
+  background:var(--color-page); padding:24px; }
+.login-box { width:min(100%, 386px); padding:36px; background:var(--color-surface);
+  border:1px solid var(--color-border); border-radius:15px; box-shadow:0 12px 40px #1a1f3609; }
+.login-box h1 { margin:30px 0 22px; font-size:22px; letter-spacing:-.02em; }
+.login-box label { display:block; margin-top:16px; font-size:14px; color:var(--color-text-secondary); }
+.login-box input { display:block; margin-top:7px; width:100%; }
+.login-box button { width:100%; }
+.login-help { font-size:13px; text-align:center; color:var(--color-text-secondary); margin:18px 0 0; }
+#loginMessage { font-size:13px; color:var(--color-vermillion); min-height:22px; margin:8px 0; }
+#logoutButton[hidden], #benchmarkActions[hidden] { display:none !important; }
+
+#questionBox[hidden], #reportPanel > [hidden] { display: none !important; }
+#briefText { padding: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.8; }

@@ -1,0 +1,869 @@
+{
+  "dev": {
+    "n": 18,
+    "core": 18,
+    "structure": 18,
+    "numeric": 72,
+    "pe": 18,
+    "median_s": 17.017000000000003,
+    "p95_s": 20.909,
+    "first_s": 0.995,
+    "input": 340802,
+    "cached": 245888,
+    "output": 154060,
+    "reasoning": 50329,
+    "total": 494862,
+    "cny": 0.71607176,
+    "calls": 165,
+    "cost_per_core_pass": 0.039781764444444444
+  },
+  "test": {
+    "n": 9,
+    "core": 9,
+    "structure": 9,
+    "numeric": 36,
+    "pe": 9,
+    "median_s": 16.513,
+    "p95_s": 21.979,
+    "first_s": 0.979,
+    "input": 169845,
+    "cached": 119808,
+    "output": 82253,
+    "reasoning": 28538,
+    "total": 252098,
+    "cny": 0.38144516,
+    "calls": 82,
+    "cost_per_core_pass": 0.042382795555555554
+  },
+  "review": {
+    "passed": 4,
+    "flags": [
+      2,
+      1,
+      3
+    ]
+  },
+  "all": {
+    "n": 27,
+    "core": 27,
+    "structure": 27,
+    "numeric": 108,
+    "pe": 27,
+    "median_s": 16.69,
+    "p95_s": 21.649,
+    "first_s": 0.979,
+    "input": 510647,
+    "cached": 365696,
+    "output": 236313,
+    "reasoning": 78867,
+    "total": 746960,
+    "cny": 1.09751692,
+    "calls": 247,
+    "cost_per_core_pass": 0.04064877481481481
+  },
+  "groups": [
+    {
+      "case": "600519-2023",
+      "split": "dev",
+      "passed": 3,
+      "cv": 0.0883675807719181,
+      "sentiments": [
+        "positive",
+        "cautious",
+        "positive"
+      ]
+    },
+    {
+      "case": "600519-2024",
+      "split": "dev",
+      "passed": 3,
+      "cv": 0.07357667261002472,
+      "sentiments": [
+        "positive",
+        "positive",
+        "positive"
+      ]
+    },
+    {
+      "case": "000333-2023",
+      "split": "dev",
+      "passed": 3,
+      "cv": 0.1190189201384936,
+      "sentiments": [
+        "cautious",
+        "cautious",
+        "cautious"
+      ]
+    },
+    {
+      "case": "000333-2024",
+      "split": "dev",
+      "passed": 3,
+      "cv": 0.13662392137876386,
+      "sentiments": [
+        "cautious",
+        "cautious",
+        "cautious"
+      ]
+    },
+    {
+      "case": "002594-2023",
+      "split": "dev",
+      "passed": 3,
+      "cv": 0.15663660336443605,
+      "sentiments": [
+        "cautious",
+        "positive",
+        "cautious"
+      ]
+    },
+    {
+      "case": "002594-2024",
+      "split": "dev",
+      "passed": 3,
+      "cv": 0.0251036786051613,
+      "sentiments": [
+        "cautious",
+        "cautious",
+        "cautious"
+      ]
+    },
+    {
+      "case": "000651-2023",
+      "split": "test",
+      "passed": 3,
+      "cv": 0.1274914785340798,
+      "sentiments": [
+        "cautious",
+        "cautious",
+        "cautious"
+      ]
+    },
+    {
+      "case": "000651-2024",
+      "split": "test",
+      "passed": 3,
+      "cv": 0.07041365051108975,
+      "sentiments": [
+        "cautious",
+        "cautious",
+        "cautious"
+      ]
+    },
+    {
+      "case": "600690-2024",
+      "split": "test",
+      "passed": 3,
+      "cv": 0.07005640152456862,
+      "sentiments": [
+        "cautious",
+        "cautious",
+        "cautious"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "key": "600519-2023-1",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "positive",
+      "report": "600519-2023-1",
+      "seconds": 18.889,
+      "calls": 8,
+      "first_content_s": 0.948,
+      "input": 14746,
+      "cached": 9984,
+      "output": 8809,
+      "total": 23555,
+      "reasoning": 3257,
+      "cny": 0.04019768
+    },
+    {
+      "key": "600519-2023-2",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "600519-2023-2",
+      "seconds": 17.952,
+      "calls": 9,
+      "first_content_s": 1.778,
+      "input": 18825,
+      "cached": 13824,
+      "output": 8981,
+      "total": 27806,
+      "reasoning": 3194,
+      "cny": 0.04120148
+    },
+    {
+      "key": "600519-2023-3",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "positive",
+      "report": "600519-2023-3",
+      "seconds": 14.394,
+      "calls": 8,
+      "first_content_s": 0.667,
+      "input": 14836,
+      "cached": 10112,
+      "output": 8024,
+      "total": 22860,
+      "reasoning": 2888,
+      "cny": 0.03702224
+    },
+    {
+      "key": "600519-2024-1",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "positive",
+      "report": "600519-2024-1",
+      "seconds": 18.495,
+      "calls": 9,
+      "first_content_s": 0.803,
+      "input": 19025,
+      "cached": 13568,
+      "output": 8874,
+      "total": 27899,
+      "reasoning": 3071,
+      "cny": 0.04122436
+    },
+    {
+      "key": "600519-2024-2",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "positive",
+      "report": "600519-2024-2",
+      "seconds": 20.188,
+      "calls": 10,
+      "first_content_s": 0.734,
+      "input": 23457,
+      "cached": 17792,
+      "output": 9972,
+      "total": 33429,
+      "reasoning": 4000,
+      "cny": 0.04590884
+    },
+    {
+      "key": "600519-2024-3",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "positive",
+      "report": "600519-2024-3",
+      "seconds": 12.792,
+      "calls": 10,
+      "first_content_s": 0.666,
+      "input": 22851,
+      "cached": 17408,
+      "output": 7882,
+      "total": 30733,
+      "reasoning": 2130,
+      "cny": 0.037319160000000004
+    },
+    {
+      "key": "000333-2023-1",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000333-2023-1",
+      "seconds": 17.109,
+      "calls": 8,
+      "first_content_s": 1.331,
+      "input": 14294,
+      "cached": 9856,
+      "output": 8022,
+      "total": 22316,
+      "reasoning": 2801,
+      "cny": 0.036723120000000005
+    },
+    {
+      "key": "000333-2023-2",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000333-2023-2",
+      "seconds": 14.531,
+      "calls": 10,
+      "first_content_s": 1.042,
+      "input": 20606,
+      "cached": 15488,
+      "output": 7723,
+      "total": 28329,
+      "reasoning": 2116,
+      "cny": 0.03631975999999999
+    },
+    {
+      "key": "000333-2023-3",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000333-2023-3",
+      "seconds": 16.925,
+      "calls": 10,
+      "first_content_s": 1.25,
+      "input": 20843,
+      "cached": 15232,
+      "output": 8783,
+      "total": 29626,
+      "reasoning": 2920,
+      "cny": 0.041047639999999996
+    },
+    {
+      "key": "000333-2024-1",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000333-2024-1",
+      "seconds": 14.585,
+      "calls": 9,
+      "first_content_s": 1.467,
+      "input": 18525,
+      "cached": 13312,
+      "output": 8523,
+      "total": 27048,
+      "reasoning": 2669,
+      "cny": 0.03957124000000001
+    },
+    {
+      "key": "000333-2024-2",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000333-2024-2",
+      "seconds": 19.871,
+      "calls": 9,
+      "first_content_s": 1.128,
+      "input": 18717,
+      "cached": 13440,
+      "output": 9270,
+      "total": 27987,
+      "reasoning": 3575,
+      "cny": 0.042625800000000005
+    },
+    {
+      "key": "000333-2024-3",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000333-2024-3",
+      "seconds": 17.256,
+      "calls": 12,
+      "first_content_s": 0.588,
+      "input": 27717,
+      "cached": 20864,
+      "output": 8587,
+      "total": 36304,
+      "reasoning": 2657,
+      "cny": 0.04161828
+    },
+    {
+      "key": "002594-2023-1",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "002594-2023-1",
+      "seconds": 12.101,
+      "calls": 8,
+      "first_content_s": 1.612,
+      "input": 14929,
+      "cached": 9984,
+      "output": 7662,
+      "total": 22591,
+      "reasoning": 2320,
+      "cny": 0.03579268
+    },
+    {
+      "key": "002594-2023-2",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "positive",
+      "report": "002594-2023-2",
+      "seconds": 16.473,
+      "calls": 8,
+      "first_content_s": 0.803,
+      "input": 15008,
+      "cached": 9984,
+      "output": 8537,
+      "total": 23545,
+      "reasoning": 2595,
+      "cny": 0.03937168
+    },
+    {
+      "key": "002594-2023-3",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "002594-2023-3",
+      "seconds": 20.909,
+      "calls": 10,
+      "first_content_s": 1.531,
+      "input": 21885,
+      "cached": 15616,
+      "output": 9758,
+      "total": 31643,
+      "reasoning": 2342,
+      "cny": 0.04561332
+    },
+    {
+      "key": "002594-2024-1",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "002594-2024-1",
+      "seconds": 20.44,
+      "calls": 9,
+      "first_content_s": 0.743,
+      "input": 18062,
+      "cached": 13056,
+      "output": 9206,
+      "total": 27268,
+      "reasoning": 3325,
+      "cny": 0.042091119999999996
+    },
+    {
+      "key": "002594-2024-2",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "002594-2024-2",
+      "seconds": 12.295,
+      "calls": 9,
+      "first_content_s": 1.117,
+      "input": 18207,
+      "cached": 13312,
+      "output": 7455,
+      "total": 25662,
+      "reasoning": 2171,
+      "cny": 0.034981240000000004
+    },
+    {
+      "key": "002594-2024-3",
+      "split": "dev",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "002594-2024-3",
+      "seconds": 13.673,
+      "calls": 9,
+      "first_content_s": 0.702,
+      "input": 18269,
+      "cached": 13056,
+      "output": 7992,
+      "total": 26261,
+      "reasoning": 2298,
+      "cny": 0.037442119999999995
+    },
+    {
+      "key": "000651-2023-1",
+      "split": "test",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000651-2023-1",
+      "seconds": 21.649,
+      "calls": 10,
+      "first_content_s": 0.436,
+      "input": 21292,
+      "cached": 14336,
+      "output": 10511,
+      "total": 31803,
+      "reasoning": 3805,
+      "cny": 0.04928672,
+      "flags": [
+        false,
+        false,
+        false
+      ],
+      "review_pass": true
+    },
+    {
+      "key": "000651-2023-2",
+      "split": "test",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000651-2023-2",
+      "seconds": 16.391,
+      "calls": 8,
+      "first_content_s": 0.99,
+      "input": 14751,
+      "cached": 9984,
+      "output": 9139,
+      "total": 23890,
+      "reasoning": 3654,
+      "cny": 0.04152268,
+      "flags": [
+        false,
+        false,
+        false
+      ],
+      "review_pass": true
+    },
+    {
+      "key": "000651-2023-3",
+      "split": "test",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000651-2023-3",
+      "seconds": 21.979,
+      "calls": 10,
+      "first_content_s": 0.979,
+      "input": 21645,
+      "cached": 15488,
+      "output": 10096,
+      "total": 31741,
+      "reasoning": 2817,
+      "cny": 0.04685075999999999,
+      "flags": [
+        false,
+        false,
+        false
+      ],
+      "review_pass": true
+    },
+    {
+      "key": "000651-2024-1",
+      "split": "test",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000651-2024-1",
+      "seconds": 15.722,
+      "calls": 9,
+      "first_content_s": 0.808,
+      "input": 18478,
+      "cached": 12800,
+      "output": 7850,
+      "total": 26328,
+      "reasoning": 2589,
+      "cny": 0.037334,
+      "flags": [
+        false,
+        false,
+        true
+      ],
+      "review_pass": false
+    },
+    {
+      "key": "000651-2024-2",
+      "split": "test",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000651-2024-2",
+      "seconds": 15.671,
+      "calls": 8,
+      "first_content_s": 1.118,
+      "input": 15187,
+      "cached": 10240,
+      "output": 8717,
+      "total": 23904,
+      "reasoning": 3150,
+      "cny": 0.0400198,
+      "flags": [
+        true,
+        false,
+        false
+      ],
+      "review_pass": false
+    },
+    {
+      "key": "000651-2024-3",
+      "split": "test",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "000651-2024-3",
+      "seconds": 18.933,
+      "calls": 9,
+      "first_content_s": 1.709,
+      "input": 18676,
+      "cached": 13568,
+      "output": 9746,
+      "total": 28422,
+      "reasoning": 3805,
+      "cny": 0.04436336,
+      "flags": [
+        true,
+        false,
+        false
+      ],
+      "review_pass": false
+    },
+    {
+      "key": "600690-2024-1",
+      "split": "test",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "600690-2024-1",
+      "seconds": 16.513,
+      "calls": 9,
+      "first_content_s": 0.928,
+      "input": 19213,
+      "cached": 13312,
+      "output": 8292,
+      "total": 27505,
+      "reasoning": 2560,
+      "cny": 0.03933524000000001,
+      "flags": [
+        false,
+        false,
+        false
+      ],
+      "review_pass": true
+    },
+    {
+      "key": "600690-2024-2",
+      "split": "test",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "600690-2024-2",
+      "seconds": 16.346,
+      "calls": 9,
+      "first_content_s": 1.171,
+      "input": 18527,
+      "cached": 13568,
+      "output": 8482,
+      "total": 27009,
+      "reasoning": 2943,
+      "cny": 0.03915836,
+      "flags": [
+        false,
+        true,
+        true
+      ],
+      "review_pass": false
+    },
+    {
+      "key": "600690-2024-3",
+      "split": "test",
+      "core": true,
+      "numeric": {
+        "revenue": true,
+        "revenue_yoy": true,
+        "net_profit": true,
+        "net_profit_yoy": true
+      },
+      "structure": true,
+      "pe": true,
+      "sentiment": "cautious",
+      "report": "600690-2024-3",
+      "seconds": 16.69,
+      "calls": 10,
+      "first_content_s": 0.446,
+      "input": 22076,
+      "cached": 16512,
+      "output": 9420,
+      "total": 31496,
+      "reasoning": 3215,
+      "cny": 0.04357424000000001,
+      "flags": [
+        false,
+        false,
+        true
+      ],
+      "review_pass": false
+    }
+  ]
+}

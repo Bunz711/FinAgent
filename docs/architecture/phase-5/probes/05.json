@@ -1,0 +1,15 @@
+{
+  "question": "营业收入比上年上升还是下降？",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "revenue_yoy"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 884.92,
+  "calls": 1,
+  "tokens": 329,
+  "missing": 0
+}

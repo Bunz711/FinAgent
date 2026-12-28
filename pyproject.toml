@@ -10,8 +10,15 @@ version = "4.0.1"
 description = "FinAgent — A股财报五维度智能分析系统"
 requires-python = ">=3.10,<3.13"
 dependencies = [
+    "filelock>=3.18,<4",
+    "argon2-cffi>=23.1,<26",
+    "SQLAlchemy>=2.0,<2.1",
+    "alembic>=1.13,<2",
+    "psycopg[binary]>=3.2,<4",
+
     # 运行时依赖（与 requirements.txt 保持一致，pyproject 为权威来源）
-    "akshare>=1.18.0",
+    "akshare==1.18.97; python_version >= '3.11'",
+    "akshare==1.18.88; python_version < '3.11'",
     "fastapi>=0.110.0",
     "httpx>=0.25.0",
     "langchain>=0.2.0",
@@ -27,6 +34,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+pgtest = ["pgserver==0.1.4"]
+browsertest = ["playwright>=1.50,<2"]
 dev = [
     "pytest>=8.0.0",
     "ruff>=0.5.0",
@@ -37,7 +46,10 @@ finagent = "src.main:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*"]
+include = ["src*", "web"]
+
+[tool.setuptools.package-data]
+web = ["*.html", "js/*.js", "css/*.css"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

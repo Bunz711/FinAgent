@@ -1,0 +1,383 @@
+{
+  "stock_code": "600000",
+  "timestamp": "2026-12-22T12:30:15.460005",
+  "total_duration_ms": 16171.3,
+  "summary_lines": [
+    "总耗时: 16.2s",
+    "",
+    "各阶段耗时:",
+    "  data_quality # 0ms",
+    "  operational_efficiency ###### 2441ms",
+    "  valuation    ########## 4192ms",
+    "  financial_health ########### 4757ms",
+    "  profitability ############### 6402ms",
+    "  growth       ################### 7884ms",
+    "  fact_check   # 0ms",
+    "  synthesis    #################### 8271ms",
+    "  output       # 0ms",
+    "",
+    "LLM 调用: 8次, 模型={'deepseek-flash'}",
+    "  总 tokens: 23329 (输入15008 + 输出8321)",
+    "  LLM 累计耗时: 33.2s",
+    "",
+    "工具调用统计:",
+    "  validate_financial_number_tool: 9次",
+    "  get_industry_benchmark_tool: 3次",
+    "  get_historical_comparison_tool: 1次",
+    "  calculate_growth_tool: 1次",
+    "",
+    "  [data_quality] 0ms",
+    "  [operational_efficiency] 2441ms",
+    "  [valuation] 4192ms",
+    "  [financial_health] 4757ms",
+    "  [profitability] 6402ms",
+    "  [growth] 7884ms",
+    "  [fact_check] 0ms",
+    "  [synthesis] 8271ms",
+    "  [output] 0ms"
+  ],
+  "spans": [
+    {
+      "type": "step",
+      "name": "data_quality",
+      "start_ms": 1797913799293.2,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "type": "llm",
+      "name": "deepseek-flash",
+      "start_ms": 1797913799427.3,
+      "duration_ms": 1582.9,
+      "input_tokens": 2049,
+      "output_tokens": 527
+    },
+    {
+      "type": "tool",
+      "name": "get_historical_comparison_tool",
+      "start_ms": 1797913801012.1,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "history_data": [
+            {
+              "year": "2021",
+              "value": 100.0
+            },
+            {
+              "year": "2022",
+              "value": 112.0
+            }
+          ],
+          "metric_name": "营业总收入(亿元)"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "calculate_growth_tool",
+      "start_ms": 1797913801012.1,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "current_value": 112.5,
+          "previous_value": 100,
+          "periods": 1
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "validate_financial_number_tool",
+      "start_ms": 1797913801012.2,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "claimed_value": 112.5,
+          "field_path": "revenue"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "validate_financial_number_tool",
+      "start_ms": 1797913801012.2,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "claimed_value": 12.5,
+          "field_path": "revenue_yoy"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "validate_financial_number_tool",
+      "start_ms": 1797913801012.2,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "claimed_value": 11.25,
+          "field_path": "net_profit"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "validate_financial_number_tool",
+      "start_ms": 1797913801012.2,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "claimed_value": 10.0,
+          "field_path": "net_profit_yoy"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "get_industry_benchmark_tool",
+      "start_ms": 1797913801012.2,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "industry_name": "",
+          "metric": "revenue_yoy"
+        }
+      }
+    },
+    {
+      "type": "llm",
+      "name": "deepseek-flash",
+      "start_ms": 1797913799423.0,
+      "duration_ms": 2036.1,
+      "input_tokens": 2032,
+      "output_tokens": 619
+    },
+    {
+      "type": "tool",
+      "name": "validate_financial_number_tool",
+      "start_ms": 1797913801460.0,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "claimed_value": 45.0,
+          "field_path": "gross_margin"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "validate_financial_number_tool",
+      "start_ms": 1797913801460.0,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "claimed_value": 10.0,
+          "field_path": "net_margin"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "validate_financial_number_tool",
+      "start_ms": 1797913801460.0,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "claimed_value": 20.0,
+          "field_path": "roe"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "validate_financial_number_tool",
+      "start_ms": 1797913801460.0,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "claimed_value": 15,
+          "field_path": "operating_cash_flow"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "validate_financial_number_tool",
+      "start_ms": 1797913801460.0,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "claimed_value": 11.25,
+          "field_path": "net_profit"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "get_industry_benchmark_tool",
+      "start_ms": 1797913801460.0,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "industry_name": "",
+          "metric": "gross_margin"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "name": "get_industry_benchmark_tool",
+      "start_ms": 1797913801460.0,
+      "duration_ms": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "metadata": {
+        "args": {
+          "industry_name": "",
+          "metric": "roe"
+        }
+      }
+    },
+    {
+      "type": "llm",
+      "name": "deepseek-flash",
+      "start_ms": 1797913799426.7,
+      "duration_ms": 2307.4,
+      "input_tokens": 498,
+      "output_tokens": 380
+    },
+    {
+      "type": "step",
+      "name": "operational_efficiency",
+      "start_ms": 1797913799294.0,
+      "duration_ms": 2441.1,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "type": "llm",
+      "name": "deepseek-flash",
+      "start_ms": 1797913799422.4,
+      "duration_ms": 4062.9,
+      "input_tokens": 596,
+      "output_tokens": 966
+    },
+    {
+      "type": "step",
+      "name": "valuation",
+      "start_ms": 1797913799294.0,
+      "duration_ms": 4191.9,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "type": "llm",
+      "name": "deepseek-flash",
+      "start_ms": 1797913799421.1,
+      "duration_ms": 4629.1,
+      "input_tokens": 643,
+      "output_tokens": 1057
+    },
+    {
+      "type": "step",
+      "name": "financial_health",
+      "start_ms": 1797913799293.8,
+      "duration_ms": 4757.0,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "type": "llm",
+      "name": "deepseek-flash",
+      "start_ms": 1797913801465.9,
+      "duration_ms": 4228.1,
+      "input_tokens": 3151,
+      "output_tokens": 1014
+    },
+    {
+      "type": "step",
+      "name": "profitability",
+      "start_ms": 1797913799293.7,
+      "duration_ms": 6402.4,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "type": "llm",
+      "name": "deepseek-flash",
+      "start_ms": 1797913801021.1,
+      "duration_ms": 6154.8,
+      "input_tokens": 3187,
+      "output_tokens": 1617
+    },
+    {
+      "type": "step",
+      "name": "growth",
+      "start_ms": 1797913799293.6,
+      "duration_ms": 7884.2,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "type": "step",
+      "name": "fact_check",
+      "start_ms": 1797913807179.1,
+      "duration_ms": 0.2,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "type": "llm",
+      "name": "deepseek-flash",
+      "start_ms": 1797913807207.2,
+      "duration_ms": 8242.6,
+      "input_tokens": 2852,
+      "output_tokens": 2141
+    },
+    {
+      "type": "step",
+      "name": "synthesis",
+      "start_ms": 1797913807179.8,
+      "duration_ms": 8270.6,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    {
+      "type": "step",
+      "name": "output",
+      "start_ms": 1797913815451.0,
+      "duration_ms": 0.3,
+      "input_tokens": 0,
+      "output_tokens": 0
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "question": "只靠这份数据能给出年末市盈率吗？",
+  "plan": {
+    "mode": "decline",
+    "goals": [],
+    "reason": "unsupported",
+    "route": "model"
+  },
+  "elapsed_ms": 1503.76,
+  "calls": 1,
+  "tokens": 465,
+  "missing": 0
+}

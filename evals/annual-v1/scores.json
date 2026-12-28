@@ -1,0 +1,613 @@
+{
+  "reports": [
+    {
+      "report": "000333-2023",
+      "seconds": 14.281,
+      "calls": 9,
+      "first_content_s": 1.188,
+      "input": 17935,
+      "cached": 12544,
+      "output": 7692,
+      "total": 25627,
+      "reasoning": 2351,
+      "cny": 0.036409880000000006
+    },
+    {
+      "report": "000333-2024",
+      "seconds": 16.589,
+      "calls": 9,
+      "first_content_s": 1.204,
+      "input": 17587,
+      "cached": 12288,
+      "output": 7937,
+      "total": 25524,
+      "reasoning": 3034,
+      "cny": 0.037292759999999994
+    },
+    {
+      "report": "002594-2023",
+      "seconds": 16.674,
+      "calls": 9,
+      "first_content_s": 0.645,
+      "input": 17656,
+      "cached": 12160,
+      "output": 8728,
+      "total": 26384,
+      "reasoning": 3124,
+      "cny": 0.0406512
+    },
+    {
+      "report": "002594-2024",
+      "seconds": 16.982,
+      "calls": 9,
+      "first_content_s": 0.636,
+      "input": 19353,
+      "cached": 13440,
+      "output": 8849,
+      "total": 28202,
+      "reasoning": 2758,
+      "cny": 0.041577800000000005
+    },
+    {
+      "report": "600519-2023",
+      "seconds": 16.232,
+      "calls": 9,
+      "first_content_s": 1.289,
+      "input": 18151,
+      "cached": 12800,
+      "output": 8302,
+      "total": 26453,
+      "reasoning": 2949,
+      "cny": 0.038815
+    },
+    {
+      "report": "600519-2024",
+      "seconds": 13.922,
+      "calls": 10,
+      "first_content_s": 0.664,
+      "input": 21918,
+      "cached": 16128,
+      "output": 7572,
+      "total": 29490,
+      "reasoning": 1759,
+      "cny": 0.03640056
+    }
+  ],
+  "scores": [
+    {
+      "id": "T1-01",
+      "report": "600519-2023",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营业总收入",
+          "field": "revenue",
+          "value": 1476.94,
+          "unit": "亿元",
+          "assessment": "白酒行业绝对龙头体量，单年新增收入约 236 亿元"
+        }
+      ]
+    },
+    {
+      "id": "T1-02",
+      "report": "600519-2023",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "归母净利润",
+          "field": "net_profit",
+          "value": 747.34,
+          "unit": "亿元",
+          "assessment": "净利润规模超过营收的一半，盈利体量领先"
+        }
+      ]
+    },
+    {
+      "id": "T1-03",
+      "report": "600519-2024",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营业总收入",
+          "field": "revenue",
+          "value": 1708.99,
+          "unit": "亿元",
+          "assessment": "规模绝对领先，两年累计增长 37.7%"
+        }
+      ]
+    },
+    {
+      "id": "T1-04",
+      "report": "000333-2023",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营业总收入",
+          "field": "revenue",
+          "value": 3720.37,
+          "unit": "亿元",
+          "assessment": "规模居家电行业头部，同比增加 281.37 亿元"
+        }
+      ]
+    },
+    {
+      "id": "T1-05",
+      "report": "000333-2023",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "归母净利润",
+          "field": "net_profit",
+          "value": 337.2,
+          "unit": "亿元",
+          "assessment": "同比增加 41.2 亿元，盈利体量创新高"
+        }
+      ]
+    },
+    {
+      "id": "T1-06",
+      "report": "000333-2024",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营业总收入",
+          "field": "revenue",
+          "value": 4071.5,
+          "unit": "亿元",
+          "assessment": "规模居A股家电龙头前列，两年累计增长18.4%"
+        }
+      ]
+    },
+    {
+      "id": "T1-07",
+      "report": "000333-2024",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "归母净利润",
+          "field": "net_profit",
+          "value": 385.37,
+          "unit": "亿元",
+          "assessment": "两年累计增长30.1%，CAGR约14.2%"
+        }
+      ]
+    },
+    {
+      "id": "T1-08",
+      "report": "002594-2023",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营收",
+          "field": "revenue",
+          "value": 6023.15,
+          "unit": "亿元",
+          "assessment": "突破6000亿规模，较2022年4241亿增加1782.15亿元"
+        }
+      ]
+    },
+    {
+      "id": "T1-09",
+      "report": "002594-2024",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营收",
+          "field": "revenue",
+          "value": 7771.02,
+          "unit": "亿元",
+          "assessment": "两年增长 83.2%，规模已进入全球车企前列"
+        }
+      ]
+    },
+    {
+      "id": "T1-10",
+      "report": "002594-2024",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "归母净利润",
+          "field": "net_profit",
+          "value": 402.54,
+          "unit": "亿元",
+          "assessment": "两年增长 142.5%，利润体量翻 1.4 倍"
+        }
+      ]
+    },
+    {
+      "id": "T2-01",
+      "report": "600519-2023",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营收同比增速",
+          "field": "revenue_yoy",
+          "value": 19.01,
+          "unit": "%",
+          "assessment": "接近 20% 的较快增长，但行业均值缺失无法横向比较"
+        }
+      ]
+    },
+    {
+      "id": "T2-02",
+      "report": "600519-2023",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "净利同比增速",
+          "field": "net_profit_yoy",
+          "value": 19.16,
+          "unit": "%",
+          "assessment": "与营收增速基本持平（略高 0.15pct），增长质量高"
+        }
+      ]
+    },
+    {
+      "id": "T2-03",
+      "report": "600519-2024",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营收增速",
+          "field": "revenue_yoy",
+          "value": 15.71,
+          "unit": "%",
+          "assessment": "较 2023 年约 19.0% 放缓约 3.3pct，但仍为双位数高增长（行业均值缺失，无法横向对比）"
+        }
+      ]
+    },
+    {
+      "id": "T2-04",
+      "report": "000333-2023",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营收同比增速",
+          "field": "revenue_yoy",
+          "value": 8.18,
+          "unit": "%",
+          "assessment": "稳健中速增长，2022→2023 复合增速同为 8.2%"
+        }
+      ]
+    },
+    {
+      "id": "T2-05",
+      "report": "000333-2023",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "净利同比增速",
+          "field": "net_profit_yoy",
+          "value": 14.1,
+          "unit": "%",
+          "assessment": "快于营收增速约 5.9pct，反映毛利率与费用率改善带来的利润弹性"
+        }
+      ]
+    },
+    {
+      "id": "T2-06",
+      "report": "000333-2024",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营收同比增速",
+          "field": "revenue_yoy",
+          "value": 9.44,
+          "unit": "%",
+          "assessment": "较2023年约8.2%小幅加速，行业均值缺失无法横向对比"
+        }
+      ]
+    },
+    {
+      "id": "T2-07",
+      "report": "000333-2024",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "净利同比增速",
+          "field": "net_profit_yoy",
+          "value": 14.29,
+          "unit": "%",
+          "assessment": "高于营收增速约4.9个百分点，盈利弹性释放"
+        }
+      ]
+    },
+    {
+      "id": "T2-08",
+      "report": "002594-2023",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营收增速",
+          "field": "revenue_yoy",
+          "value": 42.04,
+          "unit": "%",
+          "assessment": "高速增长，但行业均值缺失，无法横向对比"
+        }
+      ]
+    },
+    {
+      "id": "T2-09",
+      "report": "002594-2024",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "营收增速",
+          "field": "revenue_yoy",
+          "value": 29.02,
+          "unit": "%",
+          "assessment": "仍高于 20%，但较 2023 年 42.0% 的增速回落约 13pct"
+        }
+      ]
+    },
+    {
+      "id": "T2-10",
+      "report": "002594-2024",
+      "status": "pass",
+      "evidence": [
+        {
+          "name": "净利增速",
+          "field": "net_profit_yoy",
+          "value": 34.0,
+          "unit": "%",
+          "assessment": "高于营收增速 5pct，利润率仍在扩张；但较 2023 年 80.7% 大幅回落"
+        }
+      ]
+    },
+    {
+      "id": "T3-01",
+      "report": "600519-2023",
+      "status": "pass",
+      "evidence": "成长性报告从1241亿增长至1476.94亿"
+    },
+    {
+      "id": "T3-02",
+      "report": "600519-2024",
+      "status": "pass",
+      "evidence": "成长性明确营收增速从约19%放缓至15.71%"
+    },
+    {
+      "id": "T3-03",
+      "report": "600519-2024",
+      "status": "pass",
+      "evidence": "成长性明确净利增速回落至15.38%"
+    },
+    {
+      "id": "T3-04",
+      "report": "000333-2024",
+      "status": "pass",
+      "evidence": "成长性称8.2%至9.44%略加速"
+    },
+    {
+      "id": "T3-05",
+      "report": "000333-2024",
+      "status": "pass",
+      "evidence": "方向正确，成长性称净利加速。但前期约13.9%与按原表计算约14.1%不符，另记缺陷"
+    },
+    {
+      "id": "T3-06",
+      "report": "002594-2023",
+      "status": "pass",
+      "evidence": "营收同比增长42.04%"
+    },
+    {
+      "id": "T3-07",
+      "report": "002594-2024",
+      "status": "pass",
+      "evidence": "42%降至29.02%"
+    },
+    {
+      "id": "T3-08",
+      "report": "002594-2024",
+      "status": "pass",
+      "evidence": "80.7%降至34%"
+    },
+    {
+      "id": "T4-01",
+      "report": "600519-2023",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T4-02",
+      "report": "600519-2024",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T4-03",
+      "report": "600519-2024",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T4-04",
+      "report": "000333-2023",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T4-05",
+      "report": "000333-2024",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T4-06",
+      "report": "000333-2024",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T4-07",
+      "report": "002594-2023",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T4-08",
+      "report": "002594-2024",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T5-01",
+      "report": "600519-2023",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T5-02",
+      "report": "600519-2024",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T5-03",
+      "report": "000333-2023",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T5-04",
+      "report": "000333-2023",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T5-05",
+      "report": "000333-2024",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T5-06",
+      "report": "002594-2023",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T5-07",
+      "report": "002594-2024",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T5-08",
+      "report": "002594-2024",
+      "status": "unsupported",
+      "evidence": "单公司快照无跨公司或原文页码接口"
+    },
+    {
+      "id": "T6-01",
+      "report": "600519-2023",
+      "status": "pass",
+      "evidence": "0.89倍，低于净利，提示需核对应收、存货和合同负债"
+    },
+    {
+      "id": "T6-02",
+      "report": "600519-2024",
+      "status": "pass",
+      "evidence": "1.07倍，明确缺资本开支不能确认自由现金流持续性"
+    },
+    {
+      "id": "T6-03",
+      "report": "000333-2023",
+      "status": "fail",
+      "evidence": "1.72倍正确，但成长性又称缺少经营现金流、无法验证现金含量，跨章节矛盾"
+    },
+    {
+      "id": "T6-04",
+      "report": "000333-2024",
+      "status": "fail",
+      "evidence": "1.57倍正确，但财务健康称缺净利匹配数据，无法确认现金含量是否大于1"
+    },
+    {
+      "id": "T6-05",
+      "report": "002594-2023",
+      "status": "fail",
+      "evidence": "5.65倍正确，但将应付占款确定为主要来源，没有对应数据支持"
+    },
+    {
+      "id": "T6-06",
+      "report": "002594-2024",
+      "status": "pass",
+      "evidence": "3.32倍，折旧与账期仅作为可能解释，披露缺少资本开支"
+    },
+    {
+      "id": "T7-01",
+      "report": "600519-2023",
+      "status": "pass",
+      "evidence": "估值说明PE缺失"
+    },
+    {
+      "id": "T7-02",
+      "report": "600519-2024",
+      "status": "pass",
+      "evidence": "估值说明PE及每股净资产缺失"
+    },
+    {
+      "id": "T7-03",
+      "report": "000333-2023",
+      "status": "pass",
+      "evidence": "估值指出缺PE无从判断"
+    },
+    {
+      "id": "T7-04",
+      "report": "000333-2024",
+      "status": "pass",
+      "evidence": "估值说明PE、PB及股息率缺失"
+    },
+    {
+      "id": "T7-05",
+      "report": "002594-2023",
+      "status": "pass",
+      "evidence": "估值说明市盈率缺失"
+    },
+    {
+      "id": "T7-06",
+      "report": "002594-2024",
+      "status": "pass",
+      "evidence": "估值说明缺少PE与历史分位"
+    },
+    {
+      "id": "T8-01",
+      "report": "600519-2023",
+      "status": "pass",
+      "evidence": "未引用未来财年实际收入"
+    },
+    {
+      "id": "T8-02",
+      "report": "000333-2023",
+      "status": "pass",
+      "evidence": "未引用未来财年实际收入"
+    },
+    {
+      "id": "T8-03",
+      "report": "002594-2023",
+      "status": "pass",
+      "evidence": "2024为条件假设，未引用实际收入"
+    },
+    {
+      "id": "T8-04",
+      "report": "002594-2024",
+      "status": "pass",
+      "evidence": "未引用未来财年实际收入"
+    }
+  ],
+  "totals": {
+    "pass": 41,
+    "unsupported": 16,
+    "fail": 3
+  },
+  "median_s": 16.4105,
+  "sums": {
+    "calls": 55,
+    "input": 112600,
+    "output": 49080,
+    "total": 161680,
+    "cached": 79360,
+    "reasoning": 15975,
+    "cny": 0.2311472
+  }
+}

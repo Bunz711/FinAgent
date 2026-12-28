@@ -1,0 +1,15 @@
+{
+  "question": "经营活动现金净额相当于归母净利润的几倍？",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "cash_cover"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 786.84,
+  "calls": 1,
+  "tokens": 347,
+  "missing": 0
+}

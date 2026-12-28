@@ -1,0 +1,13 @@
+{
+  "question": "600519的营业收入是多少？",
+  "plan": {
+    "mode": "decline",
+    "goals": [],
+    "reason": "scope",
+    "route": "model"
+  },
+  "elapsed_ms": 0.04,
+  "calls": 0,
+  "tokens": 0,
+  "missing": 0
+}

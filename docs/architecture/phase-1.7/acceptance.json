@@ -1,0 +1,16 @@
+{
+  "commit": "1a5463d95db54c7f5fdad3a92e8aed44de2b3f9a",
+  "python": "3.12.16",
+  "host": "macOS arm64",
+  "image": "linux/arm64",
+  "ci_runner": "local",
+  "provider": "scripted",
+  "paid_calls": 0,
+  "checks": [
+    "186 passed in 57.72s",
+    "Verified artifacts: 150",
+    "Executed 186 tests. Offline failures: {'wrong_summary': 5, 'future': 5}",
+    "tasks, attempts, reports, scripted calls, events: [1, 1, 1, 6, 25]",
+    "PASS: login, deduplication, worker, SSE replay, export, Web restart"
+  ]
+}

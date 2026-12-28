@@ -1,0 +1,160 @@
+{
+  "seconds": 14.394,
+  "streaming": true,
+  "tracer": 22860,
+  "memory": 22860,
+  "calls": [
+    {
+      "http": 200,
+      "start_s": 0.23,
+      "first_content_s": 1.623,
+      "usage": {
+        "prompt_tokens": 637,
+        "completion_tokens": 787,
+        "total_tokens": 1424,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 334
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 253
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.269,
+      "first_content_s": 1.083,
+      "usage": {
+        "prompt_tokens": 498,
+        "completion_tokens": 599,
+        "total_tokens": 1097,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 171
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 242
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.271,
+      "first_content_s": 0.667,
+      "usage": {
+        "prompt_tokens": 2072,
+        "completion_tokens": 680,
+        "total_tokens": 2752,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 78
+        },
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 152
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.3,
+      "first_content_s": 4.109,
+      "usage": {
+        "prompt_tokens": 613,
+        "completion_tokens": 1380,
+        "total_tokens": 1993,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 944
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 229
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.469,
+      "usage": {
+        "prompt_tokens": 2024,
+        "completion_tokens": 421,
+        "total_tokens": 2445,
+        "prompt_tokens_details": {
+          "cached_tokens": 1792
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 87
+        },
+        "prompt_cache_hit_tokens": 1792,
+        "prompt_cache_miss_tokens": 232
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 1.74,
+      "first_content_s": 2.281,
+      "usage": {
+        "prompt_tokens": 2875,
+        "completion_tokens": 843,
+        "total_tokens": 3718,
+        "prompt_tokens_details": {
+          "cached_tokens": 2432
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 104
+        },
+        "prompt_cache_hit_tokens": 2432,
+        "prompt_cache_miss_tokens": 443
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 2.179,
+      "first_content_s": 3.954,
+      "usage": {
+        "prompt_tokens": 3613,
+        "completion_tokens": 1228,
+        "total_tokens": 4841,
+        "prompt_tokens_details": {
+          "cached_tokens": 2688
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 407
+        },
+        "prompt_cache_hit_tokens": 2688,
+        "prompt_cache_miss_tokens": 925
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 7.004,
+      "first_content_s": 10.025,
+      "usage": {
+        "prompt_tokens": 2504,
+        "completion_tokens": 2086,
+        "total_tokens": 4590,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 763
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 2248
+      },
+      "model": "deepseek-flash"
+    }
+  ],
+  "provider": 22860
+}

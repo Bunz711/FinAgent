@@ -31,6 +31,8 @@
         </div>
       </div>
       <div class="topbar-right">
+        <span id="currentUser" class="connection-label"></span>
+        <button class="btn btn-small" id="logoutButton" hidden>退出</button>
         <div class="connection-dot" id="connectionDot"></div>
         <span class="connection-label" id="connectionLabel">就绪</span>
       </div>
@@ -54,8 +56,14 @@
           <input type="text" id="fiscalYear" class="input" placeholder="2024">
         </div>
 
+        <div class="sidebar-section" id="questionBox" hidden>
+          <label class="field-label" for="question">研究问题（留空生成完整报告）</label>
+          <textarea class="input" style="height:auto" rows="3" maxlength="500" id="question"
+                    placeholder="归母净利润是多少？经营现金流能否覆盖？"></textarea>
+        </div>
+
         <!-- 操作按钮 -->
-        <button class="btn btn-primary" id="btnAnalyze" onclick="App.startAnalysis()">
+        <button class="btn btn-primary" id="btnAnalyze" disabled onclick="App.startAnalysis()">
           <span class="btn-icon">▶</span>
           <span>开始分析</span>
         </button>
@@ -215,6 +223,7 @@
             <button class="btn btn-export" onclick="App.downloadJSON()">📥 导出 JSON</button>
           </div>
 
+          <pre id="briefText" style="display:none"></pre>
           <!-- KPI 卡片行 -->
           <div class="kpi-row" id="kpiRow"></div>
 

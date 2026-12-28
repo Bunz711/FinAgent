@@ -1,0 +1,177 @@
+{
+  "seconds": 14.585,
+  "streaming": true,
+  "tracer": 27048,
+  "memory": 27048,
+  "calls": [
+    {
+      "http": 200,
+      "start_s": 0.27,
+      "first_content_s": 2.196,
+      "usage": {
+        "prompt_tokens": 637,
+        "completion_tokens": 960,
+        "total_tokens": 1597,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 462
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 253
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.314,
+      "usage": {
+        "prompt_tokens": 2087,
+        "completion_tokens": 478,
+        "total_tokens": 2565,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 29
+        },
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 167
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.334,
+      "usage": {
+        "prompt_tokens": 2024,
+        "completion_tokens": 483,
+        "total_tokens": 2507,
+        "prompt_tokens_details": {
+          "cached_tokens": 1792
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 204
+        },
+        "prompt_cache_hit_tokens": 1792,
+        "prompt_cache_miss_tokens": 232
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.335,
+      "first_content_s": 1.467,
+      "usage": {
+        "prompt_tokens": 498,
+        "completion_tokens": 767,
+        "total_tokens": 1265,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 231
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 242
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.341,
+      "first_content_s": 4.671,
+      "usage": {
+        "prompt_tokens": 620,
+        "completion_tokens": 1427,
+        "total_tokens": 2047,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 871
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 236
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 1.916,
+      "first_content_s": 2.484,
+      "usage": {
+        "prompt_tokens": 2872,
+        "completion_tokens": 788,
+        "total_tokens": 3660,
+        "prompt_tokens_details": {
+          "cached_tokens": 2432
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 111
+        },
+        "prompt_cache_hit_tokens": 2432,
+        "prompt_cache_miss_tokens": 440
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 1.939,
+      "usage": {
+        "prompt_tokens": 3226,
+        "completion_tokens": 209,
+        "total_tokens": 3435,
+        "prompt_tokens_details": {
+          "cached_tokens": 2560
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 31
+        },
+        "prompt_cache_hit_tokens": 2560,
+        "prompt_cache_miss_tokens": 666
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 2.657,
+      "first_content_s": 2.822,
+      "usage": {
+        "prompt_tokens": 3670,
+        "completion_tokens": 1055,
+        "total_tokens": 4725,
+        "prompt_tokens_details": {
+          "cached_tokens": 3328
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 3328,
+        "prompt_cache_miss_tokens": 342
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 6.78,
+      "first_content_s": 9.41,
+      "usage": {
+        "prompt_tokens": 2891,
+        "completion_tokens": 2356,
+        "total_tokens": 5247,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 730
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 2635
+      },
+      "model": "deepseek-flash"
+    }
+  ],
+  "provider": 27048
+}

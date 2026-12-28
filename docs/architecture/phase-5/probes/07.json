@@ -1,0 +1,15 @@
+{
+  "question": "用一句话告诉我今年公司赚了多少归母净利润。",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "net_profit"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 672.06,
+  "calls": 1,
+  "tokens": 331,
+  "missing": 0
+}

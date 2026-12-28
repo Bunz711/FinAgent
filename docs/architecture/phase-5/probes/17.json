@@ -1,0 +1,13 @@
+{
+  "question": "预测明年营收能到多少？",
+  "plan": {
+    "mode": "decline",
+    "goals": [],
+    "reason": "unsupported",
+    "route": "model"
+  },
+  "elapsed_ms": 629.22,
+  "calls": 1,
+  "tokens": 334,
+  "missing": 0
+}

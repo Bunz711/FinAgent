@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinAgent · Annual evidence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#132f31;font:16px/1.6 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:4vw}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:2px solid;padding-bottom:16px}strong{font-size:23px}h1{font:500 clamp(30px,5vw,48px)/1.2 Georgia,serif;margin:35px 0 15px}
+button,select{font:inherit;border:1px solid #98aaa6;background:white;color:inherit;padding:7px 12px;border-radius:6px}
+button{cursor:pointer}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin:24px 0}
+article,aside{padding:20px;background:white;border-radius:8px}b{display:block;font-size:28px;font-variant-numeric:tabular-nums}
+aside{background:#123d40;color:white}aside b{color:#bceccc}p{margin:8px 0}footer{border-top:1px solid #a7b7b1;padding-top:14px;font-size:14px}
+a{color:#076a58}small{color:#456462}output{display:block}
+</style>
+<main>
+<header><strong>FinAgent</strong><button id="switch" type="button">中文</button></header>
+<h1 id="heading"></h1>
+<nav><label><span id="label"></span> <select id="sample"></select></label><small id="tag"></small></nav>
+<output aria-live="polite"><section id="cards"></section><aside><b id="ratio"></b><p id="limit"></p></aside>
+<p id="missing"></p><footer><a id="source" target="_blank" rel="noopener"></a><span id="audit"></span></footer></output>
+</main>
+<script>
+const samples=[{"code":"600519","year":2023,"company":"贵州茅台","page":5,"url":"https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5","steps":6,"revenue":1476.9360499414,"revenue_yoy":19.011918552854155,"net_profit":747.3407155075,"cash_cover":0.8910694458265694,"pe":null},{"code":"600519","year":2024,"company":"贵州茅台","page":5,"url":"https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5","steps":6,"revenue":1708.9915227634,"revenue_yoy":15.711951294790815,"net_profit":862.2814642162,"cash_cover":1.0723145052465903,"pe":null},{"code":"000333","year":2023,"company":"美的集团","page":4,"url":"https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4","steps":6,"revenue":3720.3728,"revenue_yoy":8.176305790006388,"net_profit":337.19935,"cash_cover":1.7171625923952702,"pe":null},{"code":"000333","year":2024,"company":"美的集团","page":4,"url":"https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4","steps":6,"revenue":4071.496,"revenue_yoy":9.437849884291172,"net_profit":385.37237,"cash_cover":1.570210443473153,"pe":null},{"code":"002594","year":2023,"company":"比亚迪","page":2,"url":"https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2","steps":6,"revenue":6023.15354,"revenue_yoy":42.03519598087666,"net_profit":300.40811,"cash_cover":5.649815013316385,"pe":null},{"code":"002594","year":2024,"company":"比亚迪","page":2,"url":"https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2","steps":6,"revenue":7771.02455,"revenue_yoy":29.019200629575835,"net_profit":402.54346,"cash_cover":3.3152662075294925,"pe":null}];
+const el=id=>document.getElementById(id);
+let zh=false;
+const t=(en,cn)=>zh?cn:en;
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2});
+samples.forEach((s,i)=>el('sample').add(new Option(s.company+' · '+s.code+' / '+s.year,i)));
+el('sample').selectedIndex=1;
+function draw(){
+  const s=samples[el('sample').selectedIndex];
+  document.documentElement.lang=zh?'zh-CN':'en';
+  el('switch').textContent=t('中文','English');
+  el('heading').textContent=t('Does operating cash flow cover profit?','经营现金流能覆盖归母净利润吗？');
+  el('label').textContent=t('Fiscal year','公司与财年');
+  el('tag').textContent=t('Frozen annual data · No live calls','固定年报快照 · 无实时请求');
+  const amount=n=>zh?fmt(n)+' 亿元':'¥'+fmt(n/10)+' bn';
+  el('cards').replaceChildren();
+  for(const [title,value] of [[t('Revenue','营业收入'),amount(s.revenue)],[t('Revenue growth','营收同比'),fmt(s.revenue_yoy)+'%'],[t('Profit attributable to owners','归母净利润'),amount(s.net_profit)]]){
+    const card=document.createElement('article'), val=document.createElement('b');
+    card.textContent=title; val.textContent=value; card.append(val); el('cards').append(card);
+  }
+  el('ratio').textContent=fmt(s.cash_cover)+'× · '+(s.cash_cover>=1?t('Covered','可以覆盖'):t('Below full coverage','未能覆盖'));
+  el('limit').textContent=t('Operating cash flow ÷ attributable profit. One year cannot establish sustainable profitability.','经营现金流净额 ÷ 归母净利润。单年比值无法证明盈利可持续。');
+  el('missing').textContent=t('Year-end P/E withheld. The snapshot lacks a verified price or multiple.','年末市盈率未给出。快照中缺少有依据的价格或市盈率。');
+  el('source').href=s.url; el('source').textContent=t('2024 annual report · p. ','2024 年报 · 页码 ')+s.page+' ↗';
+  el('audit').textContent=t('Retrospective · Publication date unverified','按财年回顾 · 公告时点未核实');
+}
+el('sample').onchange=draw;
+el('switch').onclick=()=>{zh=!zh;draw()};
+draw();
+</script></html>

@@ -10,18 +10,18 @@ Start:
 Endpoints:
     GET /api/health                    Health check
     GET /api/analyze?stock=..          Start analysis (SSE stream)
-    GET /api/stop?job_id=..            Cancel a running analysis
+    POST /api/stop?job_id=..            Cancel a running analysis
     GET /api/export/{markdown,excel,json}?job_id=..   Export results
 
 安全/稳定性基线:
 - /api/stop 与 /api/export/* 必须显式携带 job_id（不再 fallback 到"最新任务"）
-- 可选 API_TOKEN 鉴权：设置 .env 的 API_TOKEN 后，所有 /api/* 需 ?token= 或
+- local 模式可选 API_TOKEN 鉴权：设置 .env 的 API_TOKEN 后，所有 /api/* 需 ?token= 或
   Authorization: Bearer 头
 - /api/analyze 并发上限 MAX_CONCURRENT_ANALYSES（默认 3）
 - job 记录带 TTL 自动 GC，防止 _jobs 无限增长（内存泄漏）
 - SSE 断连检测 + 单次分析流式超时看门狗，防挂起/线程泄漏
 - 自定义错误事件命名为 analysis_error（避免与 EventSource 保留的 error 事件冲突）
-- CORS 关闭 allow_credentials（* 来源 + Cookie 组合本就不被浏览器允许）
+- accounts 模式使用同源会话，按所有者隔离任务与历史。
 """
 from __future__ import annotations
 
@@ -41,44 +41,53 @@ if str(_FINAGENT_ROOT) not in sys.path:
 
 import tempfile
 
-from dotenv import load_dotenv
+from src.settings import WebSettings, accounts_enabled, load_environment, web_origin
 
-# override=True：.env 为权威来源，覆盖系统环境变量中的残留配置
-load_dotenv(dotenv_path=_FINAGENT_ROOT / ".env", override=True)
+load_environment()
 
-from fastapi import FastAPI, Query, Request
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from starlette.background import BackgroundTask
 
-from src.models.analysis_context import AnalysisConfig
+from src.application.history import configured_history
+from src.application.analysis import AnalysisRequest, execute_analysis
 from src.ui.streaming import StreamEvent
 from src.output.report_generator import render_markdown_report
 
-app = FastAPI(title="FinAgent API", version="4.0.1")
+from web import auth, filings, tasks
 
-# CORS：单机工具场景，允许所有来源但关闭 credentials
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app = FastAPI(title="FinAgent API", version="4.0.1", lifespan=tasks.lifespan)
 
-# ═══════════════════════════════════════════════════════════════
-# 配置
-# ═══════════════════════════════════════════════════════════════
 
-# 可选 API Token：设置后所有 /api/* 请求必须携带（?token= 或 Authorization: Bearer）
-API_TOKEN = os.getenv("API_TOKEN", "").strip()
-# 并发分析上限：防止无限制起线程耗尽资源
-MAX_CONCURRENT_ANALYSES = int(os.getenv("MAX_CONCURRENT_ANALYSES", "3"))
-# job 保留时间（秒）：完成后仍可导出/查看，超时被 GC 清理
-JOB_TTL_SECONDS = int(os.getenv("JOB_TTL_SECONDS", "1800"))
-# 单次分析流式总时长上限（秒）：超过则强制取消，防挂起
-MAX_STREAM_SECONDS = int(os.getenv("MAX_STREAM_SECONDS", "600"))
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request: Request, exc: RequestValidationError):
+    if request.url.path == "/api/auth/login":
+        return JSONResponse({"detail": "请检查用户名和密码格式"}, status_code=422)
+    return await request_validation_exception_handler(request, exc)
+
+
+@app.middleware("http")
+async def privacy_headers(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/") or request.url.path in {"/", "/login", "/index.html"}:
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+if accounts_enabled():
+    web_origin()
+
+_settings = WebSettings.from_env()
+API_TOKEN = _settings.api_token
+MAX_CONCURRENT_ANALYSES = _settings.concurrent_analyses
+JOB_TTL_SECONDS = _settings.job_ttl
+MAX_STREAM_SECONDS = _settings.stream_timeout
 
 # ═══════════════════════════════════════════════════════════════
 # Server State
@@ -88,11 +97,12 @@ _jobs: dict[str, dict] = {}
 _jobs_lock = threading.Lock()
 
 
-def _new_job() -> tuple[str, dict]:
+def _new_job(limit: int | None = None, *, owner=None) -> tuple[str, dict] | None:
     """Create an isolated per-analysis job (cancellation + result state)."""
     job_id = uuid.uuid4().hex[:12]
     now = time.time()
     job = {
+        "owner": owner,
         "cancel_event": threading.Event(),
         "result_holder": {"wm": None, "error": None},
         "report_text": None,
@@ -102,6 +112,8 @@ def _new_job() -> tuple[str, dict]:
     }
     with _jobs_lock:
         _gc_jobs_locked(now)
+        if limit is not None and sum(j["running"] for j in _jobs.values()) >= limit:
+            return None
         _jobs[job_id] = job
     return job_id, job
 
@@ -118,17 +130,19 @@ def _gc_jobs_locked(now: float | None = None):
         del _jobs[jid]
 
 
-def _get_job(job_id: str) -> dict | None:
+def _get_job(job_id: str, owner=None) -> dict | None:
     with _jobs_lock:
         job = _jobs.get(job_id)
+        if job is not None and job["owner"] != owner:
+            return None
         if job is not None:
             job["last_access"] = time.time()
         return job
 
 
-def _running_jobs_count() -> int:
+def _running_jobs_count(owner=None) -> int:
     with _jobs_lock:
-        return sum(1 for j in _jobs.values() if j["running"])
+        return sum(1 for j in _jobs.values() if j["running"] and j["owner"] == owner)
 
 
 def _check_auth(request: Request) -> bool:
@@ -141,6 +155,69 @@ def _check_auth(request: Request) -> bool:
         if auth.startswith("Bearer "):
             token = auth[7:]
     return token == API_TOKEN
+
+
+def authorize(request: Request):
+    if accounts_enabled():
+        user = auth.require_session(request)
+        request.state.owner = user.id
+        request.state.role = user.role
+        request.state.username = user.username
+    else:
+        if not _check_auth(request):
+            raise HTTPException(401, "未授权")
+        request.state.owner = None
+        request.state.role = "admin"
+        request.state.username = None
+
+
+def require_admin(request: Request):
+    if request.state.role != "admin":
+        raise HTTPException(403, "需要管理员权限")
+
+
+api = APIRouter(dependencies=[Depends(authorize)])
+
+
+@app.get("/readyz", include_in_schema=False)
+def readiness():
+    """Public deployment probe. No account data or database error details."""
+    if os.getenv("FINAGENT_DATABASE_URL"):
+        from sqlalchemy import text
+        from src.storage.postgres import get_engine
+        try:
+            with get_engine().connect() as db:
+                db.execute(text("SELECT queue_timeout_s FROM model_policy WHERE singleton")).scalar_one()
+                db.execute(text("SELECT provider_ms FROM model_calls LIMIT 0"))
+                db.execute(text("SELECT reason FROM model_denials LIMIT 0"))
+                db.execute(text("SELECT body FROM filing_pages LIMIT 0"))
+        except Exception:
+            return Response(status_code=503)
+    return Response(status_code=204)
+
+
+@app.get("/api/auth/mode")
+def auth_mode():
+    return {"accounts": accounts_enabled()}
+
+
+@app.post("/api/auth/login")
+def login(request: Request, body: auth.Login, response: Response):
+    if not accounts_enabled():
+        raise HTTPException(404)
+    return auth.login(request, body, response)
+
+
+@app.post("/api/auth/logout")
+def logout(request: Request, response: Response):
+    if not accounts_enabled():
+        raise HTTPException(404)
+    return auth.logout(request, response)
+
+
+@api.get("/api/auth/me")
+def current_user(request: Request):
+    return {"username":request.state.username, "role":request.state.role}
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -202,11 +279,9 @@ async def _queue_to_sse(q: queue.Queue, thread: threading.Thread) -> None:
 # API: Health
 # ═══════════════════════════════════════════════════════════════
 
-@app.get("/api/health")
+@api.get("/api/health")
 async def health(request: Request):
-    if not _check_auth(request):
-        return JSONResponse({"status": "unauthorized"}, status_code=401)
-    running = _running_jobs_count()
+    running = _running_jobs_count(request.state.owner)
     return {
         "status": "ok",
         "version": "4.0.1",
@@ -219,21 +294,24 @@ async def health(request: Request):
 # API: Analyze (SSE) + Stop
 # ═══════════════════════════════════════════════════════════════
 
-@app.get("/api/stop")
+@api.post("/api/stop")
+@api.get("/api/stop")
 async def api_stop(job_id: str | None = Query(None), request: Request = None):
     """取消指定 job 的分析（必须显式携带 job_id）。"""
-    if not _check_auth(request):
-        return JSONResponse({"error": "unauthorized"}, status_code=401)
-    job = _get_job(job_id) if job_id else None
+    if request.state.owner and request.method == "GET":
+        raise HTTPException(405, "请使用 POST")
+    job = _get_job(job_id, request.state.owner) if job_id else None
     if job is None:
         return JSONResponse(
             {"error": "job 不存在或已过期，请提供有效的 job_id"}, status_code=404)
-    job["cancel_event"].set()
-    job["running"] = False
+    with _jobs_lock:
+        if not job["running"]:
+            return {"status": "ok", "cancelled": False, "job_id": job_id}
+        job["cancel_event"].set()
     return {"status": "ok", "cancelled": True, "job_id": job_id}
 
 
-@app.get("/api/analyze")
+@api.get("/api/analyze")
 async def api_analyze(
     request: Request,
     stock: str = Query(..., min_length=1, description="股票代码, 如 600519"),
@@ -243,90 +321,109 @@ async def api_analyze(
     Start five-dimension analysis pipeline, push events via SSE.
     Each request gets an isolated job id for stop/export.
     """
-    if not _check_auth(request):
-        return _sse_error_response("未授权：缺少或错误的 API Token")
 
-    # Validate stock code: 6 digits, must start with 0/3/6
-    if not stock.isdigit() or len(stock) != 6:
-        return _sse_error_response(
-            f"股票代码格式错误: '{stock}'，应为 6 位数字，如 600519")
-    if stock[0] not in ('0', '3', '6'):
-        return _sse_error_response(
-            f"股票代码 '{stock}' 不符合 A 股编码规则（需以 0/3/6 开头）")
+    try:
+        analysis = AnalysisRequest(stock_code=stock, year=year)
+        analysis.validate_single_stock()
+    except ValueError as exc:
+        return _sse_error_response(str(exc))
 
     if not os.getenv("LLM_A_API_KEY") and not os.getenv("LLM_B_API_KEY"):
         return _sse_error_response("请先在 .env 中配置 LLM_A_API_KEY 和 LLM_B_API_KEY")
 
     # 并发上限：防止无限制起线程
-    if _running_jobs_count() >= MAX_CONCURRENT_ANALYSES:
+    reserved = _new_job(MAX_CONCURRENT_ANALYSES, owner=request.state.owner)
+    if reserved is None:
         return _sse_error_response(
             f"并发分析数已达上限（{MAX_CONCURRENT_ANALYSES}），请稍后重试")
 
-    job_id, job = _new_job()
+    job_id, job = reserved
 
     # Run analysis in background thread
     q = queue.Queue()
 
     def _run():
         try:
-            from src.graph import analyze_with_langgraph
+            def forward(event: StreamEvent):
+                if job["owner"] is not None and event.event_type == "error":
+                    event = StreamEvent(event_type="error", message="分析环节发生错误")
+                q.put(event)
 
-            config = AnalysisConfig(
-                streaming_enabled=True,
-                stream_callback=lambda ev: q.put(ev),
-                cancel_event=job["cancel_event"],
-            )
-            wm = analyze_with_langgraph(
-                config=config,
-                stock_code=stock,
-                year=year or None,
-            )
+            wm = execute_analysis(analysis, streaming=True, on_event=forward,
+                                  cancel=job["cancel_event"],
+                                  history=configured_history(job["owner"]))
+            if not wm.errors and not job["cancel_event"].is_set():
+                job["report_text"] = render_markdown_report(wm)
             job["result_holder"]["wm"] = wm
         except Exception as e:
-            job["result_holder"]["error"] = str(e)
+            job["result_holder"]["error"] = str(e) if job["owner"] is None else "分析失败，请稍后重试"
         finally:
-            job["running"] = False
+            with _jobs_lock:
+                job["last_access"] = time.time()
+                job["running"] = False
             q.put(StreamEvent(event_type="done"))
 
     thread = threading.Thread(target=_run, daemon=True)
-    thread.start()
+    try:
+        thread.start()
+    except RuntimeError:
+        with _jobs_lock:
+            _jobs.pop(job_id, None)
+        return _sse_error_response("无法启动分析任务，请稍后重试")
+
+    async def session_active():
+        if job["owner"] is None:
+            return True
+        user = await run_in_threadpool(auth.accounts.resolve, request.cookies.get(auth.COOKIE, ""))
+        return user is not None and user.id == job["owner"]
 
     async def event_stream():
         yield _sse_event("job_id", {"job_id": job_id})
-        stream_started = time.time()
-        try:
-            async for sse_text in _queue_to_sse(q, thread):
-                yield sse_text
-                # 流式超时看门狗：单次分析最多 MAX_STREAM_SECONDS，超时强制取消
-                if time.time() - stream_started > MAX_STREAM_SECONDS:
-                    job["cancel_event"].set()
-                    yield _sse_event(
-                        "analysis_error",
-                        {"message": f"分析超时（>{MAX_STREAM_SECONDS}s），已强制取消"},
-                    )
+        stream_started = time.monotonic()
+        last_check = stream_started
+        async for sse_text in _queue_to_sse(q, thread):
+            if time.monotonic() - last_check >= 5:
+                if not await session_active():
+                    yield _sse_event("analysis_error", {"message": "登录已失效，请重新登录"})
                     return
-
-            error = job["result_holder"].get("error")
-            if error:
-                yield _sse_event("analysis_error", {"message": str(error)})
+                last_check = time.monotonic()
+            yield sse_text
+            # 流式超时看门狗：单次分析最多 MAX_STREAM_SECONDS，超时请求取消
+            if time.monotonic() - stream_started > MAX_STREAM_SECONDS and job["running"]:
+                job["cancel_event"].set()
+                yield _sse_event(
+                    "analysis_error",
+                    {"message": f"分析超时（>{MAX_STREAM_SECONDS}s），已请求取消"},
+                )
                 return
 
-            wm = job["result_holder"].get("wm")
-            if wm is None:
-                yield _sse_event("analysis_error", {"message": "分析未返回结果"})
-                return
+        if not await session_active():
+            yield _sse_event("analysis_error", {"message": "登录已失效，请重新登录"})
+            return
+        error = job["result_holder"].get("error")
+        if error:
+            yield _sse_event("analysis_error", {"message": str(error)})
+            return
 
-            if wm.errors:
-                err_msg = "; ".join(wm.errors)
-                if "stock" in err_msg.lower() or "code" in err_msg.lower():
-                    err_msg = f"股票代码 '{stock}' 可能不存在或暂无数据。原始错误: {err_msg}"
-                yield _sse_event("analysis_error", {"message": err_msg})
-                return
+        wm = job["result_holder"].get("wm")
+        if wm is None:
+            yield _sse_event("analysis_error", {"message": "分析未返回结果"})
+            return
 
-            job["report_text"] = render_markdown_report(wm)
-            yield _sse_event("report_data", wm.to_dict())
-        finally:
-            job["running"] = False
+        if wm.errors:
+            if job["owner"] is not None:
+                yield _sse_event("analysis_error", {"message": "分析失败，请检查股票代码或稍后重试"})
+                return
+            err_msg = "; ".join(wm.errors)
+            if "stock" in err_msg.lower() or "code" in err_msg.lower():
+                err_msg = f"股票代码 '{stock}' 可能不存在或暂无数据。原始错误: {err_msg}"
+            yield _sse_event("analysis_error", {"message": err_msg})
+            return
+
+        if job["cancel_event"].is_set():
+            yield _sse_event("analysis_error", {"message": "分析已取消"})
+            return
+        yield _sse_event("report_data", wm.to_dict())
 
     return StreamingResponse(
         event_stream(),
@@ -336,37 +433,28 @@ async def api_analyze(
 
 
 # ═══════════════════════════════════════════════════════════════
-# API: History（分析历史持久化，SQLite run_store）
+# API: History（分析历史持久化）
 # ═══════════════════════════════════════════════════════════════
 
-@app.get("/api/history")
-async def api_history(
+@api.get("/api/history")
+def api_history(
     request: Request,
     limit: int = Query(20, ge=1, le=100, description="返回最近 N 条"),
 ):
-    if not _check_auth(request):
-        return JSONResponse({"error": "unauthorized"}, status_code=401)
-    from src.utils.run_store import list_runs
-    return {"runs": list_runs(limit=limit)}
+    return {"runs": configured_history(request.state.owner).list_runs(limit=limit)}
 
 
-@app.get("/api/history/{run_id}")
-async def api_history_detail(run_id: str, request: Request = None):
-    if not _check_auth(request):
-        return JSONResponse({"error": "unauthorized"}, status_code=401)
-    from src.utils.run_store import get_run
-    rec = get_run(run_id)
+@api.get("/api/history/{run_id}")
+def api_history_detail(run_id: str, request: Request = None):
+    rec = configured_history(request.state.owner).get_run(run_id)
     if rec is None:
         return JSONResponse({"error": f"未找到 run_id={run_id}"}, status_code=404)
     return rec
 
 
-@app.delete("/api/history/{run_id}")
-async def api_history_delete(run_id: str, request: Request = None):
-    if not _check_auth(request):
-        return JSONResponse({"error": "unauthorized"}, status_code=401)
-    from src.utils.run_store import delete_run
-    deleted = delete_run(run_id)
+@api.delete("/api/history/{run_id}")
+def api_history_delete(run_id: str, request: Request = None):
+    deleted = configured_history(request.state.owner).delete_run(run_id)
     if not deleted:
         return JSONResponse({"error": f"未找到 run_id={run_id}"}, status_code=404)
     return {"status": "ok", "deleted": True, "run_id": run_id}
@@ -379,18 +467,14 @@ async def api_history_delete(run_id: str, request: Request = None):
 _BENCHMARK_METRICS = ["roe", "gross_margin", "net_margin", "debt_ratio", "revenue_yoy"]
 
 
-@app.get("/api/benchmarks")
+@api.get("/api/benchmarks")
 async def api_benchmarks_list(request: Request):
-    if not _check_auth(request):
-        return JSONResponse({"error": "unauthorized"}, status_code=401)
     from src.tools.calculator import load_benchmark_cache_info
     return {"industries": load_benchmark_cache_info()}
 
 
-@app.post("/api/benchmarks/{industry}")
+@api.post("/api/benchmarks/{industry}", dependencies=[Depends(require_admin)])
 async def api_benchmarks_update(industry: str, request: Request):
-    if not _check_auth(request):
-        return JSONResponse({"error": "unauthorized"}, status_code=401)
     body = await request.json()
     raw = body.get("metrics") or {}
     metrics: dict[str, float] = {}
@@ -411,10 +495,8 @@ async def api_benchmarks_update(industry: str, request: Request):
     return {"status": "ok", "industry": industry, "metrics": metrics}
 
 
-@app.delete("/api/benchmarks/{industry}")
+@api.delete("/api/benchmarks/{industry}", dependencies=[Depends(require_admin)])
 async def api_benchmarks_delete(industry: str, request: Request = None):
-    if not _check_auth(request):
-        return JSONResponse({"error": "unauthorized"}, status_code=401)
     from src.tools.calculator import delete_benchmark_industry
     ok = delete_benchmark_industry(industry)
     if not ok:
@@ -427,22 +509,20 @@ async def api_benchmarks_delete(industry: str, request: Request = None):
 # API: Export（必须显式 job_id，任务过期返回 404）
 # ═══════════════════════════════════════════════════════════════
 
-def _require_finished_job(job_id: str | None) -> dict | None:
+def _require_finished_job(job_id: str | None, owner=None) -> dict | None:
     """取已完成分析的 job；job_id 缺失/不存在/未完成时返回 None。"""
-    job = _get_job(job_id) if job_id else None
+    job = _get_job(job_id, owner) if job_id else None
     if job is None:
         return None
-    if job["result_holder"]["wm"] is None:
+    if job["running"] or job["cancel_event"].is_set() or not job["report_text"]:
         return None
     return job
 
 
-@app.get("/api/export/excel")
+@api.get("/api/export/excel")
 async def api_export_excel(job_id: str | None = Query(None), request: Request = None):
     """Download the analysis result as an Excel 5-sheet workbook."""
-    if not _check_auth(request):
-        return JSONResponse({"error": "unauthorized"}, status_code=401)
-    job = _require_finished_job(job_id)
+    job = _require_finished_job(job_id, request.state.owner)
     if job is None:
         return JSONResponse(
             {"error": "job 不存在、已过期或未完成分析，请提供有效的 job_id"},
@@ -465,12 +545,10 @@ async def api_export_excel(job_id: str | None = Query(None), request: Request = 
         raise
 
 
-@app.get("/api/export/markdown")
+@api.get("/api/export/markdown")
 async def api_export_markdown(job_id: str | None = Query(None), request: Request = None):
     """Download the analysis report as Markdown."""
-    if not _check_auth(request):
-        return JSONResponse({"error": "unauthorized"}, status_code=401)
-    job = _require_finished_job(job_id)
+    job = _require_finished_job(job_id, request.state.owner)
     if job is None:
         return JSONResponse(
             {"error": "job 不存在、已过期或未完成分析，请提供有效的 job_id"},
@@ -490,12 +568,10 @@ async def api_export_markdown(job_id: str | None = Query(None), request: Request
     )
 
 
-@app.get("/api/export/json")
+@api.get("/api/export/json")
 async def api_export_json(job_id: str | None = Query(None), request: Request = None):
     """Download the raw WorkingMemory as JSON."""
-    if not _check_auth(request):
-        return JSONResponse({"error": "unauthorized"}, status_code=401)
-    job = _require_finished_job(job_id)
+    job = _require_finished_job(job_id, request.state.owner)
     if job is None:
         return JSONResponse(
             {"error": "job 不存在、已过期或未完成分析，请提供有效的 job_id"},
@@ -517,7 +593,23 @@ async def api_export_json(job_id: str | None = Query(None), request: Request = N
 # ═══════════════════════════════════════════════════════════════
 
 _WEB_DIR = Path(__file__).resolve().parent
-app.mount("/", StaticFiles(directory=str(_WEB_DIR), html=True), name="static")
+api.include_router(tasks.router)
+api.include_router(filings.router)
+app.include_router(api)
+app.mount("/css", StaticFiles(directory=_WEB_DIR / "css"), name="css")
+app.mount("/js", StaticFiles(directory=_WEB_DIR / "js"), name="js")
+
+
+@app.get("/")
+@app.get("/index.html")
+def index():
+    return FileResponse(_WEB_DIR / "index.html")
+
+
+@app.get("/login")
+def login_page():
+    return FileResponse(_WEB_DIR / "login.html", headers={"Cache-Control":"no-store"})
+
 
 
 # ═══════════════════════════════════════════════════════════════

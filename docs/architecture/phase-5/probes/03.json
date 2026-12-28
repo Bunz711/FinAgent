@@ -1,0 +1,15 @@
+{
+  "question": "营业收入同比增长率是多少？",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "revenue_yoy"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 700.23,
+  "calls": 1,
+  "tokens": 320,
+  "missing": 0
+}

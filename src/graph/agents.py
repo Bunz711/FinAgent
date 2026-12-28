@@ -113,7 +113,7 @@ def create_llm_a(config: Optional[AnalysisConfig] = None, api_key=None,
     _model = model or override.get("model") or os.getenv("LLM_A_MODEL", "deepseek-chat")
     return ChatOpenAI(
         model=_model, api_key=_api_key, base_url=_base_url,
-        temperature=0.3, max_tokens=4096, timeout=120, max_retries=3,
+        temperature=0.3, max_tokens=4096, timeout=120, max_retries=0 if config and config.model_budget else 3,
         streaming=True,
         model_kwargs={"stream_options": {"include_usage": True}},
         http_client=_create_http_client(),
@@ -129,7 +129,7 @@ def create_llm_b(config: Optional[AnalysisConfig] = None, api_key=None,
     _model = model or override.get("model") or os.getenv("LLM_B_MODEL", "gpt-4o")
     return ChatOpenAI(
         model=_model, api_key=_api_key, base_url=_base_url,
-        temperature=0.3, max_tokens=4096, timeout=120, max_retries=3,
+        temperature=0.3, max_tokens=4096, timeout=120, max_retries=0 if config and config.model_budget else 3,
         streaming=True,
         model_kwargs={"stream_options": {"include_usage": True}},
         http_client=_create_http_client(),
@@ -157,58 +157,20 @@ def _invoke_llm_streaming(config: AnalysisConfig, llm_bound,
         else:
             accumulated = accumulated + chunk
 
-        chunk_content = getattr(chunk, 'content', '') or ''
-        if chunk_content and config.streaming_enabled:
-            _emit(config, "token", message=chunk_content)
-
     if accumulated is None:
         return AIMessage(content="")
 
     usage_meta = getattr(accumulated, 'usage_metadata', None) or {}
     response_meta = getattr(accumulated, 'response_metadata', {}) or {}
 
-    # Try multiple sources for token usage (DeepSeek streaming may not
-    # populate usage_metadata; fall back to response_metadata, then estimation)
-    if usage_meta and (usage_meta.get("input_tokens") or usage_meta.get("output_tokens")):
-        response_meta["token_usage"] = {
-            "prompt_tokens": usage_meta.get("input_tokens", 0),
-            "completion_tokens": usage_meta.get("output_tokens", 0),
-            "total_tokens": usage_meta.get("total_tokens", 0),
-        }
-    elif response_meta and response_meta.get("token_usage"):
-        pass  # already set by the API
-    else:
-        # Fallback: rough estimation (DeepSeek ~2.5 chars/token for Chinese)
-        content = getattr(accumulated, 'content', '') or ''
-        prompt_chars = sum(
-            len(getattr(m, 'content', '') or '') for m in messages
-            if hasattr(m, 'content')
-        )
-        est_prompt = max(1, prompt_chars // 3)
-        est_completion = max(1, len(content) // 3)
-        response_meta["token_usage"] = {
-            "prompt_tokens": est_prompt,
-            "completion_tokens": est_completion,
-            "total_tokens": est_prompt + est_completion,
-        }
-
     tool_calls = getattr(accumulated, 'tool_calls', None)
-    text_content = (getattr(accumulated, 'content', '') or '').strip()
-
-    if tool_calls:
-        for tc in tool_calls:
-            _emit(config, "tool_call", name=tc.get("name", "unknown"),
-                  args=tc.get("args", {}))
-    elif text_content:
-        stripped = text_content.strip()
-        if stripped.startswith('{') or stripped.startswith('['):
-            _emit(config, "info", message="  [分析完成]")
-        else:
-            _emit(config, "llm_text", message=text_content)
+    # Keep drafts and tool arguments private until the report passes review.
+    _emit(config, "info", message="模型响应已接收，等待核验")
 
     final_msg = AIMessage(
         content=getattr(accumulated, 'content', ''),
         response_metadata=response_meta,
+        usage_metadata=usage_meta or None,
     )
     if tool_calls:
         final_msg.tool_calls = tool_calls
@@ -246,19 +208,21 @@ def _make_agent_subgraph(config: AnalysisConfig, llm: ChatOpenAI,
     with_tools=False: single LLM call (for synthesis).
     """
     if with_tools:
-        llm_bound = llm.bind_tools(ALL_TOOLS)
+        from src.graph.tools import search_filing_tool
+        from src.settings import accounts_enabled
+
+        tools = ALL_TOOLS if accounts_enabled() else [t for t in ALL_TOOLS if t is not search_filing_tool]
+        llm_bound = llm.bind_tools(tools)
     else:
         llm_bound = llm
 
     def agent_node(state: _AgentSubState) -> dict:
-        with config.tracer.trace_llm(llm.model_name) as ctx:
+        with config.model_call(llm.model_name) as ctx:
             if config.streaming_enabled:
                 response = _invoke_llm_streaming(config, llm_bound, state["messages"])
             else:
                 response = llm_bound.invoke(state["messages"])
-            usage = response.response_metadata.get("token_usage", {})
-            ctx.span.input_tokens = usage.get("prompt_tokens", 0)
-            ctx.span.output_tokens = usage.get("completion_tokens", 0)
+            ctx.record_usage(response)
         return {"messages": [response]}
 
     if not with_tools:
@@ -547,7 +511,10 @@ def run_dimension_analysis(
     system_prompt, user_template = DIMENSION_PROMPTS[dimension_name]
     context_builder = DIMENSION_CONTEXT_BUILDERS[dimension_name]
     data_block = context_builder(wm)
-    user_message = user_template.format(data_block=data_block)
+    user_message = user_template.format(data_block=data_block) + (
+        "\n正文只引用本期可核对的数字。每句独立说明指标、数值和单位，例如营收同比增长与营收金额分开写。"
+        "历史趋势可做定性解释，避免无依据的预测。"
+    )
 
     # growth and profitability benefit from tool calling (validate numbers,
     # calculate growth, check benchmarks). Other dimensions work fine with
@@ -561,7 +528,7 @@ def run_dimension_analysis(
         HumanMessage(content=user_message),
     ]
 
-    with source_data_context(_build_source_data_map(wm)):
+    with source_data_context(_build_source_data_map(wm), wm.extracted_data):
         messages, data, tokens = _run_subgraph_with_retry(
             subgraph, initial_messages, f"Dimension[{dimension_name}]", config=config
         )
@@ -571,19 +538,18 @@ def run_dimension_analysis(
 
     # 解析彻底失败（含重试后）：显式标记，不让空维度伪装成"分析完成"
     if "_parse_error" in data:
-        raw_snippet = str(data.get("raw", ""))[:200]
         print(f"  [{dimension_name}] 解析失败，维度标记为 FAILED")
         wm.checklist_warnings.append(
-            f"维度[{dimension_name}] LLM 输出解析失败: {raw_snippet}")
+            f"维度[{dimension_name}] LLM 输出解析失败")
         return DimensionAnalysis(
             dimension=dimension_name,
             summary="[分析失败] LLM 输出无法解析为合法 JSON",
             key_metrics=[],
-            key_findings=[f"[分析失败] 原始输出: {raw_snippet}"],
+            key_findings=[],
             risk_flags=["分析失败"],
             sentiment="neutral",
             confidence=0.0,
-            raw_response=json.dumps(data, ensure_ascii=False),
+            raw_response="",
         )
 
     return DimensionAnalysis(
@@ -594,7 +560,7 @@ def run_dimension_analysis(
         risk_flags=data.get("risk_flags", []),
         sentiment=data.get("sentiment", "neutral"),
         confidence=data.get("confidence", 0.0),
-        raw_response=json.dumps(data, ensure_ascii=False),
+        raw_response="",
     )
 
 
@@ -661,6 +627,10 @@ def run_synthesis(
         fact_check_block=fc_block,
     )
 
+    user_message += (
+        "\n综合评价以定性解释为主。数字只引用上文通过核验的本期指标，每句独立写明指标、数值和单位。"
+        "不得复述偏差项或被隐藏的内容，不自行声称核验通过率。"
+    )
     subgraph = _make_agent_subgraph(config, llm, with_tools=False)
 
     initial_messages = [

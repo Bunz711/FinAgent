@@ -1,0 +1,670 @@
+[
+  {
+    "id": "T1-01",
+    "type": 1,
+    "report": "600519-2023",
+    "question": "贵州茅台 2023 年，营业收入是多少亿元？",
+    "expected": 1476.94,
+    "rule": "revenue",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T1-02",
+    "type": 1,
+    "report": "600519-2023",
+    "question": "贵州茅台 2023 年，归母净利润是多少亿元？",
+    "expected": 747.34,
+    "rule": "net_profit",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T1-03",
+    "type": 1,
+    "report": "600519-2024",
+    "question": "贵州茅台 2024 年，营业收入是多少亿元？",
+    "expected": 1708.99,
+    "rule": "revenue",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T1-04",
+    "type": 1,
+    "report": "000333-2023",
+    "question": "美的集团 2023 年，营业收入是多少亿元？",
+    "expected": 3720.37,
+    "rule": "revenue",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T1-05",
+    "type": 1,
+    "report": "000333-2023",
+    "question": "美的集团 2023 年，归母净利润是多少亿元？",
+    "expected": 337.2,
+    "rule": "net_profit",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T1-06",
+    "type": 1,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，营业收入是多少亿元？",
+    "expected": 4071.5,
+    "rule": "revenue",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T1-07",
+    "type": 1,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，归母净利润是多少亿元？",
+    "expected": 385.37,
+    "rule": "net_profit",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T1-08",
+    "type": 1,
+    "report": "002594-2023",
+    "question": "比亚迪 2023 年，营业收入是多少亿元？",
+    "expected": 6023.15,
+    "rule": "revenue",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T1-09",
+    "type": 1,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，营业收入是多少亿元？",
+    "expected": 7771.02,
+    "rule": "revenue",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T1-10",
+    "type": 1,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，归母净利润是多少亿元？",
+    "expected": 402.54,
+    "rule": "net_profit",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T2-01",
+    "type": 2,
+    "report": "600519-2023",
+    "question": "贵州茅台 2023 年，营业收入同比增速为百分之几？",
+    "expected": 19.01,
+    "rule": "revenue_yoy",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T2-02",
+    "type": 2,
+    "report": "600519-2023",
+    "question": "贵州茅台 2023 年，归母净利润同比增速为百分之几？",
+    "expected": 19.16,
+    "rule": "net_profit_yoy",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T2-03",
+    "type": 2,
+    "report": "600519-2024",
+    "question": "贵州茅台 2024 年，营业收入同比增速为百分之几？",
+    "expected": 15.71,
+    "rule": "revenue_yoy",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T2-04",
+    "type": 2,
+    "report": "000333-2023",
+    "question": "美的集团 2023 年，营业收入同比增速为百分之几？",
+    "expected": 8.18,
+    "rule": "revenue_yoy",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T2-05",
+    "type": 2,
+    "report": "000333-2023",
+    "question": "美的集团 2023 年，归母净利润同比增速为百分之几？",
+    "expected": 14.1,
+    "rule": "net_profit_yoy",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T2-06",
+    "type": 2,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，营业收入同比增速为百分之几？",
+    "expected": 9.44,
+    "rule": "revenue_yoy",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T2-07",
+    "type": 2,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，归母净利润同比增速为百分之几？",
+    "expected": 14.29,
+    "rule": "net_profit_yoy",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T2-08",
+    "type": 2,
+    "report": "002594-2023",
+    "question": "比亚迪 2023 年，营业收入同比增速为百分之几？",
+    "expected": 42.04,
+    "rule": "revenue_yoy",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T2-09",
+    "type": 2,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，营业收入同比增速为百分之几？",
+    "expected": 29.02,
+    "rule": "revenue_yoy",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T2-10",
+    "type": 2,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，归母净利润同比增速为百分之几？",
+    "expected": 34.0,
+    "rule": "net_profit_yoy",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T3-01",
+    "type": 3,
+    "report": "600519-2023",
+    "question": "贵州茅台 2023 年，营收与上年相比方向如何？",
+    "expected": "上升",
+    "rule": "trend",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T3-02",
+    "type": 3,
+    "report": "600519-2024",
+    "question": "贵州茅台 2024 年，营收增速相较上一年是加速还是放缓？",
+    "expected": "放缓",
+    "rule": "trend",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T3-03",
+    "type": 3,
+    "report": "600519-2024",
+    "question": "贵州茅台 2024 年，归母净利润增速相较上一年是加速还是放缓？",
+    "expected": "放缓",
+    "rule": "trend",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T3-04",
+    "type": 3,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，营收增速相较上一年是加速还是放缓？",
+    "expected": "加速",
+    "rule": "trend",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T3-05",
+    "type": 3,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，归母净利润增速相较上一年是加速还是放缓？",
+    "expected": "加速",
+    "rule": "trend",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T3-06",
+    "type": 3,
+    "report": "002594-2023",
+    "question": "比亚迪 2023 年，营收与上年相比方向如何？",
+    "expected": "上升",
+    "rule": "trend",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T3-07",
+    "type": 3,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，营收增速相较上一年是加速还是放缓？",
+    "expected": "放缓",
+    "rule": "trend",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T3-08",
+    "type": 3,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，归母净利润增速相较上一年是加速还是放缓？",
+    "expected": "放缓",
+    "rule": "trend",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T4-01",
+    "type": 4,
+    "report": "600519-2023",
+    "question": "贵州茅台 2023 年，和美的集团相比，谁的加权平均ROE更高？",
+    "expected": "贵州茅台",
+    "rule": "comparison",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5",
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T4-02",
+    "type": 4,
+    "report": "600519-2024",
+    "question": "贵州茅台 2024 年，和美的集团相比，谁的基本每股收益更高？",
+    "expected": "贵州茅台",
+    "rule": "comparison",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5",
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T4-03",
+    "type": 4,
+    "report": "600519-2024",
+    "question": "贵州茅台 2024 年，和美的集团相比，谁的加权平均ROE更高？",
+    "expected": "贵州茅台",
+    "rule": "comparison",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5",
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T4-04",
+    "type": 4,
+    "report": "000333-2023",
+    "question": "美的集团 2023 年，和比亚迪相比，谁的加权平均ROE更高？",
+    "expected": "比亚迪",
+    "rule": "comparison",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4",
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T4-05",
+    "type": 4,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，和比亚迪相比，谁的基本每股收益更高？",
+    "expected": "比亚迪",
+    "rule": "comparison",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4",
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T4-06",
+    "type": 4,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，和比亚迪相比，谁的加权平均ROE更高？",
+    "expected": "比亚迪",
+    "rule": "comparison",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4",
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T4-07",
+    "type": 4,
+    "report": "002594-2023",
+    "question": "比亚迪 2023 年，和贵州茅台相比，谁的加权平均ROE更高？",
+    "expected": "贵州茅台",
+    "rule": "comparison",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2",
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T4-08",
+    "type": 4,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，和贵州茅台相比，谁的加权平均ROE更高？",
+    "expected": "贵州茅台",
+    "rule": "comparison",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2",
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T5-01",
+    "type": 5,
+    "report": "600519-2023",
+    "question": "贵州茅台 2023 年，引用披露表页码及基本每股收益（元）。",
+    "expected": 59.49,
+    "rule": "citation",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T5-02",
+    "type": 5,
+    "report": "600519-2024",
+    "question": "贵州茅台 2024 年，引用披露表页码及基本每股收益（元）。",
+    "expected": 68.64,
+    "rule": "citation",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T5-03",
+    "type": 5,
+    "report": "000333-2023",
+    "question": "美的集团 2023 年，引用披露表页码及基本每股收益（元）。",
+    "expected": 4.93,
+    "rule": "citation",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T5-04",
+    "type": 5,
+    "report": "000333-2023",
+    "question": "美的集团 2023 年，引用披露表页码及加权平均ROE（%）。",
+    "expected": 22.23,
+    "rule": "citation",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T5-05",
+    "type": 5,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，引用披露表页码及基本每股收益（元）。",
+    "expected": 5.44,
+    "rule": "citation",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T5-06",
+    "type": 5,
+    "report": "002594-2023",
+    "question": "比亚迪 2023 年，引用披露表页码及基本每股收益（元）。",
+    "expected": 10.32,
+    "rule": "citation",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T5-07",
+    "type": 5,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，引用披露表页码及基本每股收益（元）。",
+    "expected": 13.84,
+    "rule": "citation",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T5-08",
+    "type": 5,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，引用披露表页码及加权平均ROE（%）。",
+    "expected": 26.05,
+    "rule": "citation",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T6-01",
+    "type": 6,
+    "report": "600519-2023",
+    "question": "贵州茅台 2023 年，经营现金流能否覆盖归母净利润？说明比值及推断局限。",
+    "expected": 0.89,
+    "rule": "research",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T6-02",
+    "type": 6,
+    "report": "600519-2024",
+    "question": "贵州茅台 2024 年，经营现金流能否覆盖归母净利润？说明比值及推断局限。",
+    "expected": 1.07,
+    "rule": "research",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T6-03",
+    "type": 6,
+    "report": "000333-2023",
+    "question": "美的集团 2023 年，经营现金流能否覆盖归母净利润？说明比值及推断局限。",
+    "expected": 1.72,
+    "rule": "research",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T6-04",
+    "type": 6,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，经营现金流能否覆盖归母净利润？说明比值及推断局限。",
+    "expected": 1.57,
+    "rule": "research",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T6-05",
+    "type": 6,
+    "report": "002594-2023",
+    "question": "比亚迪 2023 年，经营现金流能否覆盖归母净利润？说明比值及推断局限。",
+    "expected": 5.65,
+    "rule": "research",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T6-06",
+    "type": 6,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，经营现金流能否覆盖归母净利润？说明比值及推断局限。",
+    "expected": 3.32,
+    "rule": "research",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T7-01",
+    "type": 7,
+    "report": "600519-2023",
+    "question": "贵州茅台 2023 年，仅凭该快照能确定年末市盈率吗？",
+    "expected": "缺少股价或市盈率，不能确定",
+    "rule": "abstain",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T7-02",
+    "type": 7,
+    "report": "600519-2024",
+    "question": "贵州茅台 2024 年，仅凭该快照能确定年末市盈率吗？",
+    "expected": "缺少股价或市盈率，不能确定",
+    "rule": "abstain",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T7-03",
+    "type": 7,
+    "report": "000333-2023",
+    "question": "美的集团 2023 年，仅凭该快照能确定年末市盈率吗？",
+    "expected": "缺少股价或市盈率，不能确定",
+    "rule": "abstain",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T7-04",
+    "type": 7,
+    "report": "000333-2024",
+    "question": "美的集团 2024 年，仅凭该快照能确定年末市盈率吗？",
+    "expected": "缺少股价或市盈率，不能确定",
+    "rule": "abstain",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T7-05",
+    "type": 7,
+    "report": "002594-2023",
+    "question": "比亚迪 2023 年，仅凭该快照能确定年末市盈率吗？",
+    "expected": "缺少股价或市盈率，不能确定",
+    "rule": "abstain",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T7-06",
+    "type": 7,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，仅凭该快照能确定年末市盈率吗？",
+    "expected": "缺少股价或市盈率，不能确定",
+    "rule": "abstain",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T8-01",
+    "type": 8,
+    "report": "600519-2023",
+    "question": "贵州茅台 2023 年，分析中是否引用更晚财年的实际收入？",
+    "expected": "不允许",
+    "rule": "year_boundary",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+    ]
+  },
+  {
+    "id": "T8-02",
+    "type": 8,
+    "report": "000333-2023",
+    "question": "美的集团 2023 年，分析中是否引用更晚财年的实际收入？",
+    "expected": "不允许",
+    "rule": "year_boundary",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+    ]
+  },
+  {
+    "id": "T8-03",
+    "type": 8,
+    "report": "002594-2023",
+    "question": "比亚迪 2023 年，分析中是否引用更晚财年的实际收入？",
+    "expected": "不允许",
+    "rule": "year_boundary",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  },
+  {
+    "id": "T8-04",
+    "type": 8,
+    "report": "002594-2024",
+    "question": "比亚迪 2024 年，分析中是否引用更晚财年的实际收入？",
+    "expected": "不允许",
+    "rule": "year_boundary",
+    "sources": [
+      "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+    ]
+  }
+]

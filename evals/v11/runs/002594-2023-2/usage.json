@@ -1,0 +1,160 @@
+{
+  "seconds": 16.473,
+  "streaming": true,
+  "tracer": 23545,
+  "memory": 23545,
+  "calls": [
+    {
+      "http": 200,
+      "start_s": 0.374,
+      "first_content_s": 1.138,
+      "usage": {
+        "prompt_tokens": 497,
+        "completion_tokens": 580,
+        "total_tokens": 1077,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 187
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 241
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.408,
+      "usage": {
+        "prompt_tokens": 2025,
+        "completion_tokens": 510,
+        "total_tokens": 2535,
+        "prompt_tokens_details": {
+          "cached_tokens": 1792
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 230
+        },
+        "prompt_cache_hit_tokens": 1792,
+        "prompt_cache_miss_tokens": 233
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.464,
+      "first_content_s": 2.537,
+      "usage": {
+        "prompt_tokens": 612,
+        "completion_tokens": 1332,
+        "total_tokens": 1944,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 544
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 228
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.485,
+      "first_content_s": 0.803,
+      "usage": {
+        "prompt_tokens": 2071,
+        "completion_tokens": 582,
+        "total_tokens": 2653,
+        "prompt_tokens_details": {
+          "cached_tokens": 1920
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 62
+        },
+        "prompt_cache_hit_tokens": 1920,
+        "prompt_cache_miss_tokens": 151
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 0.745,
+      "first_content_s": 1.703,
+      "usage": {
+        "prompt_tokens": 637,
+        "completion_tokens": 713,
+        "total_tokens": 1350,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 271
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 253
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 2.021,
+      "first_content_s": 3.457,
+      "usage": {
+        "prompt_tokens": 3406,
+        "completion_tokens": 1358,
+        "total_tokens": 4764,
+        "prompt_tokens_details": {
+          "cached_tokens": 2560
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 318
+        },
+        "prompt_cache_hit_tokens": 2560,
+        "prompt_cache_miss_tokens": 846
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 2.223,
+      "first_content_s": 2.522,
+      "usage": {
+        "prompt_tokens": 2901,
+        "completion_tokens": 832,
+        "total_tokens": 3733,
+        "prompt_tokens_details": {
+          "cached_tokens": 2432
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 70
+        },
+        "prompt_cache_hit_tokens": 2432,
+        "prompt_cache_miss_tokens": 469
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "http": 200,
+      "start_s": 7.454,
+      "first_content_s": 11.069,
+      "usage": {
+        "prompt_tokens": 2859,
+        "completion_tokens": 2630,
+        "total_tokens": 5489,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 913
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 2603
+      },
+      "model": "deepseek-flash"
+    }
+  ],
+  "provider": 23545
+}

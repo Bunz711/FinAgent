@@ -1,0 +1,17 @@
+{
+  "question": "请按顺序列出归母净利润、营业收入及现金流覆盖倍数。",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "net_profit",
+      "revenue",
+      "cash_cover"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 898.4,
+  "calls": 1,
+  "tokens": 391,
+  "missing": 0
+}

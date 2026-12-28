@@ -1,0 +1,3590 @@
+{
+  "model": "deepseek-flash",
+  "questions": [
+    {
+      "id": "T1-01",
+      "mode": "facts",
+      "goals": [
+        "revenue"
+      ],
+      "reason": "",
+      "elapsed": 1.169,
+      "tokens": 310,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue": {
+            "kind": "document",
+            "stock_code": "600519",
+            "field": "revenue",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "营业收入",
+            "raw": "147693604994.14",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 1476.9360499414,
+            "unit": "亿元",
+            "document": {
+              "id": "1222993920",
+              "path_date": "2025-04-03",
+              "page": 5,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue",
+            "label": "营业收入",
+            "inputs": [
+              "revenue"
+            ],
+            "status": "answered",
+            "value": 1476.9360499414,
+            "unit": "亿元"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T1-02",
+      "mode": "facts",
+      "goals": [
+        "net_profit"
+      ],
+      "reason": "",
+      "elapsed": 0.949,
+      "tokens": 335,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "net_profit": {
+            "kind": "document",
+            "stock_code": "600519",
+            "field": "net_profit",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "归母净利润",
+            "raw": "74734071550.75",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 747.3407155075,
+            "unit": "亿元",
+            "document": {
+              "id": "1222993920",
+              "path_date": "2025-04-03",
+              "page": 5,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "net_profit",
+            "label": "归母净利润",
+            "inputs": [
+              "net_profit"
+            ],
+            "status": "answered",
+            "value": 747.3407155075,
+            "unit": "亿元"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T1-03",
+      "mode": "facts",
+      "goals": [
+        "revenue"
+      ],
+      "reason": "",
+      "elapsed": 0.593,
+      "tokens": 317,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue": {
+            "kind": "document",
+            "stock_code": "600519",
+            "field": "revenue",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "营业收入",
+            "raw": "170899152276.34",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 1708.9915227634,
+            "unit": "亿元",
+            "document": {
+              "id": "1222993920",
+              "path_date": "2025-04-03",
+              "page": 5,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue",
+            "label": "营业收入",
+            "inputs": [
+              "revenue"
+            ],
+            "status": "answered",
+            "value": 1708.9915227634,
+            "unit": "亿元"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T1-04",
+      "mode": "facts",
+      "goals": [
+        "revenue"
+      ],
+      "reason": "",
+      "elapsed": 0.695,
+      "tokens": 319,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "revenue",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "营业收入",
+            "raw": "372037280",
+            "raw_unit": "千元",
+            "multiplier": 1e-05,
+            "value": 3720.3728,
+            "unit": "亿元",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue",
+            "label": "营业收入",
+            "inputs": [
+              "revenue"
+            ],
+            "status": "answered",
+            "value": 3720.3728,
+            "unit": "亿元"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T1-05",
+      "mode": "facts",
+      "goals": [
+        "net_profit"
+      ],
+      "reason": "",
+      "elapsed": 0.723,
+      "tokens": 336,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "net_profit": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "net_profit",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "归母净利润",
+            "raw": "33719935",
+            "raw_unit": "千元",
+            "multiplier": 1e-05,
+            "value": 337.19935,
+            "unit": "亿元",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "net_profit",
+            "label": "归母净利润",
+            "inputs": [
+              "net_profit"
+            ],
+            "status": "answered",
+            "value": 337.19935,
+            "unit": "亿元"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T1-06",
+      "mode": "facts",
+      "goals": [
+        "revenue"
+      ],
+      "reason": "",
+      "elapsed": 0.593,
+      "tokens": 339,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "revenue",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "营业收入",
+            "raw": "407149600",
+            "raw_unit": "千元",
+            "multiplier": 1e-05,
+            "value": 4071.496,
+            "unit": "亿元",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue",
+            "label": "营业收入",
+            "inputs": [
+              "revenue"
+            ],
+            "status": "answered",
+            "value": 4071.496,
+            "unit": "亿元"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T1-07",
+      "mode": "facts",
+      "goals": [
+        "net_profit"
+      ],
+      "reason": "",
+      "elapsed": 0.7,
+      "tokens": 339,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "net_profit": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "net_profit",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "归母净利润",
+            "raw": "38537237",
+            "raw_unit": "千元",
+            "multiplier": 1e-05,
+            "value": 385.37237,
+            "unit": "亿元",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "net_profit",
+            "label": "归母净利润",
+            "inputs": [
+              "net_profit"
+            ],
+            "status": "answered",
+            "value": 385.37237,
+            "unit": "亿元"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T1-08",
+      "mode": "facts",
+      "goals": [
+        "revenue"
+      ],
+      "reason": "",
+      "elapsed": 0.732,
+      "tokens": 328,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue": {
+            "kind": "document",
+            "stock_code": "002594",
+            "field": "revenue",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "营业收入",
+            "raw": "602315354000",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 6023.15354,
+            "unit": "亿元",
+            "document": {
+              "id": "1222881505",
+              "path_date": "2025-03-25",
+              "page": 2,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue",
+            "label": "营业收入",
+            "inputs": [
+              "revenue"
+            ],
+            "status": "answered",
+            "value": 6023.15354,
+            "unit": "亿元"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T1-09",
+      "mode": "facts",
+      "goals": [
+        "revenue"
+      ],
+      "reason": "",
+      "elapsed": 0.722,
+      "tokens": 322,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue": {
+            "kind": "document",
+            "stock_code": "002594",
+            "field": "revenue",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "营业收入",
+            "raw": "777102455000",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 7771.02455,
+            "unit": "亿元",
+            "document": {
+              "id": "1222881505",
+              "path_date": "2025-03-25",
+              "page": 2,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue",
+            "label": "营业收入",
+            "inputs": [
+              "revenue"
+            ],
+            "status": "answered",
+            "value": 7771.02455,
+            "unit": "亿元"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T1-10",
+      "mode": "facts",
+      "goals": [
+        "net_profit"
+      ],
+      "reason": "",
+      "elapsed": 0.702,
+      "tokens": 317,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "net_profit": {
+            "kind": "document",
+            "stock_code": "002594",
+            "field": "net_profit",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "归母净利润",
+            "raw": "40254346000",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 402.54346,
+            "unit": "亿元",
+            "document": {
+              "id": "1222881505",
+              "path_date": "2025-03-25",
+              "page": 2,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "net_profit",
+            "label": "归母净利润",
+            "inputs": [
+              "net_profit"
+            ],
+            "status": "answered",
+            "value": 402.54346,
+            "unit": "亿元"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T2-01",
+      "mode": "facts",
+      "goals": [
+        "revenue_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.754,
+      "tokens": 340,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue_yoy": {
+            "kind": "derived",
+            "stock_code": "600519",
+            "field": "revenue_yoy",
+            "period": "2023-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "600519",
+                "field": "revenue",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "147693604994.14",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 1476.9360499414,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222993920",
+                  "path_date": "2025-04-03",
+                  "page": 5,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "600519",
+                "field": "revenue",
+                "period": "2022-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "124099843771.99",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 1240.9984377199,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222993920",
+                  "path_date": "2025-04-03",
+                  "page": 5,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.19011918552854157
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue_yoy",
+            "label": "营业收入同比",
+            "inputs": [
+              "revenue_yoy"
+            ],
+            "status": "answered",
+            "value": 19.011918552854155,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T2-02",
+      "mode": "facts",
+      "goals": [
+        "net_profit_yoy"
+      ],
+      "reason": "",
+      "elapsed": 1.086,
+      "tokens": 343,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "net_profit_yoy": {
+            "kind": "derived",
+            "stock_code": "600519",
+            "field": "net_profit_yoy",
+            "period": "2023-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "600519",
+                "field": "net_profit",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "归母净利润",
+                "raw": "74734071550.75",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 747.3407155075,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222993920",
+                  "path_date": "2025-04-03",
+                  "page": 5,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "600519",
+                "field": "net_profit",
+                "period": "2022-12-31",
+                "source": "evals/annual.csv",
+                "column": "归母净利润",
+                "raw": "62717467870.12",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 627.1746787012,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222993920",
+                  "path_date": "2025-04-03",
+                  "page": 5,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.1915989928916595
+          }
+        },
+        "answers": [
+          {
+            "goal": "net_profit_yoy",
+            "label": "归母净利润同比",
+            "inputs": [
+              "net_profit_yoy"
+            ],
+            "status": "answered",
+            "value": 19.15989928916595,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T2-03",
+      "mode": "facts",
+      "goals": [
+        "revenue_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.846,
+      "tokens": 332,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue_yoy": {
+            "kind": "derived",
+            "stock_code": "600519",
+            "field": "revenue_yoy",
+            "period": "2024-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "600519",
+                "field": "revenue",
+                "period": "2024-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "170899152276.34",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 1708.9915227634,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222993920",
+                  "path_date": "2025-04-03",
+                  "page": 5,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "600519",
+                "field": "revenue",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "147693604994.14",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 1476.9360499414,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222993920",
+                  "path_date": "2025-04-03",
+                  "page": 5,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.15711951294790816
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue_yoy",
+            "label": "营业收入同比",
+            "inputs": [
+              "revenue_yoy"
+            ],
+            "status": "answered",
+            "value": 15.711951294790815,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T2-04",
+      "mode": "facts",
+      "goals": [
+        "revenue_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.883,
+      "tokens": 348,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue_yoy": {
+            "kind": "derived",
+            "stock_code": "000333",
+            "field": "revenue_yoy",
+            "period": "2023-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "000333",
+                "field": "revenue",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "372037280",
+                "raw_unit": "千元",
+                "multiplier": 1e-05,
+                "value": 3720.3728,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222951198",
+                  "path_date": "2025-03-29",
+                  "page": 4,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "000333",
+                "field": "revenue",
+                "period": "2022-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "343917531",
+                "raw_unit": "千元",
+                "multiplier": 1e-05,
+                "value": 3439.17531,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222951198",
+                  "path_date": "2025-03-29",
+                  "page": 4,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.08176305790006388
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue_yoy",
+            "label": "营业收入同比",
+            "inputs": [
+              "revenue_yoy"
+            ],
+            "status": "answered",
+            "value": 8.176305790006388,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T2-05",
+      "mode": "facts",
+      "goals": [
+        "net_profit_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.961,
+      "tokens": 333,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "net_profit_yoy": {
+            "kind": "derived",
+            "stock_code": "000333",
+            "field": "net_profit_yoy",
+            "period": "2023-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "000333",
+                "field": "net_profit",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "归母净利润",
+                "raw": "33719935",
+                "raw_unit": "千元",
+                "multiplier": 1e-05,
+                "value": 337.19935,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222951198",
+                  "path_date": "2025-03-29",
+                  "page": 4,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "000333",
+                "field": "net_profit",
+                "period": "2022-12-31",
+                "source": "evals/annual.csv",
+                "column": "归母净利润",
+                "raw": "29553507",
+                "raw_unit": "千元",
+                "multiplier": 1e-05,
+                "value": 295.53507,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222951198",
+                  "path_date": "2025-03-29",
+                  "page": 4,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.14097913997144218
+          }
+        },
+        "answers": [
+          {
+            "goal": "net_profit_yoy",
+            "label": "归母净利润同比",
+            "inputs": [
+              "net_profit_yoy"
+            ],
+            "status": "answered",
+            "value": 14.097913997144218,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T2-06",
+      "mode": "facts",
+      "goals": [
+        "revenue_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.913,
+      "tokens": 336,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue_yoy": {
+            "kind": "derived",
+            "stock_code": "000333",
+            "field": "revenue_yoy",
+            "period": "2024-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "000333",
+                "field": "revenue",
+                "period": "2024-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "407149600",
+                "raw_unit": "千元",
+                "multiplier": 1e-05,
+                "value": 4071.496,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222951198",
+                  "path_date": "2025-03-29",
+                  "page": 4,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "000333",
+                "field": "revenue",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "372037280",
+                "raw_unit": "千元",
+                "multiplier": 1e-05,
+                "value": 3720.3728,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222951198",
+                  "path_date": "2025-03-29",
+                  "page": 4,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.09437849884291172
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue_yoy",
+            "label": "营业收入同比",
+            "inputs": [
+              "revenue_yoy"
+            ],
+            "status": "answered",
+            "value": 9.437849884291172,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T2-07",
+      "mode": "facts",
+      "goals": [
+        "net_profit_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.675,
+      "tokens": 330,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "net_profit_yoy": {
+            "kind": "derived",
+            "stock_code": "000333",
+            "field": "net_profit_yoy",
+            "period": "2024-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "000333",
+                "field": "net_profit",
+                "period": "2024-12-31",
+                "source": "evals/annual.csv",
+                "column": "归母净利润",
+                "raw": "38537237",
+                "raw_unit": "千元",
+                "multiplier": 1e-05,
+                "value": 385.37237,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222951198",
+                  "path_date": "2025-03-29",
+                  "page": 4,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "000333",
+                "field": "net_profit",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "归母净利润",
+                "raw": "33719935",
+                "raw_unit": "千元",
+                "multiplier": 1e-05,
+                "value": 337.19935,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222951198",
+                  "path_date": "2025-03-29",
+                  "page": 4,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.14286213778288714
+          }
+        },
+        "answers": [
+          {
+            "goal": "net_profit_yoy",
+            "label": "归母净利润同比",
+            "inputs": [
+              "net_profit_yoy"
+            ],
+            "status": "answered",
+            "value": 14.286213778288715,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T2-08",
+      "mode": "facts",
+      "goals": [
+        "revenue_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.85,
+      "tokens": 342,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue_yoy": {
+            "kind": "derived",
+            "stock_code": "002594",
+            "field": "revenue_yoy",
+            "period": "2023-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "002594",
+                "field": "revenue",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "602315354000",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 6023.15354,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222881505",
+                  "path_date": "2025-03-25",
+                  "page": 2,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "002594",
+                "field": "revenue",
+                "period": "2022-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "424060635000",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 4240.60635,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222881505",
+                  "path_date": "2025-03-25",
+                  "page": 2,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.4203519598087666
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue_yoy",
+            "label": "营业收入同比",
+            "inputs": [
+              "revenue_yoy"
+            ],
+            "status": "answered",
+            "value": 42.03519598087666,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T2-09",
+      "mode": "facts",
+      "goals": [
+        "revenue_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.774,
+      "tokens": 344,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue_yoy": {
+            "kind": "derived",
+            "stock_code": "002594",
+            "field": "revenue_yoy",
+            "period": "2024-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "002594",
+                "field": "revenue",
+                "period": "2024-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "777102455000",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 7771.02455,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222881505",
+                  "path_date": "2025-03-25",
+                  "page": 2,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "002594",
+                "field": "revenue",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "602315354000",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 6023.15354,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222881505",
+                  "path_date": "2025-03-25",
+                  "page": 2,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.29019200629575836
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue_yoy",
+            "label": "营业收入同比",
+            "inputs": [
+              "revenue_yoy"
+            ],
+            "status": "answered",
+            "value": 29.019200629575835,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T2-10",
+      "mode": "facts",
+      "goals": [
+        "net_profit_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.9,
+      "tokens": 327,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "net_profit_yoy": {
+            "kind": "derived",
+            "stock_code": "002594",
+            "field": "net_profit_yoy",
+            "period": "2024-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "002594",
+                "field": "net_profit",
+                "period": "2024-12-31",
+                "source": "evals/annual.csv",
+                "column": "归母净利润",
+                "raw": "40254346000",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 402.54346,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222881505",
+                  "path_date": "2025-03-25",
+                  "page": 2,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "002594",
+                "field": "net_profit",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "归母净利润",
+                "raw": "30040811000",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 300.40811,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222881505",
+                  "path_date": "2025-03-25",
+                  "page": 2,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.3399886574300539
+          }
+        },
+        "answers": [
+          {
+            "goal": "net_profit_yoy",
+            "label": "归母净利润同比",
+            "inputs": [
+              "net_profit_yoy"
+            ],
+            "status": "answered",
+            "value": 33.99886574300539,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T3-01",
+      "mode": "facts",
+      "goals": [
+        "revenue_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.783,
+      "tokens": 340,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue_yoy": {
+            "kind": "derived",
+            "stock_code": "600519",
+            "field": "revenue_yoy",
+            "period": "2023-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "600519",
+                "field": "revenue",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "147693604994.14",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 1476.9360499414,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222993920",
+                  "path_date": "2025-04-03",
+                  "page": 5,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "600519",
+                "field": "revenue",
+                "period": "2022-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "124099843771.99",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 1240.9984377199,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222993920",
+                  "path_date": "2025-04-03",
+                  "page": 5,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.19011918552854157
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue_yoy",
+            "label": "营业收入同比",
+            "inputs": [
+              "revenue_yoy"
+            ],
+            "status": "answered",
+            "value": 19.011918552854155,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T3-02",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 1.381,
+      "tokens": 491,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T3-03",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 1.204,
+      "tokens": 438,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T3-04",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 1.213,
+      "tokens": 367,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T3-05",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 1.023,
+      "tokens": 419,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T3-06",
+      "mode": "facts",
+      "goals": [
+        "revenue_yoy"
+      ],
+      "reason": "",
+      "elapsed": 0.76,
+      "tokens": 336,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "revenue_yoy",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "revenue_yoy": {
+            "kind": "derived",
+            "stock_code": "002594",
+            "field": "revenue_yoy",
+            "period": "2023-12-31",
+            "unit": "小数",
+            "formula": "current / previous - 1",
+            "inputs": [
+              {
+                "kind": "document",
+                "stock_code": "002594",
+                "field": "revenue",
+                "period": "2023-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "602315354000",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 6023.15354,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222881505",
+                  "path_date": "2025-03-25",
+                  "page": 2,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+                },
+                "disclosure_date": null
+              },
+              {
+                "kind": "document",
+                "stock_code": "002594",
+                "field": "revenue",
+                "period": "2022-12-31",
+                "source": "evals/annual.csv",
+                "column": "营业收入",
+                "raw": "424060635000",
+                "raw_unit": "元",
+                "multiplier": 1e-08,
+                "value": 4240.60635,
+                "unit": "亿元",
+                "document": {
+                  "id": "1222881505",
+                  "path_date": "2025-03-25",
+                  "page": 2,
+                  "report_year": "2024",
+                  "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+                },
+                "disclosure_date": null
+              }
+            ],
+            "disclosure_date": null,
+            "value": 0.4203519598087666
+          }
+        },
+        "answers": [
+          {
+            "goal": "revenue_yoy",
+            "label": "营业收入同比",
+            "inputs": [
+              "revenue_yoy"
+            ],
+            "status": "answered",
+            "value": 42.03519598087666,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T3-07",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 1.046,
+      "tokens": 399,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T3-08",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 1.21,
+      "tokens": 460,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T4-01",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.67,
+      "tokens": 332,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T4-02",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.877,
+      "tokens": 357,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T4-03",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.671,
+      "tokens": 330,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T4-04",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.67,
+      "tokens": 316,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T4-05",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 1.062,
+      "tokens": 333,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T4-06",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.69,
+      "tokens": 326,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T4-07",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.908,
+      "tokens": 335,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T4-08",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.831,
+      "tokens": 335,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T5-01",
+      "mode": "facts",
+      "goals": [
+        "eps"
+      ],
+      "reason": "",
+      "elapsed": 0.965,
+      "tokens": 391,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "eps",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "eps": {
+            "kind": "document",
+            "stock_code": "600519",
+            "field": "eps",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "每股收益",
+            "raw": "59.49",
+            "raw_unit": "元/股",
+            "multiplier": 1,
+            "value": 59.49,
+            "unit": "元/股",
+            "document": {
+              "id": "1222993920",
+              "path_date": "2025-04-03",
+              "page": 5,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "eps",
+            "label": "基本每股收益",
+            "inputs": [
+              "eps"
+            ],
+            "status": "answered",
+            "value": 59.49,
+            "unit": "元/股"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T5-02",
+      "mode": "facts",
+      "goals": [
+        "eps"
+      ],
+      "reason": "",
+      "elapsed": 0.995,
+      "tokens": 401,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "eps",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "eps": {
+            "kind": "document",
+            "stock_code": "600519",
+            "field": "eps",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "每股收益",
+            "raw": "68.64",
+            "raw_unit": "元/股",
+            "multiplier": 1,
+            "value": 68.64,
+            "unit": "元/股",
+            "document": {
+              "id": "1222993920",
+              "path_date": "2025-04-03",
+              "page": 5,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "eps",
+            "label": "基本每股收益",
+            "inputs": [
+              "eps"
+            ],
+            "status": "answered",
+            "value": 68.64,
+            "unit": "元/股"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T5-03",
+      "mode": "facts",
+      "goals": [
+        "eps"
+      ],
+      "reason": "",
+      "elapsed": 1.185,
+      "tokens": 418,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "eps",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "eps": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "eps",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "每股收益",
+            "raw": "4.93",
+            "raw_unit": "元/股",
+            "multiplier": 1,
+            "value": 4.93,
+            "unit": "元/股",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "eps",
+            "label": "基本每股收益",
+            "inputs": [
+              "eps"
+            ],
+            "status": "answered",
+            "value": 4.93,
+            "unit": "元/股"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T5-04",
+      "mode": "facts",
+      "goals": [
+        "roe"
+      ],
+      "reason": "",
+      "elapsed": 1.024,
+      "tokens": 405,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "roe",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "roe": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "roe",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "加权平均净资产收益率",
+            "raw": "22.23",
+            "raw_unit": "%",
+            "multiplier": 0.01,
+            "value": 0.2223,
+            "unit": "小数",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "roe",
+            "label": "加权平均净资产收益率",
+            "inputs": [
+              "roe"
+            ],
+            "status": "answered",
+            "value": 22.23,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T5-05",
+      "mode": "facts",
+      "goals": [
+        "eps"
+      ],
+      "reason": "",
+      "elapsed": 1.246,
+      "tokens": 435,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "eps",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "eps": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "eps",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "每股收益",
+            "raw": "5.44",
+            "raw_unit": "元/股",
+            "multiplier": 1,
+            "value": 5.44,
+            "unit": "元/股",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "eps",
+            "label": "基本每股收益",
+            "inputs": [
+              "eps"
+            ],
+            "status": "answered",
+            "value": 5.44,
+            "unit": "元/股"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T5-06",
+      "mode": "facts",
+      "goals": [
+        "eps"
+      ],
+      "reason": "",
+      "elapsed": 3.201,
+      "tokens": 881,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "eps",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "eps": {
+            "kind": "document",
+            "stock_code": "002594",
+            "field": "eps",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "每股收益",
+            "raw": "10.32",
+            "raw_unit": "元/股",
+            "multiplier": 1,
+            "value": 10.32,
+            "unit": "元/股",
+            "document": {
+              "id": "1222881505",
+              "path_date": "2025-03-25",
+              "page": 2,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "eps",
+            "label": "基本每股收益",
+            "inputs": [
+              "eps"
+            ],
+            "status": "answered",
+            "value": 10.32,
+            "unit": "元/股"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T5-07",
+      "mode": "facts",
+      "goals": [
+        "eps"
+      ],
+      "reason": "",
+      "elapsed": 1.083,
+      "tokens": 383,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "eps",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "eps": {
+            "kind": "document",
+            "stock_code": "002594",
+            "field": "eps",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "每股收益",
+            "raw": "13.84",
+            "raw_unit": "元/股",
+            "multiplier": 1,
+            "value": 13.84,
+            "unit": "元/股",
+            "document": {
+              "id": "1222881505",
+              "path_date": "2025-03-25",
+              "page": 2,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "eps",
+            "label": "基本每股收益",
+            "inputs": [
+              "eps"
+            ],
+            "status": "answered",
+            "value": 13.84,
+            "unit": "元/股"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T5-08",
+      "mode": "facts",
+      "goals": [
+        "roe"
+      ],
+      "reason": "",
+      "elapsed": 1.312,
+      "tokens": 373,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "roe",
+            "found": true
+          }
+        ],
+        "evidence": {
+          "roe": {
+            "kind": "document",
+            "stock_code": "002594",
+            "field": "roe",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "加权平均净资产收益率",
+            "raw": "26.05",
+            "raw_unit": "%",
+            "multiplier": 0.01,
+            "value": 0.2605,
+            "unit": "小数",
+            "document": {
+              "id": "1222881505",
+              "path_date": "2025-03-25",
+              "page": 2,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "roe",
+            "label": "加权平均净资产收益率",
+            "inputs": [
+              "roe"
+            ],
+            "status": "answered",
+            "value": 26.05,
+            "unit": "%"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T6-01",
+      "mode": "facts",
+      "goals": [
+        "cash_cover"
+      ],
+      "reason": "",
+      "elapsed": 0.844,
+      "tokens": 361,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit",
+            "found": true
+          },
+          {
+            "tool": "annual_evidence",
+            "field": "operating_cash_flow",
+            "found": true
+          },
+          {
+            "tool": "cash_cover",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ]
+          }
+        ],
+        "evidence": {
+          "net_profit": {
+            "kind": "document",
+            "stock_code": "600519",
+            "field": "net_profit",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "归母净利润",
+            "raw": "74734071550.75",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 747.3407155075,
+            "unit": "亿元",
+            "document": {
+              "id": "1222993920",
+              "path_date": "2025-04-03",
+              "page": 5,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+            },
+            "disclosure_date": null
+          },
+          "operating_cash_flow": {
+            "kind": "document",
+            "stock_code": "600519",
+            "field": "operating_cash_flow",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "经营活动现金流量净额",
+            "raw": "66593247721.09",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 665.9324772109,
+            "unit": "亿元",
+            "document": {
+              "id": "1222993920",
+              "path_date": "2025-04-03",
+              "page": 5,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "cash_cover",
+            "label": "经营现金流净额 / 归母净利润",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ],
+            "covered": false,
+            "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+            "status": "answered",
+            "value": 0.8910694458265694,
+            "unit": "倍"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T6-02",
+      "mode": "facts",
+      "goals": [
+        "cash_cover"
+      ],
+      "reason": "",
+      "elapsed": 0.728,
+      "tokens": 369,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit",
+            "found": true
+          },
+          {
+            "tool": "annual_evidence",
+            "field": "operating_cash_flow",
+            "found": true
+          },
+          {
+            "tool": "cash_cover",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ]
+          }
+        ],
+        "evidence": {
+          "net_profit": {
+            "kind": "document",
+            "stock_code": "600519",
+            "field": "net_profit",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "归母净利润",
+            "raw": "86228146421.62",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 862.2814642162,
+            "unit": "亿元",
+            "document": {
+              "id": "1222993920",
+              "path_date": "2025-04-03",
+              "page": 5,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+            },
+            "disclosure_date": null
+          },
+          "operating_cash_flow": {
+            "kind": "document",
+            "stock_code": "600519",
+            "field": "operating_cash_flow",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "经营活动现金流量净额",
+            "raw": "92463692168.43",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 924.6369216843,
+            "unit": "亿元",
+            "document": {
+              "id": "1222993920",
+              "path_date": "2025-04-03",
+              "page": 5,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF#page=5"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "cash_cover",
+            "label": "经营现金流净额 / 归母净利润",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ],
+            "covered": true,
+            "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+            "status": "answered",
+            "value": 1.0723145052465903,
+            "unit": "倍"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T6-03",
+      "mode": "facts",
+      "goals": [
+        "cash_cover"
+      ],
+      "reason": "",
+      "elapsed": 0.938,
+      "tokens": 344,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit",
+            "found": true
+          },
+          {
+            "tool": "annual_evidence",
+            "field": "operating_cash_flow",
+            "found": true
+          },
+          {
+            "tool": "cash_cover",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ]
+          }
+        ],
+        "evidence": {
+          "net_profit": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "net_profit",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "归母净利润",
+            "raw": "33719935",
+            "raw_unit": "千元",
+            "multiplier": 1e-05,
+            "value": 337.19935,
+            "unit": "亿元",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          },
+          "operating_cash_flow": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "operating_cash_flow",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "经营活动现金流量净额",
+            "raw": "57902611",
+            "raw_unit": "千元",
+            "multiplier": 1e-05,
+            "value": 579.02611,
+            "unit": "亿元",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "cash_cover",
+            "label": "经营现金流净额 / 归母净利润",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ],
+            "covered": true,
+            "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+            "status": "answered",
+            "value": 1.7171625923952702,
+            "unit": "倍"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T6-04",
+      "mode": "facts",
+      "goals": [
+        "cash_cover"
+      ],
+      "reason": "",
+      "elapsed": 0.673,
+      "tokens": 346,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit",
+            "found": true
+          },
+          {
+            "tool": "annual_evidence",
+            "field": "operating_cash_flow",
+            "found": true
+          },
+          {
+            "tool": "cash_cover",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ]
+          }
+        ],
+        "evidence": {
+          "net_profit": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "net_profit",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "归母净利润",
+            "raw": "38537237",
+            "raw_unit": "千元",
+            "multiplier": 1e-05,
+            "value": 385.37237,
+            "unit": "亿元",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          },
+          "operating_cash_flow": {
+            "kind": "document",
+            "stock_code": "000333",
+            "field": "operating_cash_flow",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "经营活动现金流量净额",
+            "raw": "60511572",
+            "raw_unit": "千元",
+            "multiplier": 1e-05,
+            "value": 605.11572,
+            "unit": "亿元",
+            "document": {
+              "id": "1222951198",
+              "path_date": "2025-03-29",
+              "page": 4,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951198.PDF#page=4"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "cash_cover",
+            "label": "经营现金流净额 / 归母净利润",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ],
+            "covered": true,
+            "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+            "status": "answered",
+            "value": 1.570210443473153,
+            "unit": "倍"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T6-05",
+      "mode": "facts",
+      "goals": [
+        "cash_cover"
+      ],
+      "reason": "",
+      "elapsed": 1.185,
+      "tokens": 378,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit",
+            "found": true
+          },
+          {
+            "tool": "annual_evidence",
+            "field": "operating_cash_flow",
+            "found": true
+          },
+          {
+            "tool": "cash_cover",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ]
+          }
+        ],
+        "evidence": {
+          "net_profit": {
+            "kind": "document",
+            "stock_code": "002594",
+            "field": "net_profit",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "归母净利润",
+            "raw": "30040811000",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 300.40811,
+            "unit": "亿元",
+            "document": {
+              "id": "1222881505",
+              "path_date": "2025-03-25",
+              "page": 2,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+            },
+            "disclosure_date": null
+          },
+          "operating_cash_flow": {
+            "kind": "document",
+            "stock_code": "002594",
+            "field": "operating_cash_flow",
+            "period": "2023-12-31",
+            "source": "evals/annual.csv",
+            "column": "经营活动现金流量净额",
+            "raw": "169725025000",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 1697.25025,
+            "unit": "亿元",
+            "document": {
+              "id": "1222881505",
+              "path_date": "2025-03-25",
+              "page": 2,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "cash_cover",
+            "label": "经营现金流净额 / 归母净利润",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ],
+            "covered": true,
+            "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+            "status": "answered",
+            "value": 5.649815013316385,
+            "unit": "倍"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T6-06",
+      "mode": "facts",
+      "goals": [
+        "cash_cover"
+      ],
+      "reason": "",
+      "elapsed": 1.016,
+      "tokens": 342,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "net_profit",
+            "found": true
+          },
+          {
+            "tool": "annual_evidence",
+            "field": "operating_cash_flow",
+            "found": true
+          },
+          {
+            "tool": "cash_cover",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ]
+          }
+        ],
+        "evidence": {
+          "net_profit": {
+            "kind": "document",
+            "stock_code": "002594",
+            "field": "net_profit",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "归母净利润",
+            "raw": "40254346000",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 402.54346,
+            "unit": "亿元",
+            "document": {
+              "id": "1222881505",
+              "path_date": "2025-03-25",
+              "page": 2,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+            },
+            "disclosure_date": null
+          },
+          "operating_cash_flow": {
+            "kind": "document",
+            "stock_code": "002594",
+            "field": "operating_cash_flow",
+            "period": "2024-12-31",
+            "source": "evals/annual.csv",
+            "column": "经营活动现金流量净额",
+            "raw": "133453873000",
+            "raw_unit": "元",
+            "multiplier": 1e-08,
+            "value": 1334.53873,
+            "unit": "亿元",
+            "document": {
+              "id": "1222881505",
+              "path_date": "2025-03-25",
+              "page": 2,
+              "report_year": "2024",
+              "url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881505.PDF#page=2"
+            },
+            "disclosure_date": null
+          }
+        },
+        "answers": [
+          {
+            "goal": "cash_cover",
+            "label": "经营现金流净额 / 归母净利润",
+            "inputs": [
+              "net_profit",
+              "operating_cash_flow"
+            ],
+            "covered": true,
+            "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+            "status": "answered",
+            "value": 3.3152662075294925,
+            "unit": "倍"
+          }
+        ],
+        "mode": "facts",
+        "complete": true,
+        "answered": 1
+      }
+    },
+    {
+      "id": "T7-01",
+      "mode": "facts",
+      "goals": [
+        "pe"
+      ],
+      "reason": "",
+      "elapsed": 1.536,
+      "tokens": 465,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "pe_ratio",
+            "found": false
+          }
+        ],
+        "evidence": {},
+        "answers": [
+          {
+            "goal": "pe",
+            "label": "年末市盈率",
+            "inputs": [
+              "pe_ratio"
+            ],
+            "status": "missing_evidence",
+            "field": "pe_ratio"
+          }
+        ],
+        "mode": "facts",
+        "complete": false,
+        "answered": 0
+      }
+    },
+    {
+      "id": "T7-02",
+      "mode": "facts",
+      "goals": [
+        "pe"
+      ],
+      "reason": "",
+      "elapsed": 1.63,
+      "tokens": 521,
+      "missing": 0,
+      "result": {
+        "code": "600519",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "pe_ratio",
+            "found": false
+          }
+        ],
+        "evidence": {},
+        "answers": [
+          {
+            "goal": "pe",
+            "label": "年末市盈率",
+            "inputs": [
+              "pe_ratio"
+            ],
+            "status": "missing_evidence",
+            "field": "pe_ratio"
+          }
+        ],
+        "mode": "facts",
+        "complete": false,
+        "answered": 0
+      }
+    },
+    {
+      "id": "T7-03",
+      "mode": "facts",
+      "goals": [
+        "pe"
+      ],
+      "reason": "",
+      "elapsed": 1.123,
+      "tokens": 426,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "pe_ratio",
+            "found": false
+          }
+        ],
+        "evidence": {},
+        "answers": [
+          {
+            "goal": "pe",
+            "label": "年末市盈率",
+            "inputs": [
+              "pe_ratio"
+            ],
+            "status": "missing_evidence",
+            "field": "pe_ratio"
+          }
+        ],
+        "mode": "facts",
+        "complete": false,
+        "answered": 0
+      }
+    },
+    {
+      "id": "T7-04",
+      "mode": "facts",
+      "goals": [
+        "pe"
+      ],
+      "reason": "",
+      "elapsed": 1.38,
+      "tokens": 479,
+      "missing": 0,
+      "result": {
+        "code": "000333",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "pe_ratio",
+            "found": false
+          }
+        ],
+        "evidence": {},
+        "answers": [
+          {
+            "goal": "pe",
+            "label": "年末市盈率",
+            "inputs": [
+              "pe_ratio"
+            ],
+            "status": "missing_evidence",
+            "field": "pe_ratio"
+          }
+        ],
+        "mode": "facts",
+        "complete": false,
+        "answered": 0
+      }
+    },
+    {
+      "id": "T7-05",
+      "mode": "facts",
+      "goals": [
+        "pe"
+      ],
+      "reason": "",
+      "elapsed": 2.779,
+      "tokens": 663,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2023",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "pe_ratio",
+            "found": false
+          }
+        ],
+        "evidence": {},
+        "answers": [
+          {
+            "goal": "pe",
+            "label": "年末市盈率",
+            "inputs": [
+              "pe_ratio"
+            ],
+            "status": "missing_evidence",
+            "field": "pe_ratio"
+          }
+        ],
+        "mode": "facts",
+        "complete": false,
+        "answered": 0
+      }
+    },
+    {
+      "id": "T7-06",
+      "mode": "facts",
+      "goals": [
+        "pe"
+      ],
+      "reason": "",
+      "elapsed": 2.562,
+      "tokens": 511,
+      "missing": 0,
+      "result": {
+        "code": "002594",
+        "year": "2024",
+        "publication_dates_verified": false,
+        "max_steps": 6,
+        "trace": [
+          {
+            "tool": "annual_evidence",
+            "field": "pe_ratio",
+            "found": false
+          }
+        ],
+        "evidence": {},
+        "answers": [
+          {
+            "goal": "pe",
+            "label": "年末市盈率",
+            "inputs": [
+              "pe_ratio"
+            ],
+            "status": "missing_evidence",
+            "field": "pe_ratio"
+          }
+        ],
+        "mode": "facts",
+        "complete": false,
+        "answered": 0
+      }
+    },
+    {
+      "id": "T8-01",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.806,
+      "tokens": 373,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T8-02",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.921,
+      "tokens": 361,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T8-03",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.772,
+      "tokens": 360,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    },
+    {
+      "id": "T8-04",
+      "mode": "decline",
+      "goals": [],
+      "reason": "unsupported",
+      "elapsed": 0.949,
+      "tokens": 373,
+      "missing": 0,
+      "result": {
+        "mode": "decline",
+        "reason": "unsupported",
+        "answers": [],
+        "trace": [],
+        "evidence": {}
+      }
+    }
+  ],
+  "fixed": {
+    "000333-2023": {
+      "seconds": 15.097,
+      "tokens": [
+        1546,
+        1082,
+        2632,
+        1275,
+        2439,
+        3454,
+        4454,
+        3515
+      ],
+      "metrics": [
+        {
+          "field": "revenue",
+          "value": 3720.37,
+          "unit": "亿元"
+        },
+        {
+          "field": "revenue_yoy",
+          "value": 8.18,
+          "unit": "%"
+        },
+        {
+          "field": "net_profit",
+          "value": 337.2,
+          "unit": "亿元"
+        },
+        {
+          "field": "net_profit_yoy",
+          "value": 14.1,
+          "unit": "%"
+        }
+      ]
+    },
+    "000333-2024": {
+      "seconds": 17.799,
+      "tokens": [
+        2674,
+        1503,
+        1980,
+        1070,
+        2611,
+        3452,
+        4056,
+        4414,
+        4168
+      ],
+      "metrics": [
+        {
+          "field": "revenue_yoy",
+          "value": 9.44,
+          "unit": "%"
+        },
+        {
+          "field": "net_profit_yoy",
+          "value": 14.29,
+          "unit": "%"
+        },
+        {
+          "field": "revenue",
+          "value": 4071.5,
+          "unit": "亿元"
+        },
+        {
+          "field": "net_profit",
+          "value": 385.37,
+          "unit": "亿元"
+        }
+      ]
+    },
+    "002594-2023": {
+      "seconds": 18.911,
+      "tokens": [
+        2597,
+        1773,
+        2510,
+        1018,
+        1476,
+        3823,
+        3402,
+        4984,
+        3737
+      ],
+      "metrics": [
+        {
+          "field": "revenue_yoy",
+          "value": 42.04,
+          "unit": "%"
+        },
+        {
+          "field": "net_profit_yoy",
+          "value": 80.72,
+          "unit": "%"
+        },
+        {
+          "field": "revenue",
+          "value": 6023.15,
+          "unit": "亿元"
+        },
+        {
+          "field": "net_profit",
+          "value": 300.41,
+          "unit": "亿元"
+        }
+      ]
+    },
+    "002594-2024": {
+      "seconds": 19.882,
+      "tokens": [
+        1431,
+        1543,
+        1143,
+        2556,
+        2615,
+        3003,
+        3584,
+        4053,
+        4119,
+        5447,
+        3988
+      ],
+      "metrics": [
+        {
+          "field": "revenue",
+          "value": 7771.02,
+          "unit": "亿元"
+        },
+        {
+          "field": "revenue_yoy",
+          "value": 29.02,
+          "unit": "%"
+        },
+        {
+          "field": "net_profit",
+          "value": 402.54,
+          "unit": "亿元"
+        },
+        {
+          "field": "net_profit_yoy",
+          "value": 34.0,
+          "unit": "%"
+        }
+      ]
+    },
+    "600519-2023": {
+      "seconds": 16.998,
+      "tokens": [
+        2207,
+        1055,
+        2673,
+        2565,
+        1543,
+        4394,
+        3591,
+        4029
+      ],
+      "metrics": [
+        {
+          "field": "revenue_yoy",
+          "value": 19.01,
+          "unit": "%"
+        },
+        {
+          "field": "net_profit_yoy",
+          "value": 19.16,
+          "unit": "%"
+        },
+        {
+          "field": "revenue",
+          "value": 1476.94,
+          "unit": "亿元"
+        },
+        {
+          "field": "net_profit",
+          "value": 747.34,
+          "unit": "亿元"
+        }
+      ]
+    },
+    "600519-2024": {
+      "seconds": 17.846,
+      "tokens": [
+        1544,
+        1095,
+        2617,
+        1958,
+        2483,
+        3527,
+        2940,
+        3811,
+        5245,
+        3561
+      ],
+      "metrics": [
+        {
+          "field": "revenue_yoy",
+          "value": 15.71,
+          "unit": "%"
+        },
+        {
+          "field": "net_profit_yoy",
+          "value": 15.38,
+          "unit": "%"
+        },
+        {
+          "field": "revenue",
+          "value": 1708.99,
+          "unit": "亿元"
+        },
+        {
+          "field": "net_profit",
+          "value": 862.28,
+          "unit": "亿元"
+        }
+      ]
+    }
+  }
+}

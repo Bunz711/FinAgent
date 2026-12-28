@@ -1,0 +1,15 @@
+{
+  "question": "归母净利润同比增速",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "net_profit_yoy"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 816.15,
+  "calls": 1,
+  "tokens": 332,
+  "missing": 0
+}

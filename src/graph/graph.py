@@ -19,8 +19,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
 
 from langgraph.graph import END, START, StateGraph
+from openai import RateLimitError
 
 from src.data_fetcher.akshare_fetcher import fetch_all
+from src.data_fetcher.period import restrict_period
 from src.graph.agents import (
     AnalysisCancelledError,
     _emit,
@@ -32,8 +34,10 @@ from src.graph.agents import (
 )
 from src.graph.data_quality import assess_data_quality
 from src.graph.fact_check import auto_fact_check
+from src.graph.narrative import staged_review
 from src.graph.state import AgentState
 from src.models.analysis_context import AnalysisConfig
+from src.storage.model_limits import QuotaExceeded
 from src.models.working_memory import (
     CoreFinancials,
     ExtractedData,
@@ -113,10 +117,14 @@ def _extract_from_pdf(config: AnalysisConfig, wm: WorkingMemory,
     response = None
     for attempt in range(2):
         try:
-            response = llm.invoke([
-                SystemMessage(content=EXTRACTOR_SYSTEM_PROMPT),
-                HumanMessage(content=EXTRACTOR_USER_TEMPLATE.format(text=text)),
-            ])
+            with config.model_call(llm.model_name) as ctx:
+                response = llm.invoke([
+                    SystemMessage(content=EXTRACTOR_SYSTEM_PROMPT),
+                    HumanMessage(content=EXTRACTOR_USER_TEMPLATE.format(text=text)),
+                ])
+                ctx.record_usage(response)
+            break
+        except (QuotaExceeded, RateLimitError):
             break
         except Exception as e:
             if attempt == 0:
@@ -126,8 +134,7 @@ def _extract_from_pdf(config: AnalysisConfig, wm: WorkingMemory,
         wm.stage = "EXTRACT_ERROR"
         return wm
 
-    usage = response.response_metadata.get("token_usage", {})
-    wm.total_tokens += usage.get("total_tokens", 0)
+    wm.total_tokens = config.tracer.total_tokens()
 
     data = _extract_json(response.content)
 
@@ -164,7 +171,7 @@ def _data_quality_node(state: AgentState) -> dict:
     """Stage 0b: Assess data completeness (deterministic, 0 tokens)."""
     config = state["config"]
     _emit(config, "stage_start", stage="data_quality")
-    wm = state["wm"]
+    wm = restrict_period(state["wm"], state.get("year"))
 
     with config.tracer.trace_step("data_quality"):
         dq = assess_data_quality(wm)
@@ -180,8 +187,28 @@ def _data_quality_node(state: AgentState) -> dict:
     return {"wm": wm}
 
 
+def _research_node(state: AgentState) -> dict:
+    from src.application.planner import choose, execute
+
+    config, wm = state["config"], state["wm"]
+    if not config.question or wm.errors or config.is_cancelled():
+        return {"wm": wm}
+    _emit(config, "stage_start", stage="planner")
+    ed = wm.extracted_data
+    code, year = state["stock_code"], ed.fiscal_year
+    if ed.stock_code != code or wm.report_meta.stock_code != code:
+        raise ValueError("请求公司与快照不一致")
+    plan = choose(config, config.question, code, year, ed.company_name)
+    if not config.is_cancelled():
+        wm.metadata.research = execute(plan, wm, code, year)
+    _emit(config, "stage_end", stage="planner")
+    return {"wm": wm}
+
+
 def _quality_gate(state: AgentState) -> Literal["sufficient", "insufficient"]:
     """Conditional edge: data complete enough for analysis?"""
+    if state["config"].is_cancelled() or state["wm"].metadata.research.get("mode") in ("facts", "decline"):
+        return "insufficient"
     dq = state["wm"].data_quality
     if dq and dq.is_analysis_feasible():
         return "sufficient"
@@ -192,7 +219,7 @@ def _quality_gate(state: AgentState) -> Literal["sufficient", "insufficient"]:
 # ── Stage 1: Fact Check ─────────────────────────────────────────────────────
 
 def _fact_check_node(state: AgentState) -> dict:
-    """Stage 3: Auto fact-check (deterministic, 0 tokens)."""
+    """Stage 3: Check structured facts and optionally classify narrative aliases."""
     config = state["config"]
     _emit(config, "stage_start", stage="fact_check")
     wm = state["wm"]
@@ -200,6 +227,7 @@ def _fact_check_node(state: AgentState) -> dict:
     with config.tracer.trace_step("fact_check"):
         fc = auto_fact_check(wm)
         wm.fact_check = fc
+        staged_review(wm, config, contextual=True).dimensions()
         print(f"  [FactCheck] {fc.verified_count}/{fc.total_claims} verified "
               f"({fc.accuracy_pct:.0%} accuracy)")
 
@@ -218,13 +246,17 @@ def _synthesis_node(state: AgentState) -> dict:
     with config.tracer.trace_step("synthesis"):
         llm = create_llm_b(config)
         llm.temperature = 0.1
-        synthesis = run_synthesis(config, llm, wm)
+        try:
+            synthesis = run_synthesis(config, llm, wm)
+        except (QuotaExceeded, RateLimitError):
+            wm.checklist_warnings.append("模型配额不足，综合结论未生成")
+            return {"wm": wm}
         if "_parse_error" in synthesis:
             print("[LangGraph] WARNING: 综合结论解析失败，将输出降级报告")
             wm.checklist_warnings.append(
                 "综合结论 LLM 输出解析失败，报告部分字段为空")
         # Store synthesis result in a special key in dimension_results
-        wm.dimension_results["_synthesis"] = synthesis  # type: ignore
+        wm.dimension_results["_synthesis"] = staged_review(wm, config, synthesis, contextual=True).synthesis(synthesis)  # type: ignore
 
     _emit(config, "stage_end", stage="synthesis")
     return {"wm": wm}
@@ -238,15 +270,22 @@ def _output_node(state: AgentState) -> dict:
     _emit(config, "stage_start", stage="output")
     wm = state["wm"]
     wm.stage = "OUTPUT"
+    withheld = wm.metadata.narrative_audit.get("withheld", 0)
+    if withheld:
+        wm.checklist_warnings.append(f"正文有 {withheld} 处数字未通过核验，已隐藏相关内容。")
 
     # Populate analysis metadata for reproducibility
     import uuid
     from datetime import datetime as dt
-    wm.metadata.run_id = str(uuid.uuid4())[:8]
+    budget = config.model_budget
+    wm.metadata.run_id = str(budget.analysis_id if budget and not budget.claim else uuid.uuid4())
     wm.metadata.timestamp = dt.now().isoformat()
     wm.metadata.model_a = os.getenv("LLM_A_MODEL", "deepseek-chat")
     wm.metadata.model_b = os.getenv("LLM_B_MODEL", "gpt-4o")
     wm.metadata.total_tokens = config.tracer.total_tokens()
+    wm.metadata.missing_usage = config.tracer.missing_usage()
+    if config.tracer.llm_calls():
+        wm.total_tokens = wm.metadata.total_tokens
     if wm.data_quality:
         wm.metadata.data_completeness = wm.data_quality.completeness_pct
     if wm.fact_check:
@@ -270,6 +309,9 @@ def _analyze_dimensions_node(state: AgentState) -> dict:
     _emit(config, "stage_start", stage="dimensions")
     print("[LangGraph] Stage 2: 五维度并行分析...")
 
+    limited = set()
+    limit_lock = Lock()
+
     def _run_dim(dim_name: str):
         if config.is_cancelled():
             return dim_name, None
@@ -280,6 +322,11 @@ def _analyze_dimensions_node(state: AgentState) -> dict:
             with config.tracer.trace_step(dim_name):
                 llm = create_llm_a(config)
                 result = run_dimension_analysis(config, llm, dim_name, wm)
+        except (QuotaExceeded, RateLimitError):
+            with limit_lock:
+                limited.add(dim_name)
+            _emit(config, "error", stage=dim_name, message=f"{label}分析受模型配额限制")
+            result = None
         except AnalysisCancelledError:
             # 用户取消：该维度直接跳过（不标记为失败），不再发起新的 LLM 调用
             print(f"[LangGraph]   -- {label}分析已取消")
@@ -298,6 +345,10 @@ def _analyze_dimensions_node(state: AgentState) -> dict:
             if result is not None:
                 wm.dimension_results[dim_name] = result
 
+    if limited and not config.is_cancelled():
+        wm.checklist_warnings.append("模型配额不足，未完成维度 " + ", ".join(sorted(limited)))
+        if not wm.dimension_results:
+            wm.errors.append("模型配额不足，未生成分析结果")
     _emit(config, "stage_end", stage="dimensions")
     # If all dimensions were cancelled, mark stage so downstream skips
     if not wm.dimension_results:
@@ -333,7 +384,9 @@ def _build_graph():
     # Edges
     graph.add_edge(START, "fetch")
     graph.add_edge("fetch", "data_quality")
-    graph.add_conditional_edges("data_quality", _quality_gate, {
+    graph.add_node("research", _research_node)
+    graph.add_edge("data_quality", "research")
+    graph.add_conditional_edges("research", _quality_gate, {
         "sufficient": "analyze_dimensions",
         "insufficient": "output",
     })
@@ -381,10 +434,10 @@ def analyze_with_langgraph(
     if config is None:
         config = AnalysisConfig()
 
-    start_time = time.time()
+    start_time = time.monotonic()
     tracer = PipelineTracer()
     config.tracer = tracer
-    tracer.start_session(stock_code=stock_code or "PDF")
+    tracer.start_session(stock_code=stock_code or "PDF", budget=config.model_budget)
 
     # Validate providers
     has_a = config.has_provider("A")
@@ -414,24 +467,23 @@ def analyze_with_langgraph(
     }
 
     graph = _get_graph()
-    result = graph.invoke(initial_state)
+    return _invoke_analysis(graph, initial_state, start_time)
 
-    result_wm: WorkingMemory = result["wm"]
-    elapsed = time.time() - start_time
-    result_wm.elapsed_seconds = elapsed
-    result_wm.metadata.elapsed_seconds = elapsed
 
-    # 持久化分析历史（SQLite run_store；失败只告警，不影响管线）。
-    # 放在这里而不是 _output_node：此时 elapsed_seconds 已赋值，记录才完整。
+def _invoke_analysis(graph, state: AgentState, start_time: float) -> WorkingMemory:
+    config = state["config"]
     try:
-        from src.output.report_generator import render_markdown_report as _render
-        from src.utils.run_store import save_run
-        save_run(result_wm, _render(result_wm))
-    except Exception as e:
-        print(f"[LangGraph] 历史保存失败（忽略）: {e}")
-
-    tracer.close()
-    return result_wm
+        wm = graph.invoke(state)["wm"]
+        wm.elapsed_seconds = time.monotonic() - start_time
+        wm.metadata.elapsed_seconds = wm.elapsed_seconds
+        if config.local_history:
+            # Direct graph calls (including frozen evals) retain their local store.
+            from src.application.history import persist
+            from src.utils import run_store
+            persist(wm, run_store, config.is_cancelled())
+        return wm
+    finally:
+        config.tracer.close()
 
 
 def run_analysis_on_wm(
@@ -445,10 +497,10 @@ def run_analysis_on_wm(
     if config is None:
         config = AnalysisConfig()
 
-    start_time = time.time()
+    start_time = time.monotonic()
     tracer = PipelineTracer()
     config.tracer = tracer
-    tracer.start_session(stock_code=wm.extracted_data.stock_code or "interactive")
+    tracer.start_session(stock_code=wm.extracted_data.stock_code or "interactive", budget=config.model_budget)
 
     initial_state: AgentState = {
         "stock_code": wm.extracted_data.stock_code or "",
@@ -465,23 +517,7 @@ def run_analysis_on_wm(
 
     # Build analysis-only graph (skip fetch, start from data_quality)
     graph = _build_analysis_only_graph()
-    result = graph.invoke(initial_state)
-
-    result_wm: WorkingMemory = result["wm"]
-    elapsed = time.time() - start_time
-    result_wm.elapsed_seconds = elapsed
-    result_wm.metadata.elapsed_seconds = elapsed
-
-    # 持久化分析历史（与 analyze_with_langgraph 保持一致）
-    try:
-        from src.output.report_generator import render_markdown_report as _render
-        from src.utils.run_store import save_run
-        save_run(result_wm, _render(result_wm))
-    except Exception as e:
-        print(f"[LangGraph] 历史保存失败（忽略）: {e}")
-
-    tracer.close()
-    return result_wm
+    return _invoke_analysis(graph, initial_state, start_time)
 
 
 def _build_analysis_only_graph():
@@ -495,7 +531,9 @@ def _build_analysis_only_graph():
     graph.add_node("output", _output_node)
 
     graph.add_edge(START, "data_quality")
-    graph.add_conditional_edges("data_quality", _quality_gate, {
+    graph.add_node("research", _research_node)
+    graph.add_edge("data_quality", "research")
+    graph.add_conditional_edges("research", _quality_gate, {
         "sufficient": "analyze_dimensions",
         "insufficient": "output",
     })

@@ -1,0 +1,12 @@
+{
+  "commit": "afa7a976f4ca1591500f54847e0644201366e9e8",
+  "database": "PostgreSQL 16.2",
+  "provider": "scripted models and mock HTTP",
+  "paid_calls": 0,
+  "tests": "181 passed in 18.14s",
+  "measurements": [
+    "MODEL_RACE 6 contenders, 3 admitted, 2 max per owner",
+    "MODEL_RETRY limit=24 invoked=7 unknown=7",
+    "MODEL_RETRY limit=5 invoked=5 unknown=5"
+  ]
+}

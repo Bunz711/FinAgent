@@ -22,3 +22,5 @@ def _isolated_run_store(tmp_path, monkeypatch):
     """分析历史 SQLite 也隔离到临时目录（_output_node 会自动 save_run）。"""
     import src.utils.run_store as store
     monkeypatch.setattr(store, "_DB_PATH", tmp_path / "test_history.db")
+    monkeypatch.delenv("FINAGENT_DATABASE_URL", raising=False)
+    monkeypatch.delenv("FINAGENT_AUTH_MODE", raising=False)

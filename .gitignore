@@ -35,3 +35,30 @@ downloads/
 # Lint/other
 .ruff_cache/
 *.tmp
+
+# Private database credentials for Compose
+.compose.env
+
+# Local configuration, virtual environments and generated releases
+.env.*
+!.env.example
+.venv/
+.venv-*/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.pem
+*.key
+*.p12
+*.zip
+.coverage
+htmlcov/
+playwright-report/
+test-results/
+
+# Personal material stays outside the public project
+/notes/
+/docs/private/
+/docs/architecture/*-study*.md
+/docs/architecture/backend-walkthrough.md

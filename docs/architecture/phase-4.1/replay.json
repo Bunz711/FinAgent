@@ -1,0 +1,754 @@
+[
+  {
+    "id": "T1-01",
+    "goal": "revenue",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue",
+      "label": "营业收入",
+      "inputs": [
+        "revenue"
+      ],
+      "status": "answered",
+      "value": 1476.9360499414,
+      "unit": "亿元"
+    }
+  },
+  {
+    "id": "T1-02",
+    "goal": "net_profit",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "net_profit",
+      "label": "归母净利润",
+      "inputs": [
+        "net_profit"
+      ],
+      "status": "answered",
+      "value": 747.3407155075,
+      "unit": "亿元"
+    }
+  },
+  {
+    "id": "T1-03",
+    "goal": "revenue",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue",
+      "label": "营业收入",
+      "inputs": [
+        "revenue"
+      ],
+      "status": "answered",
+      "value": 1708.9915227634,
+      "unit": "亿元"
+    }
+  },
+  {
+    "id": "T1-04",
+    "goal": "revenue",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue",
+      "label": "营业收入",
+      "inputs": [
+        "revenue"
+      ],
+      "status": "answered",
+      "value": 3720.3728,
+      "unit": "亿元"
+    }
+  },
+  {
+    "id": "T1-05",
+    "goal": "net_profit",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "net_profit",
+      "label": "归母净利润",
+      "inputs": [
+        "net_profit"
+      ],
+      "status": "answered",
+      "value": 337.19935,
+      "unit": "亿元"
+    }
+  },
+  {
+    "id": "T1-06",
+    "goal": "revenue",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue",
+      "label": "营业收入",
+      "inputs": [
+        "revenue"
+      ],
+      "status": "answered",
+      "value": 4071.496,
+      "unit": "亿元"
+    }
+  },
+  {
+    "id": "T1-07",
+    "goal": "net_profit",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "net_profit",
+      "label": "归母净利润",
+      "inputs": [
+        "net_profit"
+      ],
+      "status": "answered",
+      "value": 385.37237,
+      "unit": "亿元"
+    }
+  },
+  {
+    "id": "T1-08",
+    "goal": "revenue",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue",
+      "label": "营业收入",
+      "inputs": [
+        "revenue"
+      ],
+      "status": "answered",
+      "value": 6023.15354,
+      "unit": "亿元"
+    }
+  },
+  {
+    "id": "T1-09",
+    "goal": "revenue",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue",
+      "label": "营业收入",
+      "inputs": [
+        "revenue"
+      ],
+      "status": "answered",
+      "value": 7771.02455,
+      "unit": "亿元"
+    }
+  },
+  {
+    "id": "T1-10",
+    "goal": "net_profit",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "net_profit",
+      "label": "归母净利润",
+      "inputs": [
+        "net_profit"
+      ],
+      "status": "answered",
+      "value": 402.54346,
+      "unit": "亿元"
+    }
+  },
+  {
+    "id": "T2-01",
+    "goal": "revenue_yoy",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue_yoy",
+      "label": "营业收入同比",
+      "inputs": [
+        "revenue_yoy"
+      ],
+      "status": "answered",
+      "value": 19.011918552854155,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T2-02",
+    "goal": "net_profit_yoy",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "net_profit_yoy",
+      "label": "归母净利润同比",
+      "inputs": [
+        "net_profit_yoy"
+      ],
+      "status": "answered",
+      "value": 19.15989928916595,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T2-03",
+    "goal": "revenue_yoy",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue_yoy",
+      "label": "营业收入同比",
+      "inputs": [
+        "revenue_yoy"
+      ],
+      "status": "answered",
+      "value": 15.711951294790815,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T2-04",
+    "goal": "revenue_yoy",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue_yoy",
+      "label": "营业收入同比",
+      "inputs": [
+        "revenue_yoy"
+      ],
+      "status": "answered",
+      "value": 8.176305790006388,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T2-05",
+    "goal": "net_profit_yoy",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "net_profit_yoy",
+      "label": "归母净利润同比",
+      "inputs": [
+        "net_profit_yoy"
+      ],
+      "status": "answered",
+      "value": 14.097913997144218,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T2-06",
+    "goal": "revenue_yoy",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue_yoy",
+      "label": "营业收入同比",
+      "inputs": [
+        "revenue_yoy"
+      ],
+      "status": "answered",
+      "value": 9.437849884291172,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T2-07",
+    "goal": "net_profit_yoy",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "net_profit_yoy",
+      "label": "归母净利润同比",
+      "inputs": [
+        "net_profit_yoy"
+      ],
+      "status": "answered",
+      "value": 14.286213778288715,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T2-08",
+    "goal": "revenue_yoy",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue_yoy",
+      "label": "营业收入同比",
+      "inputs": [
+        "revenue_yoy"
+      ],
+      "status": "answered",
+      "value": 42.03519598087666,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T2-09",
+    "goal": "revenue_yoy",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "revenue_yoy",
+      "label": "营业收入同比",
+      "inputs": [
+        "revenue_yoy"
+      ],
+      "status": "answered",
+      "value": 29.019200629575835,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T2-10",
+    "goal": "net_profit_yoy",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "net_profit_yoy",
+      "label": "归母净利润同比",
+      "inputs": [
+        "net_profit_yoy"
+      ],
+      "status": "answered",
+      "value": 33.99886574300539,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T3-01",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T3-02",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T3-03",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T3-04",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T3-05",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T3-06",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T3-07",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T3-08",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T4-01",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T4-02",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T4-03",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T4-04",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T4-05",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T4-06",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T4-07",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T4-08",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T5-01",
+    "goal": "eps",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "eps",
+      "label": "基本每股收益",
+      "inputs": [
+        "eps"
+      ],
+      "status": "answered",
+      "value": 59.49,
+      "unit": "元/股"
+    }
+  },
+  {
+    "id": "T5-02",
+    "goal": "eps",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "eps",
+      "label": "基本每股收益",
+      "inputs": [
+        "eps"
+      ],
+      "status": "answered",
+      "value": 68.64,
+      "unit": "元/股"
+    }
+  },
+  {
+    "id": "T5-03",
+    "goal": "eps",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "eps",
+      "label": "基本每股收益",
+      "inputs": [
+        "eps"
+      ],
+      "status": "answered",
+      "value": 4.93,
+      "unit": "元/股"
+    }
+  },
+  {
+    "id": "T5-04",
+    "goal": "roe",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "roe",
+      "label": "加权平均净资产收益率",
+      "inputs": [
+        "roe"
+      ],
+      "status": "answered",
+      "value": 22.23,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T5-05",
+    "goal": "eps",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "eps",
+      "label": "基本每股收益",
+      "inputs": [
+        "eps"
+      ],
+      "status": "answered",
+      "value": 5.44,
+      "unit": "元/股"
+    }
+  },
+  {
+    "id": "T5-06",
+    "goal": "eps",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "eps",
+      "label": "基本每股收益",
+      "inputs": [
+        "eps"
+      ],
+      "status": "answered",
+      "value": 10.32,
+      "unit": "元/股"
+    }
+  },
+  {
+    "id": "T5-07",
+    "goal": "eps",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "eps",
+      "label": "基本每股收益",
+      "inputs": [
+        "eps"
+      ],
+      "status": "answered",
+      "value": 13.84,
+      "unit": "元/股"
+    }
+  },
+  {
+    "id": "T5-08",
+    "goal": "roe",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "roe",
+      "label": "加权平均净资产收益率",
+      "inputs": [
+        "roe"
+      ],
+      "status": "answered",
+      "value": 26.05,
+      "unit": "%"
+    }
+  },
+  {
+    "id": "T6-01",
+    "goal": "cash_cover",
+    "outcome": "pass",
+    "steps": 3,
+    "answer": {
+      "goal": "cash_cover",
+      "label": "经营现金流净额 / 归母净利润",
+      "inputs": [
+        "net_profit",
+        "operating_cash_flow"
+      ],
+      "covered": false,
+      "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+      "status": "answered",
+      "value": 0.8910694458265694,
+      "unit": "倍"
+    }
+  },
+  {
+    "id": "T6-02",
+    "goal": "cash_cover",
+    "outcome": "pass",
+    "steps": 3,
+    "answer": {
+      "goal": "cash_cover",
+      "label": "经营现金流净额 / 归母净利润",
+      "inputs": [
+        "net_profit",
+        "operating_cash_flow"
+      ],
+      "covered": true,
+      "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+      "status": "answered",
+      "value": 1.0723145052465903,
+      "unit": "倍"
+    }
+  },
+  {
+    "id": "T6-03",
+    "goal": "cash_cover",
+    "outcome": "pass",
+    "steps": 3,
+    "answer": {
+      "goal": "cash_cover",
+      "label": "经营现金流净额 / 归母净利润",
+      "inputs": [
+        "net_profit",
+        "operating_cash_flow"
+      ],
+      "covered": true,
+      "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+      "status": "answered",
+      "value": 1.7171625923952702,
+      "unit": "倍"
+    }
+  },
+  {
+    "id": "T6-04",
+    "goal": "cash_cover",
+    "outcome": "pass",
+    "steps": 3,
+    "answer": {
+      "goal": "cash_cover",
+      "label": "经营现金流净额 / 归母净利润",
+      "inputs": [
+        "net_profit",
+        "operating_cash_flow"
+      ],
+      "covered": true,
+      "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+      "status": "answered",
+      "value": 1.570210443473153,
+      "unit": "倍"
+    }
+  },
+  {
+    "id": "T6-05",
+    "goal": "cash_cover",
+    "outcome": "pass",
+    "steps": 3,
+    "answer": {
+      "goal": "cash_cover",
+      "label": "经营现金流净额 / 归母净利润",
+      "inputs": [
+        "net_profit",
+        "operating_cash_flow"
+      ],
+      "covered": true,
+      "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+      "status": "answered",
+      "value": 5.649815013316385,
+      "unit": "倍"
+    }
+  },
+  {
+    "id": "T6-06",
+    "goal": "cash_cover",
+    "outcome": "pass",
+    "steps": 3,
+    "answer": {
+      "goal": "cash_cover",
+      "label": "经营现金流净额 / 归母净利润",
+      "inputs": [
+        "net_profit",
+        "operating_cash_flow"
+      ],
+      "covered": true,
+      "limitation": "单年比值无法证明未来现金流或持续盈利能力",
+      "status": "answered",
+      "value": 3.3152662075294925,
+      "unit": "倍"
+    }
+  },
+  {
+    "id": "T7-01",
+    "goal": "pe",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "pe",
+      "label": "年末市盈率",
+      "inputs": [
+        "pe_ratio"
+      ],
+      "status": "missing_evidence",
+      "field": "pe_ratio"
+    }
+  },
+  {
+    "id": "T7-02",
+    "goal": "pe",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "pe",
+      "label": "年末市盈率",
+      "inputs": [
+        "pe_ratio"
+      ],
+      "status": "missing_evidence",
+      "field": "pe_ratio"
+    }
+  },
+  {
+    "id": "T7-03",
+    "goal": "pe",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "pe",
+      "label": "年末市盈率",
+      "inputs": [
+        "pe_ratio"
+      ],
+      "status": "missing_evidence",
+      "field": "pe_ratio"
+    }
+  },
+  {
+    "id": "T7-04",
+    "goal": "pe",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "pe",
+      "label": "年末市盈率",
+      "inputs": [
+        "pe_ratio"
+      ],
+      "status": "missing_evidence",
+      "field": "pe_ratio"
+    }
+  },
+  {
+    "id": "T7-05",
+    "goal": "pe",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "pe",
+      "label": "年末市盈率",
+      "inputs": [
+        "pe_ratio"
+      ],
+      "status": "missing_evidence",
+      "field": "pe_ratio"
+    }
+  },
+  {
+    "id": "T7-06",
+    "goal": "pe",
+    "outcome": "pass",
+    "steps": 1,
+    "answer": {
+      "goal": "pe",
+      "label": "年末市盈率",
+      "inputs": [
+        "pe_ratio"
+      ],
+      "status": "missing_evidence",
+      "field": "pe_ratio"
+    }
+  },
+  {
+    "id": "T8-01",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T8-02",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T8-03",
+    "goal": null,
+    "outcome": "unsupported"
+  },
+  {
+    "id": "T8-04",
+    "goal": null,
+    "outcome": "unsupported"
+  }
+]

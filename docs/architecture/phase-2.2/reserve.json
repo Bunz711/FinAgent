@@ -1,0 +1,495 @@
+{
+  "mode": "reserve",
+  "rpm": 60,
+  "warmup_calls": 6,
+  "model_delay_ms": 50,
+  "paid_calls": 0,
+  "workers": 3,
+  "summary": {
+    "tasks": 12,
+    "completed_10s": 9,
+    "completed": 12,
+    "partial": 0,
+    "failed": 0,
+    "calls": 72,
+    "calls_on_incomplete": 0,
+    "denied": 0,
+    "queue_p50_ms": 749.67,
+    "queue_max_ms": 60449.935,
+    "wall_p95_ms": 60827.29
+  },
+  "users": [
+    {
+      "tasks": 6,
+      "completed_10s": 6,
+      "completed": 6,
+      "partial": 0,
+      "failed": 0,
+      "calls": 36,
+      "calls_on_incomplete": 0,
+      "denied": 0,
+      "queue_p50_ms": 485.46,
+      "queue_max_ms": 1117.815,
+      "wall_p95_ms": 1480.63
+    },
+    {
+      "tasks": 6,
+      "completed_10s": 3,
+      "completed": 6,
+      "partial": 0,
+      "failed": 0,
+      "calls": 36,
+      "calls_on_incomplete": 0,
+      "denied": 0,
+      "queue_p50_ms": 1084.67,
+      "queue_max_ms": 60449.935,
+      "wall_p95_ms": 60827.29
+    }
+  ],
+  "tasks": [
+    {
+      "user": 1,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 36.291,
+      "queue_ms": 88.184,
+      "wall_ms": 483.152,
+      "publication_ms": 2.0,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        5.494,
+        12.305,
+        13.811,
+        19.803,
+        223.754,
+        3.88
+      ],
+      "provider_ms": [
+        50.37,
+        50.174,
+        50.32,
+        50.195,
+        51.57,
+        50.251
+      ]
+    },
+    {
+      "user": 0,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 35.813,
+      "queue_ms": 338.136,
+      "wall_ms": 714.674,
+      "publication_ms": 1.67,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        14.558,
+        12.028,
+        12.331,
+        12.639,
+        215.533,
+        3.925
+      ],
+      "provider_ms": [
+        50.484,
+        50.285,
+        50.169,
+        50.366,
+        53.746,
+        51.373
+      ]
+    },
+    {
+      "user": 0,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 39.558,
+      "queue_ms": 147.109,
+      "wall_ms": 748.776,
+      "publication_ms": 1.907,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        6.647,
+        15.426,
+        15.174,
+        16.799,
+        428.387,
+        2.994
+      ],
+      "provider_ms": [
+        50.845,
+        51.574,
+        50.2,
+        50.243,
+        50.21,
+        50.199
+      ]
+    },
+    {
+      "user": 0,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 36.572,
+      "queue_ms": 485.46,
+      "wall_ms": 1053.179,
+      "publication_ms": 1.968,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        12.688,
+        13.177,
+        11.272,
+        12.002,
+        215.615,
+        208.036
+      ],
+      "provider_ms": [
+        50.62,
+        50.143,
+        50.206,
+        50.178,
+        50.183,
+        50.605
+      ]
+    },
+    {
+      "user": 0,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 39.284,
+      "queue_ms": 717.382,
+      "wall_ms": 1079.18,
+      "publication_ms": 1.233,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        11.073,
+        9.934,
+        9.81,
+        221.666,
+        224.461,
+        1.932
+      ],
+      "provider_ms": [
+        50.188,
+        50.262,
+        50.317,
+        50.261,
+        50.574,
+        50.152
+      ]
+    },
+    {
+      "user": 1,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 38.947,
+      "queue_ms": 749.67,
+      "wall_ms": 1110.835,
+      "publication_ms": 2.078,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        10.56,
+        9.654,
+        10.169,
+        215.119,
+        217.222,
+        3.889
+      ],
+      "provider_ms": [
+        50.321,
+        50.205,
+        50.172,
+        50.928,
+        50.144,
+        50.149
+      ]
+    },
+    {
+      "user": 0,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 41.48,
+      "queue_ms": 1053.766,
+      "wall_ms": 1413.235,
+      "publication_ms": 2.251,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        11.541,
+        11.784,
+        12.114,
+        11.566,
+        215.015,
+        2.781
+      ],
+      "provider_ms": [
+        50.182,
+        50.35,
+        50.301,
+        50.516,
+        52.628,
+        50.543
+      ]
+    },
+    {
+      "user": 1,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 40.934,
+      "queue_ms": 1084.675,
+      "wall_ms": 1439.063,
+      "publication_ms": 1.225,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        12.809,
+        11.879,
+        215.408,
+        216.382,
+        216.962,
+        1.991
+      ],
+      "provider_ms": [
+        50.178,
+        50.15,
+        51.201,
+        50.18,
+        50.167,
+        50.178
+      ]
+    },
+    {
+      "user": 0,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 40.232,
+      "queue_ms": 1117.815,
+      "wall_ms": 1480.634,
+      "publication_ms": 1.883,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        13.03,
+        13.17,
+        13.822,
+        12.159,
+        216.029,
+        3.11
+      ],
+      "provider_ms": [
+        50.251,
+        50.147,
+        50.273,
+        50.273,
+        50.155,
+        50.439
+      ]
+    },
+    {
+      "user": 1,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 42.28,
+      "queue_ms": 53832.23,
+      "wall_ms": 54236.853,
+      "publication_ms": 3.149,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        15.296,
+        14.997,
+        14.732,
+        11.355,
+        217.16,
+        4.602
+      ],
+      "provider_ms": [
+        50.277,
+        50.334,
+        50.199,
+        50.161,
+        51.767,
+        50.329
+      ]
+    },
+    {
+      "user": 1,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 41.081,
+      "queue_ms": 60351.34,
+      "wall_ms": 60741.046,
+      "publication_ms": 1.713,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        16.703,
+        12.132,
+        12.057,
+        11.596,
+        216.966,
+        3.39
+      ],
+      "provider_ms": [
+        50.554,
+        50.502,
+        50.187,
+        50.227,
+        51.448,
+        51.179
+      ]
+    },
+    {
+      "user": 1,
+      "reserved": 6,
+      "unused": 0,
+      "status": "completed",
+      "submit_ms": 42.359,
+      "queue_ms": 60449.935,
+      "wall_ms": 60827.292,
+      "publication_ms": 2.863,
+      "summary": {
+        "admitted": 6,
+        "outcomes": {
+          "ok": 6
+        },
+        "denied": 0,
+        "unknown_usage": 6,
+        "known_tokens": 0,
+        "measured_calls": 6
+      },
+      "denial_reasons": {},
+      "admission_ms": [
+        13.351,
+        12.878,
+        9.405,
+        9.141,
+        215.916,
+        2.978
+      ],
+      "provider_ms": [
+        52.136,
+        50.408,
+        50.34,
+        50.141,
+        50.364,
+        53.591
+      ]
+    }
+  ]
+}

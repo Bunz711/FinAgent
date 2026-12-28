@@ -1,0 +1,13 @@
+{
+  "question": "生成完整的五维分析报告",
+  "plan": {
+    "mode": "report",
+    "goals": [],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 853.7,
+  "calls": 1,
+  "tokens": 349,
+  "missing": 0
+}

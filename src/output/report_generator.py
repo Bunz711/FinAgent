@@ -18,6 +18,8 @@ DIM_LABELS = {
 
 def render_markdown_report(wm: WorkingMemory) -> str:
     """Generate a structured Markdown report from WorkingMemory."""
+    if wm.metadata.research.get("mode") in ("facts", "decline"):
+        return render_brief(wm)
     ed = wm.extracted_data
     meta = wm.report_meta
     core = ed.core
@@ -34,13 +36,17 @@ def render_markdown_report(wm: WorkingMemory) -> str:
         dq_note = (f" | 数据完整度: {dq.completeness_pct:.0%}"
                    f"（{dq.core_fields_fetched}/{dq.core_fields_total}）")
     meta_info = wm.metadata
-    fc_acc = f" | 事实核验准确率: {meta_info.fact_check_accuracy:.0%}" if meta_info.fact_check_accuracy > 0 else ""
+    fc_acc = f" | 结构化指标准确率: {meta_info.fact_check_accuracy:.0%}" if meta_info.fact_check_accuracy > 0 else ""
     lines.append(
         f"> 分析时间：{datetime.now().strftime('%Y-%m-%d %H:%M')} "
-        f"| 数据来源：{'akshare' if meta.data_source == 'akshare' else 'PDF提取'}"
+        f"| 数据来源：{'PDF提取' if meta.data_source == 'pdf' else meta.data_source}"
         f" | 模型: {meta_info.model_a} / {meta_info.model_b}"
         f" | 耗时：{wm.elapsed_seconds:.1f}s{dq_note}{fc_acc}"
     )
+    if meta_info.period_audit:
+        lines.append(f"> 财务数据按 {ed.fiscal_year} 财年截断。未核验历史披露时点和后续修订。")
+        if ed.peers:
+            lines.append("> 同行财务指标取同一财年，行业成分按采集时名单选取。")
     lines.append(f"> Run ID: {meta_info.run_id}")
     lines.append("")
 
@@ -55,12 +61,42 @@ def render_markdown_report(wm: WorkingMemory) -> str:
 
     # ---- Section 4: Synthesis ----
     _build_synthesis_section(lines, wm)
+    _build_evidence(lines, wm)
 
     lines.append("---")
     total_tokens = meta_info.total_tokens or wm.total_tokens
+    if meta_info.missing_usage:
+        total_tokens = f"已知 {total_tokens}（{meta_info.missing_usage} 次调用缺少用量）"
     lines.append(f"\n*报告由 FinAgent v4.0.1 自动生成 | 总 Token 消耗: {total_tokens}*")
 
     return "\n".join(lines)
+
+
+def _build_evidence(lines: list[str], wm: WorkingMemory):
+    audit = wm.metadata.evidence_audit
+    if not audit or not audit["present"]:
+        return
+    lines.extend(["## 核心指标来源", "",
+                  f"已关联 {audit['linked']} / {audit['present']} 个非空核心指标。来源关联不代表原文或披露日已核验。", ""])
+    for field, item in wm.metadata.evidence.items():
+        if item["kind"] == "derived":
+            a, b = item["inputs"]
+            detail = (f"{a['field']}（{a['period']}）÷ {b['field']}（{b['period']}）− 1"
+                      f" = {a['value']} ÷ {b['value']} − 1")
+        else:
+            detail = f"{item['column']}，{item['period']}，原值 {item['raw']}（{item['raw_unit']}）"
+            if item["kind"] == "provider":
+                detail += f"，接口 `{item['source']}`"
+        sources = item.get("inputs", [item])
+        for source in sources:
+            doc = source.get("document")
+            if doc:
+                detail += f" [{source['period'][:4]} 年列 · 第 {doc['page']} 页]({doc['url']})"
+        lines.append(f"- `{field}` = {item['value']:.10g} {item['unit']} · {detail}")
+    for name, label in (("missing", "缺少来源"), ("rejected", "来源与数据不一致")):
+        if audit[name]:
+            lines.append(f"- {label} · " + "、".join(audit[name]))
+    lines.append("")
 
 
 def _build_financial_snapshot(lines: list[str], wm: WorkingMemory):
@@ -172,6 +208,13 @@ def _build_fact_check_section(lines: list[str], wm: WorkingMemory):
     lines.append("## 三、数字事实核验")
     lines.append("")
 
+    audit = wm.metadata.narrative_audit
+    if audit:
+        lines.append(f"正文规则检查 {audit['checked']} 项，数值一致 {audit['consistent']} 项，"
+                     f"隐藏 {audit['withheld']} 处内容。定性判断和原文真实性未核验。")
+        if repairs := audit.get("repairs"):
+            lines.append(f"其中 {len(repairs)} 处仅保留可独立复算的事实，原句已隐藏。")
+        lines.append("")
     fc = wm.fact_check
     if not fc or fc.total_claims == 0:
         lines.append("未执行事实核验。")
@@ -179,7 +222,7 @@ def _build_fact_check_section(lines: list[str], wm: WorkingMemory):
         return
 
     lines.append(
-        f"共核验 **{fc.total_claims}** 项数字声称 | "
+        f"结构化指标共核验 **{fc.total_claims}** 项数字声称 | "
         f"✓ 通过 {fc.verified_count} | "
         f"✗ 偏差 {fc.mismatch_count} | "
         f"? 无法验证 {fc.unverifiable_count} | "
@@ -314,3 +357,38 @@ def _table_row_pct(name: str, current: Optional[float], previous: Optional[float
         yoy = f"{sign}{pp:.1f}pp"
     ind_str = _fmt_pct(ind_num) if ind_num is not None else "—"
     return f"| {name} | {cur_str} | {prev_str} | {yoy} | {ind_str} |"
+
+
+def render_brief(wm: WorkingMemory) -> str:
+    """Only render results produced by the deterministic evidence executor."""
+    data = wm.metadata.research
+    ed = wm.extracted_data
+    title = "财务简答" if len(data["answers"]) <= 1 else "财务专题"
+    lines = [f"# {ed.company_name}（{ed.stock_code}）{ed.fiscal_year} 年 · {title}", ""]
+    if data["mode"] == "decline":
+        reason = {"scope": "问题中的股票或财年与所选范围不符。",
+                  "invalid_plan": "模型规划未通过校验，未执行查询。"}.get(
+                      data["reason"], "当前支持单公司年度指标及完整报告，请调整问题。")
+        return "\n".join(lines + [reason])
+    errors = {"invalid_base": "上年基数非正，常规同比不适用",
+              "budget_exhausted": "工具步骤预算已用尽", "missing_evidence": "缺少匹配口径的年度证据",
+              "nonpositive_profit": "归母净利润非正，覆盖倍数不适用", "invalid_ratio": "无法计算有效比值"}
+    for item in data["answers"]:
+        lines.extend(["## " + item["label"], ""])
+        if item["status"] != "answered":
+            lines.extend([errors[item["status"]], ""])
+            continue
+        lines.append(f"**{item['value']:.2f} {item['unit']}**")
+        if "direction" in item:
+            lines.append(f"与上年相比，{item['direction']}。")
+        if "covered" in item:
+            lines.append(("可以覆盖。" if item["covered"] else "不足以覆盖。") + item["limitation"] + "。")
+        for field in item["inputs"]:
+            node = data["evidence"][field]
+            for raw in node.get("inputs", [node]):
+                doc = raw["document"]
+                source = f"[年报第 {doc['page']} 页]({doc['url']})" if doc else raw["source"]
+                lines.append(f"- {raw['period']} {raw['column']} · {source}")
+        lines.append("")
+    lines.append("按财年回顾，未验证公告时点。")
+    return "\n".join(lines)

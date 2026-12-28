@@ -1,0 +1,15 @@
+{
+  "question": "能给个加权平均净资产收益率吗？",
+  "plan": {
+    "mode": "facts",
+    "goals": [
+      "roe"
+    ],
+    "reason": "",
+    "route": "model"
+  },
+  "elapsed_ms": 951.51,
+  "calls": 1,
+  "tokens": 345,
+  "missing": 0
+}
